@@ -1,8 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Glyph } from '@/components/CategoryIcon';
-import { Guarantee, PackageCard } from '@/components/PackageCard';
-import { getPackages } from '@/lib/booking';
+import { PostCard } from '@/components/PostCard';
+import { StoriesBar } from '@/components/StoriesBar';
+import { getPosts } from '@/lib/posts';
+import { getStories } from '@/lib/stories';
+import { FIRST_GOALS, NAV_ICONS, type FirstGoal } from '@/lib/nav';
+import { generalMessage } from '@/lib/whatsapp';
 import { getAgenda } from '@/lib/agenda';
 import { AgendaCard } from '@/components/AgendaCard';
 import { getPilotCity, getUser } from '@/lib/data';
@@ -13,9 +17,20 @@ import { Entrada } from '@/components/Entrada';
 export const dynamic = 'force-dynamic';
 
 const SEARCH = 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4';
-const TOOL = 'M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7V21h3.3l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z';
-const BAG = 'M4 8h16v11H4zM9 8V5h6v3M4 13h16';
-const MEGA = 'M3 10v4h3l7 4V6L6 10zM16 9a3 3 0 0 1 0 6M19 7a6 6 0 0 1 0 10';
+
+/** Cor de cada módulo na grade (fundo suave e ícone, paleta Canteiro). */
+const TILE_TONE: Record<FirstGoal, string> = {
+  servico: 'mod-servicos', prestar: 'mod-servicos', emprego: 'mod-trabalho', vaga: 'mod-trabalho', comercio: 'mod-comercio', comunidade: 'mod-comunidade',
+};
+/** Uma linha de explicação por botão. */
+const TILE_TEXT: Record<FirstGoal, string> = {
+  servico: 'Profissional verificado perto de você',
+  prestar: 'Seu painel de prestador e seus pedidos',
+  emprego: 'Vagas e meu currículo',
+  vaga: 'Publicar vaga e minhas vagas',
+  comercio: 'Comprar perto de mim ou anunciar produto',
+  comunidade: 'O dia a dia da cidade e os momentos',
+};
 const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5';
 const BOLT = 'M13 2 4 14h7l-1 8 9-12h-7z';
 
@@ -35,17 +50,18 @@ async function firstName(userId: string | undefined) {
 }
 
 /**
- * Tela inicial: saudação, "Preciso de um serviço", "Procuro trabalho" e "Quero contratar", o próximo compromisso,
- * os serviços mais pedidos e a garantia. Cada seção só aparece quando tem conteúdo.
- * "Indicados pela sua rede" e "Palestras esta semana" entram quando esses módulos existirem (fases 4 e 5).
+ * Tela inicial (v3): saudação e a grade de seis botões, igual para todas as contas. Abaixo, o próximo encontro,
+ * a faixa de Momentos e as 3 publicações mais recentes. Cada seção só aparece quando tem conteúdo.
+ * "Indicados pela sua rede" entra quando esse módulo existir (fase 6).
  */
 export default async function Home({ searchParams }: { searchParams: Promise<{ vaga?: string }> }) {
   const city = await getPilotCity();
   const user = await getUser();
   // Sem conta: a página de entrada, que explica cada área e convida a entrar ou criar a conta.
   if (!user) return <Entrada vaga={(await searchParams).vaga ?? ''} timezone={city.timezone || 'America/Campo_Grande'} />;
-  const [pkgs, name, upcoming] = await Promise.all([getPackages(), firstName(user?.id), user ? getAgenda(user.id, 1) : Promise.resolve([])]);
-  const featured = [...pkgs.filter((p) => p.featured), ...pkgs.filter((p) => !p.featured)].slice(0, 4);
+  const [name, upcoming, stories, posts] = await Promise.all([
+    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: 3 }),
+  ]);
   const next = upcoming[0];
   const hour = hourIn(city.timezone || 'America/Campo_Grande');
   const period = skyPeriod(hour);
@@ -62,32 +78,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <a className="dawn-credit" href={sky.href} target="_blank" rel="noopener noreferrer" data-testid="foto-credito">Foto: {sky.credit}</a>
       </header>
 
-      <section aria-label="O que você procura" className="space-y-3">
-        <div className="home-main" data-testid="home-servico">
-          <div className="flex items-start gap-3">
-            <span className="home-main-ic"><Glyph d={TOOL} size={24} /></span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-2xl text-white"><Link href="/servicos" className="hover:underline">Preciso de um serviço</Link></h2>
-              <p className="mt-0.5 text-[15px] text-brand-100">Profissional verificado, com o valor combinado com ele. Você paga depois de pronto.</p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/servicos" className="btn-hoje min-h-11 flex-1 px-4 sm:flex-none">Ver serviços</Link>
-            <Link href="/hoje" className="btn min-h-11 flex-1 border border-white/40 px-4 text-white hover:bg-surface/10 sm:flex-none" data-testid="cta-hoje"><Glyph d={BOLT} size={18} />Preciso para hoje</Link>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/vagas" className="home-side" data-testid="home-trabalho">
-            <span className="ic ic-md mod-trabalho"><Glyph d={BAG} size={22} /></span>
-            <span className="serif text-lg leading-snug text-stone-900">Procuro trabalho</span>
-            <span className="text-sm text-stone-600">Vagas e meu currículo</span>
-          </Link>
-          <Link href="/vagas/nova" className="home-side" data-testid="home-contratar">
-            <span className="ic ic-md mod-trabalho"><Glyph d={MEGA} size={22} /></span>
-            <span className="serif text-lg leading-snug text-stone-900">Quero contratar</span>
-            <span className="text-sm text-stone-600">Publicar uma vaga</span>
-          </Link>
-        </div>
+      <section aria-labelledby="grade-t">
+        <h2 id="grade-t" className="sr-only">O que você quer fazer</h2>
+        <ul className="home-grid" data-testid="home-grid">
+          {FIRST_GOALS.map((g) => (
+            <li key={g.key}>
+              <Link href={g.href} className="home-tile" data-testid={`home-${g.key}`}>
+                <span className={`ic ic-md ${TILE_TONE[g.key]}`} aria-hidden="true"><Glyph d={NAV_ICONS[g.icon]} size={22} /></span>
+                <span className="serif text-lg leading-snug text-stone-900">{g.label}</span>
+                <span className="text-sm text-stone-600">{TILE_TEXT[g.key]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/hoje" className="btn-hoje mt-3 min-h-12 w-full px-4" data-testid="cta-hoje"><Glyph d={BOLT} size={18} />Preciso para hoje</Link>
       </section>
 
       {next && (
@@ -97,14 +101,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </section>
       )}
 
-      {featured.length > 0 && (
-        <section aria-labelledby="mais-t" data-testid="most-requested">
+      {stories.some((g) => !g.mine) && (
+        <section aria-labelledby="mom-t" data-testid="home-momentos">
+          <h2 id="mom-t" className="mb-2 text-xl text-stone-900">Momentos</h2>
+          <StoriesBar groups={stories} loggedIn />
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section aria-labelledby="com-t" data-testid="home-posts">
           <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 id="mais-t" className="text-xl text-stone-900">Mais pedidos em {city.name}</h2>
-            <Link href="/servicos" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Ver todos</Link>
+            <h2 id="com-t" className="text-xl text-stone-900">Na comunidade</h2>
+            <Link href="/comunidade" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Ver tudo</Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {featured.map((p) => <PackageCard key={p.id} p={p} compact />)}
+          <div className="space-y-3">
+            {posts.map((p) => <PostCard key={p.id} post={p} viewerId={user.id} message={generalMessage(p.service ?? p.category ?? 'um serviço', city.name, false)} />)}
           </div>
         </section>
       )}
@@ -117,8 +128,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           <button className="btn-primary min-h-10 px-4" type="submit">Buscar</button>
         </div>
       </form>
-
-      <Guarantee />
 
       <p className="safety flex items-start gap-2 text-sm" data-testid="home-safety">
         <span className="mt-0.5 text-oliva-600"><Glyph d={SHIELD} size={18} /></span>

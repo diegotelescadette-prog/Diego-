@@ -11,7 +11,7 @@ async function fillWhere(page: Page) {
   await page.getByLabel('Seu WhatsApp (com DDD)').fill('(67) 99999-0000');
 }
 
-test('tela inicial: amanhecer, atalhos principais, sem seções vazias e sem links repetidos no menu', async ({ page, isMobile }) => {
+test('tela inicial: amanhecer, grade de seis botões, últimas publicações, sem seções vazias e sem links repetidos no menu', async ({ page, isMobile }) => {
   await enter(page, '/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^(Bom dia|Boa tarde|Boa noite), Léo\.$/);
   await expect(page.getByText('Gente de confiança, perto de você.')).toBeVisible();
@@ -20,14 +20,18 @@ test('tela inicial: amanhecer, atalhos principais, sem seções vazias e sem lin
   await expect(foto).toHaveAttribute('alt', /Céu|Pôr do sol/);
   await expect.poll(() => foto.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   await expect(page.getByTestId('foto-credito')).toHaveAttribute('href', /commons\.wikimedia\.org/);
-  await expect(page.getByTestId('home-servico').getByRole('heading', { name: 'Preciso de um serviço' })).toBeVisible();
+  // grade de seis botões, igual para todas as contas: 2 colunas no celular, 3 no computador
+  const tiles = page.getByTestId('home-grid').getByRole('link');
+  await expect(tiles).toHaveText([/Preciso de um serviço/, /Ofereço meus serviços/, /Procuro emprego/, /Ofereço uma vaga/, /Comércio/, /Comunidade/]);
+  expect(await tiles.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/servicos', '/sou-prestador', '/vagas', '/vagas/nova', '/comercio', '/comunidade']);
+  const tops = await tiles.evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(isMobile ? 3 : 2);
+  for (const t of await tiles.all()) expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByTestId('cta-hoje')).toHaveText(/Preciso para hoje/);
-  await expect(page.getByTestId('home-trabalho')).toContainText('Procuro trabalho');
-  await expect(page.getByTestId('home-contratar')).toHaveAttribute('href', '/vagas/nova');
-  const most = page.getByTestId('most-requested');
-  await expect(most.getByTestId('package-card').filter({ hasText: 'Trocar chuveiro' }).getByTestId('price-note')).toHaveText('Valor com o profissional');
-  await expect(most).not.toContainText('R$');
-  await expect(page.getByTestId('guarantee')).toContainText('Valor combinado é valor pago');
+  // as 3 publicações mais recentes da comunidade, com "Ver tudo"
+  const posts = page.getByTestId('home-posts');
+  await expect(posts.getByTestId('post')).toHaveCount(3);
+  await expect(posts.getByRole('link', { name: 'Ver tudo' })).toHaveAttribute('href', '/comunidade');
   await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
   // sem compromisso marcado não há agenda; seções sem dados não aparecem
   await expect(page.getByTestId('next-meeting')).toHaveCount(0);
@@ -44,8 +48,8 @@ test('tela inicial: amanhecer, atalhos principais, sem seções vazias e sem lin
 });
 
 test('cliente agenda "Trocar chuveiro" sem preço fixo; o profissional informa o valor e conclui', async ({ page, browser }) => {
-  await enter(page, '/', 'cliente');
-  await page.getByTestId('most-requested').getByTestId('package-card').filter({ hasText: 'Trocar chuveiro' }).getByTestId('agendar').click();
+  await enter(page, '/servicos', 'cliente');
+  await page.getByTestId('package-card').filter({ hasText: 'Trocar chuveiro' }).getByTestId('agendar').click();
   await expect(page).toHaveURL(/\/agendar\/trocar-chuveiro$/);
   await expect(page.getByTestId('price-note').first()).toHaveText('Valor com o profissional');
   await expect(page.getByTestId('includes')).toContainText('Instalação e teste do novo');

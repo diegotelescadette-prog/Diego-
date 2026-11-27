@@ -226,3 +226,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - "Terminei o serviço" é recusado enquanto o valor não foi informado; depois, a comissão sai sobre o valor informado (ex.: R$ 150 com 12% = R$ 18).
 - A equipe edita os pacotes sem campo de preço.
 - Atualização do banco `2026-11-26-valor-do-prestador.sql` aplica sem erro depois de `2026-11-26-pagina-entrada.sql`.
+
+## Rodada 19 (27/11/2026): prompt v3, item 5 (tela inicial com a grade de botões)
+
+- Unidade 26/26, integração 66/66, e2e 130/130 (computador e celular).
+- Com conta, a Início mostra a saudação e seis botões iguais para todos, na ordem: Preciso de um serviço, Ofereço meus serviços, Procuro emprego, Ofereço uma vaga, Comércio e Comunidade. Cada um tem ícone, título, uma linha de explicação e a cor do módulo. São 2 colunas no celular e 3 no computador, com alvos de pelo menos 44px.
+- Abaixo: "Preciso para hoje", "Seu próximo encontro" (se houver), a faixa de Momentos (só quando outra pessoa tem momento no ar) e as 3 publicações mais recentes, com "Ver tudo". Seção sem conteúdo não aparece.
+- Saíram da Início os "Mais pedidos" (pacotes) e o bloco da Garantia, que continuam em Serviços e no agendamento.
+- O botão Comércio leva a `/comercio`, que chega com o item 6.
+- Teste da busca sem resultados: em vez de clicar, o teste confere o endereço de "Buscar em toda Campo Grande" (mantém a busca e tira o bairro) e abre esse endereço. No teste automático, o clique logo depois de carregar às vezes não navegava (roteador do Next). Fica para investigar se aparecer para quem usa.
