@@ -4,7 +4,7 @@ import type { ProfileView } from '@/lib/profile';
 import { BADGES_DISCLAIMER, badgeTexts } from '@/lib/verification';
 
 export type ProfileTab = 'trabalhos' | 'sobre' | 'publicacoes';
-export interface ProfileStats { posts: number; useful: number; saved: number; followers?: number }
+export interface ProfileStats { posts: number; useful: number; saved: number; followers?: number; clientReviews?: { total: number; media: number } }
 
 const TABS: { key: ProfileTab; label: string }[] = [
   { key: 'trabalhos', label: 'Trabalhos' },
@@ -95,6 +95,10 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications }
             <div><dt>{plural(stats.useful, 'reação', 'reações')}</dt><dd>{stats.useful}</dd></div>
             {stats.followers !== undefined && <div data-testid="followers"><dt>{plural(stats.followers, 'seguidor', 'seguidores')}</dt><dd>{stats.followers}</dd></div>}
             <div><dt>{plural(stats.saved, 'salvou', 'salvaram')}</dt><dd>{stats.saved}</dd></div>
+            {stats.clientReviews && (
+              <div data-testid="client-reviews"><dt>{plural(stats.clientReviews.total, 'avaliação de cliente', 'avaliações de clientes')}</dt>
+                <dd>{stats.clientReviews.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} de 5</dd></div>
+            )}
           </dl>
         )}
         {actions && <div className="pf-actions">{actions}</div>}

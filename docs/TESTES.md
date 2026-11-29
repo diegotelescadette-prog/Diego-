@@ -217,3 +217,30 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Vitrine de vagas: "Qual vaga você procura?" mostra quantas vagas abertas combinam e até 5 (cargo, bairro e tipo). Empresa, salário e contato nunca aparecem; a consulta é uma função do banco que só devolve esses campos.
 - Números de confiança só quando não são zero (hoje: profissionais verificados e vagas abertas). Bloco "Como mantemos você seguro".
 - Atualização do banco `2026-11-26-pagina-entrada.sql` aplica sem erro depois de `2026-11-26-cadastro-obrigatorio.sql`.
+
+## Rodada 18 (27/11/2026): valor do serviço a critério do prestador (sem preços fixos)
+
+- Unidade 26/26, integração 66/66, e2e 130/130 (computador e celular).
+- Pacotes, agendamento, painel do profissional e equipe não mostram mais preço fixo: o cartão diz "Valor com o profissional" e a garantia diz "Valor combinado é valor pago".
+- O pedido nasce sem valor. Só o profissional do pedido informa o valor ("Informar valor"), de R$ 1 a R$ 100.000; cliente e outros profissionais são recusados. O pagamento pendente acompanha o valor.
+- "Terminei o serviço" é recusado enquanto o valor não foi informado; depois, a comissão sai sobre o valor informado (ex.: R$ 150 com 12% = R$ 18).
+- A equipe edita os pacotes sem campo de preço.
+- Atualização do banco `2026-11-26-valor-do-prestador.sql` aplica sem erro depois de `2026-11-26-pagina-entrada.sql`.
+
+## Rodada 19 (27/11/2026): prompt v3, item 5 (tela inicial com a grade de botões)
+
+- Unidade 26/26, integração 66/66, e2e 130/130 (computador e celular).
+- Com conta, a Início mostra a saudação e seis botões iguais para todos, na ordem: Preciso de um serviço, Ofereço meus serviços, Procuro emprego, Ofereço uma vaga, Comércio e Comunidade. Cada um tem ícone, título, uma linha de explicação e a cor do módulo. São 2 colunas no celular e 3 no computador, com alvos de pelo menos 44px.
+- Abaixo: "Preciso para hoje", "Seu próximo encontro" (se houver), a faixa de Momentos (só quando outra pessoa tem momento no ar) e as 3 publicações mais recentes, com "Ver tudo". Seção sem conteúdo não aparece.
+- Saíram da Início os "Mais pedidos" (pacotes) e o bloco da Garantia, que continuam em Serviços e no agendamento.
+- O botão Comércio leva a `/comercio`, que chega com o item 6.
+- Teste da busca sem resultados: em vez de clicar, o teste confere o endereço de "Buscar em toda Campo Grande" (mantém a busca e tira o bairro) e abre esse endereço. No teste automático, o clique logo depois de carregar às vezes não navegava (roteador do Next). Fica para investigar se aparecer para quem usa.
+
+## Rodada 20 (29/11/2026): feed na Início e cliente marcado no trabalho
+
+- Unidade 26/26, integração 69/69, e2e 134/134 (computador e celular).
+- Pedido do Diego: o lugar dos "Mais pedidos" (pacotes com preço) virou um feed de publicações, como numa rede social. A busca de serviços fica logo abaixo do topo. O feed mostra até 10 publicações, com um atalho para contar do dia e "Ver mais publicações".
+- Cliente marcado: numa publicação de trabalho, o prestador marca o cliente de um pedido concluído no app (o cliente recebe aviso) ou cria um link de convite para mandar pelo WhatsApp. Ninguém é encontrado pelo nome.
+- Só o cliente da marcação responde: confirma e avalia (nota de 1 a 5 obrigatória e comentário opcional, com a lista de palavras bloqueadas) ou recusa. Quem abre o link primeiro vira o cliente, e outra conta não usa o mesmo link. O prestador não avalia o próprio trabalho.
+- O post mostra "Serviço para (nome público)", a nota e o comentário só depois da confirmação. Enquanto isso, só o prestador vê "Aguardando o cliente avaliar". O perfil mostra quantas avaliações de clientes e a média. O prestador recebe o aviso "avaliou seu trabalho".
+- Atualização do banco `2026-11-29-cliente-marcado.sql` aplica sem erro depois de `2026-11-26-valor-do-prestador.sql`.

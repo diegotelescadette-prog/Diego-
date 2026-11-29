@@ -3,7 +3,7 @@ import type { Badges } from '@/lib/verification';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { photoUrl } from '@/lib/data';
-import { isReaction, type CommentView, type MediaLabel, type PostKind, type PostView, type ReactionKind } from '@/lib/posts-shared';
+import { isReaction, type ClientReview, type CommentView, type MediaLabel, type PostKind, type PostView, type ReactionKind } from '@/lib/posts-shared';
 
 /** Validade dos links das fotos e vídeos. O bucket é privado: só publicações visíveis recebem link. */
 const SIGNED_SECONDS = 6 * 3600;
@@ -60,7 +60,10 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
   if (error) return [];
   const rows = (data ?? []) as Row[];
   const urls = await signPaths(rows.flatMap((r) => (r.media ?? []).map((m) => m.path)));
-  const badges = await getBadges([...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))]);
+  const [badges, reviews] = await Promise.all([
+    getBadges([...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))]),
+    getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
+  ]);
   return rows.map((r) => ({
     id: r.id, kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
     author: {
@@ -75,7 +78,20 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
     myReaction: isReaction(r.my_reaction) ? r.my_reaction : null,
     reactionCounts: Object.fromEntries(Object.entries(r.reaction_counts ?? {}).filter(([k]) => isReaction(k)).map(([k, n]) => [k, Number(n)])) as Partial<Record<ReactionKind, number>>,
     proof: r.proof ? { doneAt: r.proof.done_at, rating: r.proof.rating === null ? null : Number(r.proof.rating) } : null,
+    clientReview: reviews.get(r.id) ?? null,
   }));
+}
+
+/** Clientes marcados nas publicações de trabalho (confirmados, e os pendentes do próprio prestador). */
+async function getClientReviews(ids: string[]): Promise<Map<string, ClientReview>> {
+  const out = new Map<string, ClientReview>();
+  if (!ids.length) return out;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('post_client_reviews', { p_posts: ids });
+  for (const r of (data ?? []) as { post_id: string; status: ClientReview['status']; client_name: string; rating: number | null; comment: string | null }[]) {
+    out.set(r.post_id, { status: r.status, name: r.client_name, rating: r.rating, comment: r.comment });
+  }
+  return out;
 }
 
 /** Dados crus da publicação para o formulário de edição (só o autor). */

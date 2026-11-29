@@ -5128,4 +5128,268 @@ $$;
 revoke execute on function public.entry_trust_numbers() from public;
 grant execute on function public.entry_trust_numbers() to anon, authenticated, service_role;
 
+
+-- ===== 20261126000900_valor_do_prestador.sql =====
+-- Próximo · v3: o valor do serviço fica a critério do prestador (migração aditiva, não apaga dados).
+--   Pedido de Diego (26/11/2026): tirar os preços fixos de todo o app.
+--   1. O pedido nasce sem valor. Os pacotes continuam dizendo o que está incluso, mas o preço deles não é mais usado.
+--   2. O profissional do pedido informa o valor (set_booking_quote) e pode corrigir até concluir o serviço.
+--   3. Só dá para concluir depois de informado o valor; a comissão é calculada sobre ele.
+--   Pedidos antigos mantêm o valor que já tinham.
+
+alter table public.bookings add column if not exists quoted_at timestamptz;
+
+create or replace function public.create_booking(
+  p_package integer, p_qty integer, p_addons integer[], p_date date, p_slot text, p_neighborhood integer,
+  p_address text, p_phone text, p_notes text, p_payment text)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  k public.service_packages;
+  nb public.neighborhoods;
+  addon_rows jsonb;
+  addon_sum integer;
+  unit integer;
+  bid uuid;
+  only_one uuid;
+  n integer;
+  phone text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
+begin
+  if uid is null then raise exception 'login_required'; end if;
+  if not public.rate_limit_hit('booking', uid::text, 6, 3600) then raise exception 'rate_limited'; end if;
+  select * into k from public.service_packages where id = p_package;
+  if k.id is null or not public.package_bookable(k.id) then raise exception 'package_unavailable'; end if;
+  if p_qty is null or p_qty < 1 or p_qty > 10 then raise exception 'invalid_qty'; end if;
+  if p_slot not in ('manha', 'tarde', 'noite') or p_date is null or not public.slot_open(p_date, p_slot) then raise exception 'invalid_slot'; end if;
+  select n2.* into nb from public.neighborhoods n2 join public.cities c on c.id = n2.city_id and c.is_pilot where n2.id = p_neighborhood;
+  if nb.id is null then raise exception 'invalid_neighborhood'; end if;
+  if char_length(trim(coalesce(p_address, ''))) not between 5 and 200 then raise exception 'invalid_address'; end if;
+  if phone !~ '^[0-9]{10,11}$' then raise exception 'invalid_phone'; end if;
+  if char_length(coalesce(p_notes, '')) > 600 then raise exception 'invalid_notes'; end if;
+  if p_payment not in ('pix_na_entrega', 'dinheiro_na_entrega') then raise exception 'invalid_payment'; end if;
+
+  -- Sem preço fixo: os adicionais entram só pelo nome; o valor é o que o profissional informar.
+  select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'name', a.name, 'price_cents', 0) order by a.sort, a.id), '[]'),
+         0, count(*)::int
+    into addon_rows, addon_sum, n
+    from public.package_addons a
+   where a.package_id = k.id and a.active and a.id = any (coalesce(p_addons, '{}'));
+  if n <> cardinality(array(select distinct x from unnest(coalesce(p_addons, '{}')) x)) then raise exception 'invalid_addons'; end if;
+  unit := 0;
+
+  insert into public.bookings (client_id, city_id, neighborhood_id, service_id, scheduled_date, time_slot, notes,
+                               total_cents, price_from, payment_method)
+  values (uid, nb.city_id, nb.id, k.service_id, p_date, p_slot, nullif(trim(coalesce(p_notes, '')), ''),
+          0, false, p_payment)
+  returning id into bid;
+  insert into public.booking_private (booking_id, address_line, contact_phone) values (bid, trim(p_address), phone);
+  insert into public.booking_items (booking_id, package_id, name, qty, unit_cents, addons, subtotal_cents)
+  values (bid, k.id, k.name, p_qty, unit, addon_rows, unit * p_qty);
+  insert into public.payments (booking_id, method, amount_cents) values (bid, p_payment, unit * p_qty);
+  perform public.booking_log(bid, 'solicitado', 'cliente');
+
+  select count(*)::int, (array_agg(c.provider_id))[1] into n, only_one from public.booking_candidates(bid) c;
+  if n = 1 then
+    update public.bookings set provider_id = only_one where id = bid;
+    perform public.booking_log(bid, 'profissional_escolhido', 'sistema', 'Único profissional disponível');
+  end if;
+  return bid;
+end $$;
+
+
+create or replace function public.set_booking_quote(p_booking uuid, p_cents integer)
+returns void language plpgsql security definer set search_path = '' as $$
+declare b public.bookings;
+begin
+  select * into b from public.bookings where id = p_booking for update;
+  if b.id is null then raise exception 'not_found'; end if;
+  if b.provider_id is distinct from auth.uid() then raise exception 'not_allowed'; end if;
+  if b.status not in ('solicitado', 'confirmado', 'a_caminho', 'em_andamento') then raise exception 'invalid_status'; end if;
+  if p_cents is null or p_cents < 100 or p_cents > 10000000 then raise exception 'invalid_value'; end if;
+  update public.bookings set total_cents = p_cents, price_from = false, quoted_at = now() where id = b.id;
+  update public.booking_items set unit_cents = 0, subtotal_cents = 0 where booking_id = b.id;
+  update public.payments set amount_cents = p_cents where booking_id = b.id and status = 'pendente';
+end $$;
+revoke execute on function public.set_booking_quote(uuid, integer) from public, anon;
+grant execute on function public.set_booking_quote(uuid, integer) to authenticated;
+
+-- Concluir exige o valor informado (pedidos antigos, com valor do pacote, seguem como estavam).
+create or replace function public.booking_requires_quote() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.status = 'concluido' and old.status <> 'concluido' and coalesce(new.total_cents, 0) = 0 then
+    raise exception 'quote_required' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_requires_quote on public.bookings;
+create trigger bookings_requires_quote before update of status on public.bookings for each row execute function public.booking_requires_quote();
+
+
+-- ===== 20261129000100_cliente_marcado.sql =====
+-- Próximo · cliente marcado na publicação (migração aditiva, não apaga dados).
+--   Pedido de Diego (27/11/2026): o prestador posta um trabalho e marca o cliente, como no Instagram; o cliente
+--   marcado avalia, e a avaliação aparece no post e no perfil do prestador.
+--   1. Uma marcação por publicação de trabalho. O prestador marca um cliente de um pedido concluído no app
+--      ou gera um link de convite para mandar ao cliente (serve para quem contratou fora do app).
+--   2. Ninguém é achado pelo nome: só o próprio cliente (do pedido ou de quem abriu o link) confirma.
+--   3. O cliente confirma "fui eu" e avalia (nota de 1 a 5 e comentário opcional) ou recusa a marcação.
+--   4. Nome do cliente, nota e comentário só aparecem no post depois que o cliente confirma.
+--   5. Avisos: o cliente marcado recebe "marcou você"; o prestador recebe "avaliou seu trabalho".
+
+create table if not exists public.post_client_tags (
+  post_id uuid primary key references public.posts (id) on delete cascade,
+  provider_id uuid not null references public.provider_profiles (id) on delete cascade,
+  client_id uuid references auth.users (id) on delete cascade,
+  booking_id uuid references public.bookings (id) on delete set null,
+  token text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  status text not null default 'pendente' check (status in ('pendente', 'confirmado', 'recusado')),
+  rating smallint check (rating between 1 and 5),
+  comment text check (comment is null or char_length(comment) <= 500),
+  created_at timestamptz not null default now(),
+  answered_at timestamptz,
+  check (status <> 'confirmado' or (rating is not null and client_id is not null))
+);
+create index if not exists post_client_tags_provider_idx on public.post_client_tags (provider_id) where status = 'confirmado';
+create index if not exists post_client_tags_client_idx on public.post_client_tags (client_id);
+alter table public.post_client_tags enable row level security;
+-- Leitura direta só para o prestador e o cliente da marcação; os demais veem pelo resumo abaixo (sem o link).
+drop policy if exists "partes" on public.post_client_tags;
+create policy "partes" on public.post_client_tags for select to authenticated
+  using (provider_id = auth.uid() or client_id = auth.uid() or public.is_admin());
+revoke all on public.post_client_tags from anon, authenticated;
+grant select on public.post_client_tags to authenticated;
+
+-- Avisos novos.
+alter table public.notifications drop constraint if exists notifications_kind_check;
+alter table public.notifications add constraint notifications_kind_check
+  check (kind in ('reacao', 'comentario', 'resposta', 'seguiu', 'marcado', 'avaliacao'));
+
+-- Clientes que o prestador pode marcar: pedidos concluídos com ele nos últimos 12 meses (nome público do cliente).
+create or replace function public.taggable_clients()
+returns table (booking_id uuid, client_name text, service_name text, completed_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select bk.id, coalesce(mn.name, 'Cliente'), s.name, bk.completed_at
+    from public.bookings bk
+    join public.services s on s.id = bk.service_id
+    left join public.member_names mn on mn.user_id = bk.client_id
+   where bk.provider_id = auth.uid() and bk.status = 'concluido'
+     and bk.completed_at > now() - interval '12 months'
+   order by bk.completed_at desc nulls last
+   limit 30
+$$;
+revoke execute on function public.taggable_clients() from public, anon;
+grant execute on function public.taggable_clients() to authenticated;
+
+-- Marca o cliente numa publicação de trabalho. Com p_booking, marca o cliente do pedido (e ele é avisado);
+-- sem, só cria o link de convite. Devolve o código do link. Uma marcação pendente pode ser trocada.
+create or replace function public.tag_client(p_post uuid, p_booking uuid default null)
+returns text language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); p record; bk record; t record; tok text; v_client uuid; v_booking uuid;
+begin
+  if me is null then raise exception 'not_allowed' using errcode = '42501'; end if;
+  select id, author_id, kind, status into p from public.posts where id = p_post;
+  if p.id is null or p.author_id <> me or p.status <> 'publicado' then raise exception 'not_allowed' using errcode = '42501'; end if;
+  if p.kind <> 'trabalho' then raise exception 'not_a_work_post' using errcode = '22023'; end if;
+  if exists (select 1 from public.post_client_tags where post_id = p_post and status = 'confirmado') then raise exception 'already_tagged' using errcode = '22023'; end if;
+  if p_booking is not null then
+    select id, client_id, provider_id, status into bk from public.bookings where id = p_booking;
+    if bk.id is null or bk.provider_id <> me or bk.status <> 'concluido' then raise exception 'invalid_booking' using errcode = '22023'; end if;
+    v_client := bk.client_id; v_booking := bk.id;
+  end if;
+  delete from public.post_client_tags where post_id = p_post;
+  insert into public.post_client_tags (post_id, provider_id, client_id, booking_id)
+  values (p_post, me, v_client, v_booking)
+  returning token into tok;
+  if v_client is not null then
+    perform public.notify(v_client, 'marcado', me, p_post, null, jsonb_build_object('token', tok));
+  end if;
+  return tok;
+end $$;
+revoke execute on function public.tag_client(uuid, uuid) from public, anon;
+grant execute on function public.tag_client(uuid, uuid) to authenticated;
+
+-- O prestador desfaz uma marcação que ainda não foi respondida.
+create or replace function public.untag_client(p_post uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.post_client_tags
+   where post_id = p_post and provider_id = auth.uid() and status = 'pendente';
+  if not found then raise exception 'not_allowed' using errcode = '42501'; end if;
+end $$;
+revoke execute on function public.untag_client(uuid) from public, anon;
+grant execute on function public.untag_client(uuid) to authenticated;
+
+-- Abre o convite: o que o cliente vê antes de responder. Quem abre um link sem cliente passa a ser o cliente da marcação.
+create or replace function public.open_client_tag(p_token text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); t record;
+begin
+  if me is null then raise exception 'not_allowed' using errcode = '42501'; end if;
+  select * into t from public.post_client_tags where token = p_token;
+  if t.post_id is null then raise exception 'not_found' using errcode = '22023'; end if;
+  if t.provider_id = me then raise exception 'own_post' using errcode = '22023'; end if;
+  if t.client_id is null and t.status = 'pendente' then
+    update public.post_client_tags set client_id = me where post_id = t.post_id and client_id is null;
+    t.client_id := me;
+  end if;
+  if t.client_id <> me then raise exception 'not_allowed' using errcode = '42501'; end if;
+  return jsonb_build_object('post_id', t.post_id, 'status', t.status, 'rating', t.rating, 'comment', t.comment,
+    'provider_name', (select display_name from public.provider_profiles where id = t.provider_id));
+end $$;
+revoke execute on function public.open_client_tag(text) from public, anon;
+grant execute on function public.open_client_tag(text) to authenticated;
+
+-- O cliente responde: confirma e avalia (nota obrigatória) ou recusa. Só uma vez.
+create or replace function public.answer_client_tag(p_token text, p_accept boolean, p_rating integer default null, p_comment text default null)
+returns text language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); t record; c text := nullif(trim(coalesce(p_comment, '')), '');
+begin
+  select * into t from public.post_client_tags where token = p_token;
+  if t.post_id is null or me is null or t.client_id is distinct from me then raise exception 'not_allowed' using errcode = '42501'; end if;
+  if t.status <> 'pendente' then raise exception 'already_answered' using errcode = '22023'; end if;
+  if not p_accept then
+    update public.post_client_tags set status = 'recusado', answered_at = now() where post_id = t.post_id;
+    return 'recusado';
+  end if;
+  if p_rating is null or p_rating not between 1 and 5 then raise exception 'invalid_rating' using errcode = '22023'; end if;
+  if c is not null and char_length(c) > 500 then raise exception 'comment_too_long' using errcode = '22023'; end if;
+  if c is not null and public.text_offense(c) is not null then raise exception 'blocked_word' using errcode = '22023'; end if;
+  update public.post_client_tags set status = 'confirmado', rating = p_rating, comment = c, answered_at = now() where post_id = t.post_id;
+  perform public.notify(t.provider_id, 'avaliacao', me, t.post_id, null, jsonb_build_object('nota', p_rating));
+  return 'confirmado';
+end $$;
+revoke execute on function public.answer_client_tag(text, boolean, integer, text) from public, anon;
+grant execute on function public.answer_client_tag(text, boolean, integer, text) to authenticated;
+
+-- O que aparece no post: só marcações confirmadas (nome público do cliente, nota e comentário).
+-- O prestador vê também a própria marcação pendente, para saber que está esperando.
+create or replace function public.post_client_reviews(p_posts uuid[])
+returns table (post_id uuid, status text, client_name text, rating smallint, comment text)
+language sql stable security definer set search_path = '' as $$
+  select t.post_id, t.status, coalesce(mn.name, 'Cliente'), t.rating, t.comment
+    from public.post_client_tags t
+    left join public.member_names mn on mn.user_id = t.client_id
+   where t.post_id = any (p_posts)
+     and (t.status = 'confirmado' or (t.provider_id = auth.uid() and t.status = 'pendente'))
+$$;
+revoke execute on function public.post_client_reviews(uuid[]) from public, anon;
+grant execute on function public.post_client_reviews(uuid[]) to authenticated;
+
+-- Resumo no perfil: quantas avaliações de clientes marcados e a média.
+create or replace function public.provider_client_reviews(p_provider uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('total', count(*), 'media', round(avg(rating)::numeric, 1))
+    from public.post_client_tags t
+    join public.posts p on p.id = t.post_id and p.status = 'publicado'
+   where t.provider_id = p_provider and t.status = 'confirmado'
+$$;
+revoke execute on function public.provider_client_reviews(uuid) from public, anon;
+grant execute on function public.provider_client_reviews(uuid) to authenticated;
+
+grant execute on function public.taggable_clients(), public.tag_client(uuid, uuid), public.untag_client(uuid),
+  public.open_client_tag(text), public.answer_client_tag(text, boolean, integer, text),
+  public.post_client_reviews(uuid[]), public.provider_client_reviews(uuid) to service_role;
+grant all on public.post_client_tags to service_role;
+
 commit;

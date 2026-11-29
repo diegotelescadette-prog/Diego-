@@ -340,7 +340,12 @@
       ],
       "useful": [
         "cliente"
-      ]
+      ],
+      "clientReview": {
+        "by": "cliente",
+        "rating": 5,
+        "comment": "Chegou no horário, explicou tudo e deixou o quadro organizado."
+      }
     },
     {
       "author": "prestador-bia",
