@@ -20,7 +20,7 @@ test('navegação: destaca o item em uso, navega com teclado, Criar e Perfil re�
     await nav.getByRole('link', { name: 'Criar' }).click();
   }
   await expect(page).toHaveURL(/\/criar$/);
-  await expect(page.getByTestId('criar-opcoes').getByRole('link')).toHaveCount(6);
+  await expect(page.getByTestId('criar-opcoes').getByRole('link')).toHaveCount(7);
   await expect(page.getByTestId('criar-trabalho')).toHaveAttribute('href', '/publicar?tipo=trabalho');
   await nav.getByRole('link', { name: 'Perfil' }).click();
   await expect(page).toHaveURL(/\/perfil$/);

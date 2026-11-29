@@ -26,6 +26,8 @@ const AUTO_THEME = `(function(){try{var m=window.matchMedia('(prefers-color-sche
 async function unreadCount(userId: string | undefined) {
   if (!userId) return 0;
   const supabase = await createClient();
+  // Lembretes de encontros (24 h e 1 h antes) entram como avisos quando a pessoa abre o app.
+  await supabase.rpc('due_reminders');
   const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null);
   return count ?? 0;
 }

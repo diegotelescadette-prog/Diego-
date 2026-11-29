@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { connectionAction, startConversation } from '@/app/pessoa/actions';
 import type { ConnState } from '@/lib/social';
 
@@ -23,6 +24,9 @@ export function ConnectButtons({ id, name, state, canMessage, back }: { id: stri
         {state === 'conectados' && <span className="soft-tag mod-comunidade self-center" data-testid="conectados">Vocês estão conectados</span>}
         {state !== 'bloqueado' && canMessage && (
           <form action={startConversation}>{hidden}<button className="btn-outline min-h-11 px-4" data-testid="btn-mensagem">Mensagem</button></form>
+        )}
+        {state !== 'bloqueado' && canMessage && (
+          <Link href={`/encontros/novo?com=${id}`} className="btn-outline min-h-11 px-4" data-testid="btn-encontro">Marcar encontro</Link>
         )}
       </div>
       <details className="text-sm">

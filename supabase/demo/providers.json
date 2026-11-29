@@ -395,7 +395,9 @@
   "memberNames": {
     "cliente": "Ana Cliente (demo)",
     "leitor": "Léo Leitor (demo)",
-    "lojista": "Bia Lojista (demo)"
+    "lojista": "Bia Lojista (demo)",
+    "empresa": "Empresa Exemplo (demo)",
+    "candidata": "Joana Exemplo (demo)"
   },
   "shops": [
     {

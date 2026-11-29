@@ -13,7 +13,7 @@ import { adminStoryAction } from '@/app/momentos/actions';
 import { signPaths } from '@/lib/posts';
 import { KIND_LABEL, POST_REPORT_REASON, type PostKind } from '@/lib/posts-shared';
 import { VERIFICATION_LABEL, VERIFICATION_STYLE, type VerificationStatus } from '@/lib/verification';
-import { adminMessageAction, adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
+import { adminMessageAction, adminMeetingAction, adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
 import { REPORT_REASONS } from '@/lib/commerce-shared';
 
 export const metadata: Metadata = { title: 'Administração' };
@@ -70,6 +70,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       {aba === 'vagas' && <Vagas sb={sb} />}
       {aba === 'comercio' && <Comercio sb={sb} />}
       {aba === 'mensagens' && <MensagensDenunciadas sb={sb} />}
+      {aba === 'encontros' && <Encontros sb={sb} />}
       {aba === 'palavras' && <Palavras sb={sb} />}
       {aba === 'historico' && <Historico sb={sb} />}
       {aba === 'config' && <Config />}
@@ -584,7 +585,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 const ACTION_LABEL: Record<string, string> = {
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
-  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
+  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', ajuda_encontro_resolvida: 'Atendeu pedido de ajuda em encontro', falta_anulada: 'Anulou aviso de falta', local_publico_criado: 'Adicionou local público', local_publico_alterado: 'Alterou local público', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
   remover_publicacao: 'Ocultou publicação', remover_comentario: 'Ocultou comentário', avaliar_denuncia_publicacao: 'Avaliou denúncia de publicação',
   autor_ocultou_comentario: 'Autor ocultou comentário', autor_mostrou_comentario: 'Autor mostrou comentário',
   verificacao_identidade_ok: 'Conferiu identidade', verificacao_identidade_desfazer: 'Desfez conferência de identidade',
@@ -936,6 +937,74 @@ async function MensagensDenunciadas({ sb }: { sb: SB }) {
         </div>
       ))}
     </section>
+  );
+}
+
+/** Encontros: pedidos de ajuda (prioridade), avisos de falta e a lista de locais públicos sugeridos. */
+async function Encontros({ sb }: { sb: SB }) {
+  const [alerts, noShows, places] = await Promise.all([sb.rpc('admin_meeting_alerts'), sb.rpc('admin_no_shows'), sb.from('safe_places').select('id, name, hint, active').order('id')]);
+  type A = { id: number; created_at: string; note: string | null; meeting: string; title: string; starts_at: string; place: string; person: string; phone: string | null; other: string; other_phone: string | null };
+  type N = { meeting: string; reporter: string; created_at: string; title: string; starts_at: string; reporter_name: string; absent_name: string; absences: number };
+  const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
+  const tel = (p: string | null) => (p ? <a href={`tel:+55${p}`} className="font-semibold text-brand-700 underline">{p}</a> : 'sem telefone');
+  return (
+    <div className="space-y-6">
+      <section className="space-y-3" aria-labelledby="ea-t">
+        <h2 id="ea-t" className="text-xl">Pedidos de ajuda</h2>
+        {alerts.error && <p role="alert" className="card p-4 text-red-800">Não foi possível carregar os pedidos de ajuda.</p>}
+        {!alerts.error && ((alerts.data ?? []) as A[]).length === 0 && <p className="card p-4">Nenhum pedido de ajuda em aberto.</p>}
+        {((alerts.data ?? []) as A[]).map((a) => (
+          <div key={a.id} className="card space-y-2 border-red-300 p-4" data-testid="ajuda-encontro">
+            <p className="font-bold text-red-900">Pedido às {when(a.created_at)} · {a.person} ({tel(a.phone)})</p>
+            {a.note && <blockquote className="rounded-xl bg-red-50 p-3 text-stone-900">{a.note}</blockquote>}
+            <p className="text-sm text-stone-700">{a.title} · {when(a.starts_at)} · {a.place} · com {a.other} ({tel(a.other_phone)})</p>
+            <form action={adminMeetingAction} className="space-y-2">
+              <input type="hidden" name="op" value="ajuda" /><input type="hidden" name="alert" value={a.id} />
+              <label className="label" htmlFor={`ea-${a.id}`}>O que foi feito (fica no histórico)</label>
+              <input id={`ea-${a.id}`} name="note" className="input" maxLength={500} />
+              <SubmitButton>Marcar como atendido</SubmitButton>
+            </form>
+          </div>
+        ))}
+      </section>
+      <section className="space-y-3" aria-labelledby="ef-t">
+        <h2 id="ef-t" className="text-xl">Avisos de falta (6 meses)</h2>
+        <p className="text-stone-700">Só quem fez check-in pode avisar que a outra pessoa não veio. Anule um aviso injusto (por exemplo, combinaram outro lugar).</p>
+        {((noShows.data ?? []) as N[]).length === 0 && <p className="card p-4">Nenhum aviso de falta.</p>}
+        {((noShows.data ?? []) as N[]).map((n) => (
+          <div key={`${n.meeting}-${n.reporter}`} className="card space-y-2 p-4" data-testid="falta-encontro">
+            <p className="font-bold">{n.absent_name} não foi a “{n.title}” ({when(n.starts_at)}) · aviso de {n.reporter_name}</p>
+            <p className="text-sm text-stone-600">{n.absent_name} tem {n.absences} {n.absences === 1 ? 'falta ou cancelamento em cima da hora' : 'faltas ou cancelamentos em cima da hora'} nos últimos 6 meses.</p>
+            <form action={adminMeetingAction} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="op" value="anular" /><input type="hidden" name="meeting" value={n.meeting} /><input type="hidden" name="reporter" value={n.reporter} />
+              <input name="note" aria-label="Motivo" className="input max-w-xs" maxLength={500} placeholder="Motivo" />
+              <SubmitButton className="btn-outline">Anular falta</SubmitButton>
+            </form>
+          </div>
+        ))}
+      </section>
+      <section className="space-y-3" aria-labelledby="el-t">
+        <h2 id="el-t" className="text-xl">Locais públicos sugeridos</h2>
+        <ul className="space-y-2">
+          {(places.data ?? []).map((p) => (
+            <li key={p.id} className="card flex flex-wrap items-center justify-between gap-2 p-3" data-testid="local-publico">
+              <span><strong className={p.active ? '' : 'text-stone-500 line-through'}>{p.name}</strong>{p.hint && <span className="block text-sm text-stone-600">{p.hint}</span>}</span>
+              <form action={adminMeetingAction}><input type="hidden" name="place" value={p.id} />
+                <SubmitButton name="op" value={p.active ? 'desativar' : 'ativar'} className="btn-ghost">{p.active ? 'Tirar da lista' : 'Voltar à lista'}</SubmitButton>
+              </form>
+            </li>
+          ))}
+        </ul>
+        <form action={adminMeetingAction} className="card max-w-2xl space-y-2 p-4" data-testid="local-form">
+          <input type="hidden" name="op" value="local" />
+          <label className="label" htmlFor="lp-name">Novo local</label>
+          <input id="lp-name" name="name" required minLength={3} maxLength={120} className="input" placeholder="Ex.: Biblioteca Municipal, recepção" />
+          <label className="label" htmlFor="lp-hint">Dica (opcional)</label>
+          <input id="lp-hint" name="hint" maxLength={160} className="input" />
+          <SubmitButton>Adicionar</SubmitButton>
+        </form>
+      </section>
+    </div>
   );
 }
 
