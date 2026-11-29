@@ -244,3 +244,19 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Só o cliente da marcação responde: confirma e avalia (nota de 1 a 5 obrigatória e comentário opcional, com a lista de palavras bloqueadas) ou recusa. Quem abre o link primeiro vira o cliente, e outra conta não usa o mesmo link. O prestador não avalia o próprio trabalho.
 - O post mostra "Serviço para (nome público)", a nota e o comentário só depois da confirmação. Enquanto isso, só o prestador vê "Aguardando o cliente avaliar". O perfil mostra quantas avaliações de clientes e a média. O prestador recebe o aviso "avaliou seu trabalho".
 - Atualização do banco `2026-11-29-cliente-marcado.sql` aplica sem erro depois de `2026-11-26-valor-do-prestador.sql`.
+
+## Rodada 21 (29/11/2026): prompt v3, item 6 (módulo Comércio)
+
+- Unidade 26/26, integração 75/75, e2e 142/142 (computador e celular).
+- Minha loja: nome, categoria, bairro, entrega e/ou retirada, horário, descrição e logo. O selo "Loja verificada" (ícone e texto) aparece quando a pessoa já foi conferida (identidade do prestador ou contratante conferido).
+- Anunciar produto: até 6 fotos (a primeira é a capa, dá para reordenar e tirar), título, preço ou "a combinar", descrição, categoria, novo ou usado e disponível. Fotos ficam no bucket privado `product-media` e só aparecem por link assinado.
+- Vitrine com busca, categoria, bairro, "com entrega" e faixa de preço. Página do produto com "Tenho interesse".
+- O telefone não aparece antes do aceite. A loja recebe o aviso, vê o nome público de quem tem interesse e aceita ou recusa. Só depois do aceite os dois veem o WhatsApp um do outro, e mais ninguém.
+- Itens proibidos são barrados com o motivo (remédio controlado, arma, animal silvestre, pirataria, bebida para menores, pagamento adiantado), além das palavras bloqueadas.
+- Limites por loja (30 no ar e 10 novos por dia), que a equipe muda na aba Comércio do admin.
+- Denúncia com um toque (uma por pessoa). A aba Comércio do admin mostra a fila, tira o produto do ar ou mantém, e pausa ou reativa lojas. Produto removido pela equipe não volta pela mão do vendedor, e loja pausada some da vitrine. Tudo fica no Histórico.
+- "Publicar na comunidade": cria o post "Novidade na loja" com o cartão do produto (foto, preço e "Ver na loja"), no bairro da loja.
+- Atalhos: "Anunciar produto" no Criar e "Minha loja" no Perfil.
+- Corrigido antes de publicar: a regra de leitura de produtos impedia o app de ler de volta o anúncio recém-criado e escondia produtos no ar da leitura direta. Agora usa as colunas da própria linha, com teste.
+- Pagamento não passa pelo app.
+- Atualização do banco `2026-11-29-comercio.sql` aplica sem erro depois de `2026-11-29-cliente-marcado.sql`, e pode ser aplicada de novo sem erro.

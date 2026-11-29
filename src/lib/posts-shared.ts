@@ -24,6 +24,9 @@ export interface PostProof { doneAt: string | null; rating: number | null }
 /** Cliente marcado no post: confirmado (todos veem nome, nota e comentário) ou pendente (só o prestador vê). */
 export interface ClientReview { status: 'confirmado' | 'pendente'; name: string; rating: number | null; comment: string | null }
 
+/** Produto da loja ligado à publicação ("Novidade na loja"). */
+export interface PostProduct { id: string; title: string; priceCents: number | null; available: boolean; shop: string; shopSlug: string; cover: string | null }
+
 export interface PostMedia { kind: 'foto' | 'video'; url: string; path: string; label: MediaLabel }
 export interface PostView {
   id: string; kind: PostKind; body: string; createdAt: string; editedAt: string | null;
@@ -33,6 +36,7 @@ export interface PostView {
   media: PostMedia[]; reactions: number; comments: number; reacted: boolean; saved: boolean;
   myReaction: ReactionKind | null; reactionCounts: Partial<Record<ReactionKind, number>>; proof: PostProof | null;
   clientReview: ClientReview | null;
+  product?: PostProduct | null;
   lastComment: { name: string; body: string } | null;
 }
 export interface CommentView {

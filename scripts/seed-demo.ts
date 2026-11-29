@@ -32,10 +32,10 @@ async function avatar(name: string, color: string) {
 }
 
 /** Foto de trabalho fictícia (gradiente com legenda), para o feed da tela inicial. */
-async function workPhoto(label: string, a: string, b: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/>
-    <text x="40" y="560" font-size="40" font-family="Arial, sans-serif" font-weight="bold" fill="#fff">${label}</text></svg>`;
+async function workPhoto(label: string, a: string, b: string, h = 600) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="${h}" fill="url(#g)"/>
+    <text x="40" y="${h - 40}" font-size="40" font-family="Arial, sans-serif" font-weight="bold" fill="#fff">${label}</text></svg>`;
   return sharp(Buffer.from(svg)).webp({ quality: 75 }).toBuffer();
 }
 
@@ -126,6 +126,7 @@ async function main() {
   // Publicações de demonstração (mais antiga primeiro), com comentários e "Útil".
   const userBy = new Map((await sb.auth.admin.listUsers({ perPage: 1000 })).data.users.map((u) => [u.email!.split('@')[0], u.id]));
   for (const [local, name] of Object.entries(demo.memberNames ?? {})) {
+    if (!userBy.has(local)) continue; // criada mais adiante (ex.: lojista)
     await must(sb.from('member_names').upsert({ user_id: userBy.get(local)!, name }), 'nome');
   }
   const svc = async (slug: string) => (await must(sb.from('services').select('id').eq('slug', slug).single(), 'serviço')).id as number;
@@ -179,6 +180,37 @@ async function main() {
     console.log(`✓ vaga ${j.title}`);
   }
 
+  // Comércio: lojas de demonstração com produtos e fotos (a da empresa tem o selo, porque a empresa foi conferida).
+  const lojista = await create('lojista');
+  const owners = new Map<string, string>([['lojista', lojista.id], ['empresa', empresa.id]]);
+  for (const sh of demo.shops ?? []) {
+    const ownerId = owners.get(sh.owner)!;
+    const shop = await must(sb.from('shops').insert({
+      owner_id: ownerId, slug: sh.slug, name: sh.name, category: sh.category, neighborhood_id: nb(sh.neighborhood),
+      delivery: sh.delivery, pickup: sh.pickup, hours: sh.hours, about: sh.about,
+    }).select('id').single(), `loja ${sh.name}`);
+    const bySlug = new Map<string, string>();
+    for (const pr of sh.products) {
+      const prod = await must(sb.from('products').insert({
+        shop_id: shop.id, title: pr.title, price_cents: pr.price, description: pr.description, category: pr.category, condition: pr.condition,
+      }).select('id').single(), `produto ${pr.title}`);
+      bySlug.set(pr.slug, prod.id);
+      for (const [k, label] of (pr.photos as string[]).entries()) {
+        const path = `${ownerId}/product-demo-${prod.id.slice(0, 8)}-${k}.webp`;
+        await sb.storage.from('product-media').upload(path, await workPhoto(label, sh.color, '#3b3f3a', 800), { contentType: 'image/webp', upsert: true });
+        await must(sb.from('product_media').insert({ product_id: prod.id, path, sort: k }), 'foto do produto');
+      }
+    }
+    if (sh.share) {
+      const pr = sh.products.find((x: { slug: string }) => x.slug === sh.share);
+      await must(sb.from('posts').insert({
+        author_id: ownerId, kind: 'dia_a_dia', product_id: bySlug.get(sh.share), neighborhood_id: nb(sh.neighborhood),
+        body: `Novidade na loja ${sh.name}: ${pr.title}. Veja no Comércio do Próximo.`,
+      }), 'novidade na loja');
+    }
+    console.log(`✓ loja ${sh.name}`);
+  }
+
   // Currículo de demonstração no banco de currículos.
   const candidata = await create('candidata');
   const cvPath = `${candidata.id}/banco-demo.pdf`;
@@ -201,6 +233,7 @@ async function main() {
   console.log(`Cliente: ${email(demo.clients[0].email)} / ${demo.password}`);
   console.log(`Prestadores: prestador-<chave>@${demo.emailDomain} / ${demo.password}`);
   console.log(`Empresa (vagas): ${email('empresa')} / ${demo.password}`);
+  console.log(`Lojista (Comércio): ${email('lojista')} / ${demo.password}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

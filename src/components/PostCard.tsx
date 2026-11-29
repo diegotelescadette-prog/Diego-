@@ -14,6 +14,7 @@ import { useWhatsApp } from './useWhatsApp';
 import { deletePost, setReaction, toggleFound, toggleSave } from '@/app/comunidade/actions';
 import { KIND_LABEL, REACTIONS, reactionSummary, timeAgo, type PostView, type ReactionKind } from '@/lib/posts-shared';
 import { badgeTexts } from '@/lib/verification';
+import { priceText } from '@/lib/commerce-shared';
 
 const KIND_CLASS = { dia_a_dia: 'kind-dia', trabalho: 'kind-trabalho', divulgacao: 'kind-divulgacao', pedido: 'kind-pedido' } as const;
 
@@ -157,6 +158,18 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       )}
       {photos.length > 0 && <PostGallery photos={photos} author={post.author.name} all={detail} />}
 
+      {post.product && (
+        <Link href={`/comercio/produto/${post.product.id}`} className="post-product mx-4 mt-3 flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-brand-300" data-testid="post-product">
+          {post.product.cover
+            ? <img src={post.product.cover} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+            : <span className="h-16 w-16 shrink-0 rounded-lg bg-stone-100" aria-hidden="true" />}
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-2 font-semibold text-stone-900">{post.product.title}</span>
+            <span className="block text-sm text-stone-700">{priceText(post.product.priceCents)} · {post.product.shop}{post.product.available ? '' : ' · esgotado'}</span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-brand-700">Ver na loja</span>
+        </Link>
+      )}
       {post.clientReview?.status === 'confirmado' && (
         <div className="client-review mx-4 mt-3" data-testid="client-review">
           <p className="font-semibold text-stone-900">

@@ -394,6 +394,95 @@
   ],
   "memberNames": {
     "cliente": "Ana Cliente (demo)",
-    "leitor": "Léo Leitor (demo)"
-  }
+    "leitor": "Léo Leitor (demo)",
+    "lojista": "Bia Lojista (demo)"
+  },
+  "shops": [
+    {
+      "owner": "lojista",
+      "slug": "doces-da-bia-demo",
+      "name": "Doces da Bia (demo)",
+      "category": "comida",
+      "neighborhood": "centro",
+      "delivery": true,
+      "pickup": true,
+      "hours": "Seg a sáb, 9h às 18h",
+      "about": "Doces caseiros feitos sob encomenda. Entrego no Centro e bairros vizinhos.",
+      "color": "#b5543c",
+      "share": "bolo-de-pote-demo",
+      "products": [
+        {
+          "slug": "bolo-de-pote-demo",
+          "title": "Bolo de pote de ninho com morango",
+          "price": 1200,
+          "category": "comida",
+          "condition": "novo",
+          "description": "Pote de 250 ml. Encomendas até as 10h saem no mesmo dia.",
+          "photos": [
+            "Bolo de pote",
+            "Ninho com morango"
+          ]
+        },
+        {
+          "slug": "brigadeiro-demo",
+          "title": "Caixa com 20 brigadeiros gourmet",
+          "price": 3500,
+          "category": "comida",
+          "condition": "novo",
+          "description": "Sabores tradicional, ninho e café. Ótimo para festas pequenas.",
+          "photos": [
+            "Brigadeiros"
+          ]
+        },
+        {
+          "slug": "torta-demo",
+          "title": "Torta salgada de frango para 10 pessoas",
+          "price": null,
+          "category": "comida",
+          "condition": "novo",
+          "description": "Preço conforme o recheio. Peça com dois dias de antecedência.",
+          "photos": [
+            "Torta de frango"
+          ]
+        }
+      ]
+    },
+    {
+      "owner": "empresa",
+      "slug": "casa-e-obra-demo",
+      "name": "Casa e Obra Exemplo (demo)",
+      "category": "construcao",
+      "neighborhood": "amambai",
+      "delivery": true,
+      "pickup": true,
+      "hours": "Seg a sex, 7h às 17h; sáb até 12h",
+      "about": "Material de construção e ferramentas. Entrega no mesmo dia para pedidos até 14h.",
+      "color": "#5d6b4f",
+      "products": [
+        {
+          "slug": "argamassa-demo",
+          "title": "Argamassa AC-II saco de 20 kg",
+          "price": 2890,
+          "category": "construcao",
+          "condition": "novo",
+          "description": "Para piso e parede interna e externa.",
+          "photos": [
+            "Argamassa 20 kg"
+          ]
+        },
+        {
+          "slug": "furadeira-demo",
+          "title": "Furadeira de impacto 650 W",
+          "price": 18000,
+          "category": "usados",
+          "condition": "usado",
+          "description": "Usada poucas vezes, com maleta e jogo de brocas.",
+          "photos": [
+            "Furadeira",
+            "Maleta e brocas"
+          ]
+        }
+      ]
+    }
+  ]
 }

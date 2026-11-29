@@ -13,7 +13,8 @@ import { adminStoryAction } from '@/app/momentos/actions';
 import { signPaths } from '@/lib/posts';
 import { KIND_LABEL, POST_REPORT_REASON, type PostKind } from '@/lib/posts-shared';
 import { VERIFICATION_LABEL, VERIFICATION_STYLE, type VerificationStatus } from '@/lib/verification';
-import { blockedWordAction, saveVerificationRule } from './actions';
+import { adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
+import { REPORT_REASONS } from '@/lib/commerce-shared';
 
 export const metadata: Metadata = { title: 'Administração' };
 export const dynamic = 'force-dynamic';
@@ -67,6 +68,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       {aba === 'perfis' && <Perfis sb={sb} sp={sp} city={city} cities={cities} />}
       {aba === 'publicacoes' && <Publicacoes sb={sb} />}
       {aba === 'vagas' && <Vagas sb={sb} />}
+      {aba === 'comercio' && <Comercio sb={sb} />}
       {aba === 'palavras' && <Palavras sb={sb} />}
       {aba === 'historico' && <Historico sb={sb} />}
       {aba === 'config' && <Config />}
@@ -581,7 +583,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 const ACTION_LABEL: Record<string, string> = {
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
-  remover_vaga: 'Removeu vaga', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
+  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
   remover_publicacao: 'Ocultou publicação', remover_comentario: 'Ocultou comentário', avaliar_denuncia_publicacao: 'Avaliou denúncia de publicação',
   autor_ocultou_comentario: 'Autor ocultou comentário', autor_mostrou_comentario: 'Autor mostrou comentário',
   verificacao_identidade_ok: 'Conferiu identidade', verificacao_identidade_desfazer: 'Desfez conferência de identidade',
@@ -821,6 +823,81 @@ async function Vagas({ sb }: { sb: SB }) {
           </table>
         </div>
       </section>
+    </div>
+  );
+}
+
+const COMMERCE_REASON = Object.fromEntries(REPORT_REASONS.map((r) => [r.key, r.label.replace(/ \(.*\)$/, '')])) as Record<string, string>;
+
+/** Comércio: denúncias de produtos, lojas e limites de anúncio. Pagamento não passa pelo app. */
+async function Comercio({ sb }: { sb: SB }) {
+  const [{ data: reports, error }, { data: shops }, limits] = await Promise.all([
+    sb.rpc('admin_commerce_reports'),
+    sb.from('shops').select('id, slug, name, status, removed_note, created_at, products(count)').order('created_at', { ascending: false }).limit(50),
+    getSetting<{ ativos: number; por_dia: number }>('comercio_limites'),
+  ]);
+  type R = { product_id: string; title: string; shop_id: string; shop_name: string; shop_status: string; product_status: string; reports: number; reasons: string[]; last_at: string };
+  const rows = (reports ?? []) as R[];
+  return (
+    <div className="space-y-6">
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold">Denúncias de produtos em análise</h2>
+        {error && <p role="alert" className="card p-4 text-red-800">Não foi possível carregar as denúncias.</p>}
+        {!error && rows.length === 0 && <p className="card p-4">Nenhuma denúncia de produto em análise.</p>}
+        {rows.map((r) => (
+          <div key={r.product_id} className="card p-4" data-testid="denuncia-produto">
+            <p className="font-bold">{Number(r.reports) === 1 ? '1 denúncia' : `${r.reports} denúncias`} · {r.reasons.map((x) => COMMERCE_REASON[x] ?? x).join(', ')}</p>
+            <p className="mt-1">Produto: <Link className="underline" href={`/comercio/produto/${r.product_id}`}>{r.title}</Link> · loja {r.shop_name}{r.product_status === 'removido' ? ' (já fora do ar)' : ''}{r.shop_status === 'pausada' ? ' · loja pausada' : ''}</p>
+            <p className="text-sm text-stone-600">Última em {new Date(r.last_at).toLocaleString('pt-BR', { timeZone: 'America/Campo_Grande' })}</p>
+            <form action={adminCommerceAction} className="mt-3 space-y-2">
+              <input type="hidden" name="product_id" value={r.product_id} /><input type="hidden" name="shop_id" value={r.shop_id} />
+              <label className="label" htmlFor={`cn-${r.product_id}`}>Motivo (o vendedor vê e fica no histórico)</label>
+              <input id={`cn-${r.product_id}`} name="note" className="input" maxLength={300} />
+              <div className="flex flex-wrap gap-2">
+                <SubmitButton name="op" value="remover" className="btn-danger">Tirar produto do ar</SubmitButton>
+                <SubmitButton name="op" value="manter" className="btn-outline">Manter no ar</SubmitButton>
+                {r.shop_status === 'ativa' && <SubmitButton name="op" value="pausar" className="btn-outline">Pausar a loja</SubmitButton>}
+              </div>
+            </form>
+          </div>
+        ))}
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold">Lojas</h2>
+        <div className="card overflow-x-auto p-2">
+          <table className="w-full text-left text-sm">
+            <thead><tr className="text-stone-600"><th className="p-2">Loja</th><th className="p-2">Produtos</th><th className="p-2">Situação</th><th className="p-2">Ação</th></tr></thead>
+            <tbody>
+              {(shops ?? []).length === 0 && <tr><td className="p-2" colSpan={4}>Nenhuma loja aberta ainda.</td></tr>}
+              {(shops ?? []).map((s) => (
+                <tr key={s.id} className="border-t border-stone-100 align-top" data-testid="admin-loja">
+                  <td className="p-2"><Link className="underline" href={`/comercio/loja/${s.slug}`}>{s.name}</Link></td>
+                  <td className="p-2">{(s.products as unknown as { count: number }[])[0]?.count ?? 0}</td>
+                  <td className="p-2">{s.status === 'ativa' ? 'Na vitrine' : `Pausada${s.removed_note ? `: ${s.removed_note}` : ''}`}</td>
+                  <td className="p-2">
+                    <form action={adminCommerceAction} className="flex flex-wrap items-center gap-2">
+                      <input type="hidden" name="shop_id" value={s.id} />
+                      {s.status === 'ativa' && <input name="note" className="input min-h-9 w-44 py-1 text-sm" placeholder="Motivo" aria-label={`Motivo para pausar ${s.name}`} />}
+                      {s.status === 'ativa'
+                        ? <SubmitButton name="op" value="pausar" className="btn-danger min-h-9 px-3 py-1 text-sm">Pausar</SubmitButton>
+                        : <SubmitButton name="op" value="reativar" className="btn-outline min-h-9 px-3 py-1 text-sm">Reativar</SubmitButton>}
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <form action={saveCommerceLimits} className="card max-w-2xl space-y-3 p-5" data-testid="commerce-limits">
+        <h2 className="text-lg font-bold">Limites de anúncio por loja</h2>
+        <p className="text-stone-700">Evitam excesso de anúncios e golpes em série. Quem passa do limite vê um aviso e pode tirar um produto do ar para anunciar outro.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label className="label" htmlFor="lim-ativos">Produtos no ar ao mesmo tempo</label><input id="lim-ativos" name="ativos" type="number" min={1} max={500} required defaultValue={limits?.ativos ?? 30} className="input" /></div>
+          <div><label className="label" htmlFor="lim-dia">Produtos novos por dia</label><input id="lim-dia" name="por_dia" type="number" min={1} max={100} required defaultValue={limits?.por_dia ?? 10} className="input" /></div>
+        </div>
+        <SubmitButton>Salvar limites</SubmitButton>
+      </form>
     </div>
   );
 }

@@ -10,7 +10,9 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+
+const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
 function line(n: Row, actor: string): { text: string; href: string } {
   const post = n.post_id ? `/comunidade/${n.post_id}` : '/notificacoes';
@@ -21,10 +23,12 @@ function line(n: Row, actor: string): { text: string; href: string } {
     case 'seguiu': return { text: `${actor} começou a seguir você.`, href: '/painel' };
     case 'marcado': return { text: `${actor} marcou você num trabalho. Confirme e avalie o serviço.`, href: /^[0-9a-f]{32}$/.test(n.data.token ?? '') ? `/avaliar/${n.data.token}` : post };
     case 'avaliacao': return { text: `${actor} avaliou seu trabalho com ${n.data.nota ?? '?'} de 5.`, href: post };
+    case 'interesse': return { text: `${actor} tem interesse em “${n.data.titulo ?? 'seu produto'}”. Aceite para trocarem contato.`, href: uuid(n.data.produto) ? `/minha-loja/produto/${n.data.produto}#interessados` : '/minha-loja' };
+    case 'interesse_aceito': return { text: `${actor} aceitou seu interesse em “${n.data.titulo ?? 'um produto'}”. O contato já aparece no anúncio.`, href: uuid(n.data.produto) ? `/comercio/produto/${n.data.produto}` : '/comercio' };
   }
 }
 
-/** Notificações: reações, comentários, respostas, novos seguidores, marcações em trabalhos e avaliações. Ao abrir, ficam como lidas (o destaque vale para esta visita). */
+/** Notificações: reações, comentários, respostas, novos seguidores, marcações em trabalhos, avaliações e interesse em produtos da loja. Ao abrir, ficam como lidas (o destaque vale para esta visita). */
 export default async function Notificacoes() {
   const user = await getUser();
   if (!user) redirect('/entrar?next=/notificacoes');
