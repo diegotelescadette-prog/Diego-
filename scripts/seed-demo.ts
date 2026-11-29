@@ -254,6 +254,25 @@ async function main() {
   await must(sb.from('meeting_participants').insert([{ meeting_id: meeting.id, user_id: uidOf('lojista') }, { meeting_id: meeting.id, user_id: uidOf('empresa') }]), 'participantes do encontro');
   console.log('✓ encontro de demonstração');
 
+  // Eventos de demonstração da empresa conferida: uma palestra daqui a 10 dias e uma oficina que já aconteceu,
+  // em que a cliente esteve presente (pode avaliar e baixar o certificado).
+  const at = (days: number, hour: string) => `${new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Campo_Grande' }).format(new Date(Date.now() + days * 86400000))}T${hour}:00-04:00`;
+  const code = () => Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+  await must(sb.from('events').insert({
+    organizer_id: uidOf('empresa'), kind: 'palestra', title: 'MEI na prática: como formalizar seu negócio (demo)', speaker: 'Equipe da Empresa Exemplo',
+    about: 'Palestra de demonstração: o que é o MEI, como abrir, impostos do mês e como emitir nota. Traga suas dúvidas.',
+    starts_at: at(10, '19:00'), ends_at: at(10, '21:00'), mode: 'presencial', place: 'Rua 14 de Julho, 2000, sala 5 (auditório)',
+    neighborhood_id: centro, capacity: 40, certificate: true, status: 'publicado', reviewed_at: new Date().toISOString(), created_at: at(-7, '10:00'),
+  }), 'palestra de demonstração');
+  const past = await must(sb.from('events').insert({
+    organizer_id: uidOf('empresa'), kind: 'oficina', title: 'Atendimento ao cliente pelo WhatsApp (demo)', speaker: 'Equipe da Empresa Exemplo',
+    about: 'Oficina de demonstração: mensagens prontas, horário de resposta e como pedir avaliação depois do serviço.',
+    starts_at: at(-5, '14:00'), ends_at: at(-5, '17:00'), mode: 'presencial', place: 'Rua 14 de Julho, 2000, sala 5 (auditório)',
+    neighborhood_id: centro, capacity: 20, certificate: true, status: 'publicado', reviewed_at: new Date().toISOString(), created_at: at(-9, '10:00'),
+  }).select('id').single(), 'oficina passada');
+  await must(sb.from('event_registrations').insert({ event_id: past.id, user_id: cli, code: code(), checked_in_at: at(-5, '13:55') }), 'presença na oficina');
+  console.log('✓ eventos de demonstração');
+
   // Currículo de demonstração no banco de currículos.
   const candidata = await create('candidata');
   const cvPath = `${candidata.id}/banco-demo.pdf`;

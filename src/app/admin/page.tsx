@@ -13,7 +13,7 @@ import { adminStoryAction } from '@/app/momentos/actions';
 import { signPaths } from '@/lib/posts';
 import { KIND_LABEL, POST_REPORT_REASON, type PostKind } from '@/lib/posts-shared';
 import { VERIFICATION_LABEL, VERIFICATION_STYLE, type VerificationStatus } from '@/lib/verification';
-import { adminMessageAction, adminMeetingAction, adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
+import { adminMessageAction, adminMeetingAction, adminEventAction, adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
 import { REPORT_REASONS } from '@/lib/commerce-shared';
 
 export const metadata: Metadata = { title: 'Administração' };
@@ -71,6 +71,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       {aba === 'comercio' && <Comercio sb={sb} />}
       {aba === 'mensagens' && <MensagensDenunciadas sb={sb} />}
       {aba === 'encontros' && <Encontros sb={sb} />}
+      {aba === 'eventos' && <Eventos sb={sb} />}
       {aba === 'palavras' && <Palavras sb={sb} />}
       {aba === 'historico' && <Historico sb={sb} />}
       {aba === 'config' && <Config />}
@@ -585,7 +586,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 const ACTION_LABEL: Record<string, string> = {
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
-  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', ajuda_encontro_resolvida: 'Atendeu pedido de ajuda em encontro', falta_anulada: 'Anulou aviso de falta', local_publico_criado: 'Adicionou local público', local_publico_alterado: 'Alterou local público', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
+  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', ajuda_encontro_resolvida: 'Atendeu pedido de ajuda em encontro', falta_anulada: 'Anulou aviso de falta', local_publico_criado: 'Adicionou local público', local_publico_alterado: 'Alterou local público', aprovar_evento: 'Aprovou evento', recusar_evento: 'Pediu ajuste em evento', remover_evento: 'Retirou evento do ar', manter_evento: 'Manteve evento denunciado', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
   remover_publicacao: 'Ocultou publicação', remover_comentario: 'Ocultou comentário', avaliar_denuncia_publicacao: 'Avaliou denúncia de publicação',
   autor_ocultou_comentario: 'Autor ocultou comentário', autor_mostrou_comentario: 'Autor mostrou comentário',
   verificacao_identidade_ok: 'Conferiu identidade', verificacao_identidade_desfazer: 'Desfez conferência de identidade',
@@ -1003,6 +1004,61 @@ async function Encontros({ sb }: { sb: SB }) {
           <input id="lp-hint" name="hint" maxLength={160} className="input" />
           <SubmitButton>Adicionar</SubmitButton>
         </form>
+      </section>
+    </div>
+  );
+}
+
+const EVENT_REASON: Record<string, string> = { golpe: 'Golpe ou pedido de dinheiro', cobranca: 'Cobrança fora do combinado', falso: 'Evento falso', ofensivo: 'Conteúdo ofensivo', outro: 'Outro' };
+
+/** Eventos: a fila de aprovação (nada vai ao ar sem a equipe) e as denúncias. */
+async function Eventos({ sb }: { sb: SB }) {
+  const { data, error } = await sb.rpc('admin_events');
+  type P = { id: string; title: string; kind: string; about: string; speaker: string | null; starts_at: string; mode: string; place: string; capacity: number; price_cents: number; organizer: string; verified: boolean };
+  type R = { id: number; event: string; title: string; reason: string; note: string | null; reporter: string; created_at: string; status: string };
+  const pending = ((data as { pending?: P[] } | null)?.pending ?? []);
+  const reports = ((data as { reports?: R[] } | null)?.reports ?? []);
+  const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
+  return (
+    <div className="space-y-6">
+      {error && <p role="alert" className="card p-4 text-red-800">Não foi possível carregar os eventos.</p>}
+      <section className="space-y-3" aria-labelledby="evp-t">
+        <h2 id="evp-t" className="text-xl">Esperando aprovação</h2>
+        {pending.length === 0 && <p className="card p-4">Nenhum evento na fila.</p>}
+        {pending.map((e) => (
+          <div key={e.id} className="card space-y-2 p-4" data-testid="evento-pendente">
+            <p className="font-bold"><a href={`/eventos/${e.id}`} className="hover:underline">{e.title}</a> · {when(e.starts_at)}</p>
+            <p className="text-sm text-stone-700">{e.organizer}{e.verified ? ' (verificado)' : ''} · {e.mode === 'online' ? 'online' : e.place} · {e.capacity} vagas · {e.price_cents ? `R$ ${(e.price_cents / 100).toFixed(2).replace('.', ',')}` : 'gratuito'}{e.speaker ? ` · com ${e.speaker}` : ''}</p>
+            <p className="whitespace-pre-wrap text-sm text-stone-800">{e.about}</p>
+            <form action={adminEventAction} className="space-y-2">
+              <input type="hidden" name="event" value={e.id} />
+              <label className="label" htmlFor={`ev-${e.id}`}>Recado ao organizador (obrigatório para pedir ajuste)</label>
+              <input id={`ev-${e.id}`} name="note" className="input" maxLength={500} />
+              <div className="flex flex-wrap gap-2">
+                <SubmitButton name="op" value="aprovar">Aprovar e publicar</SubmitButton>
+                <SubmitButton name="op" value="recusar" className="btn-outline">Pedir ajuste</SubmitButton>
+              </div>
+            </form>
+          </div>
+        ))}
+      </section>
+      <section className="space-y-3" aria-labelledby="evd-t">
+        <h2 id="evd-t" className="text-xl">Denúncias de eventos</h2>
+        {reports.length === 0 && <p className="card p-4">Nenhuma denúncia em aberto.</p>}
+        {reports.map((r) => (
+          <div key={r.id} className="card space-y-2 p-4" data-testid="denuncia-evento">
+            <p className="font-bold"><a href={`/eventos/${r.event}`} className="hover:underline">{r.title}</a> · {EVENT_REASON[r.reason] ?? r.reason} · por {r.reporter}</p>
+            {r.note && <blockquote className="rounded-xl bg-stone-50 p-3 text-stone-800">{r.note}</blockquote>}
+            <form action={adminEventAction} className="space-y-2">
+              <input type="hidden" name="report" value={r.id} />
+              <input name="note" aria-label="Motivo" className="input" maxLength={300} placeholder="Motivo (fica no histórico)" />
+              <div className="flex flex-wrap gap-2">
+                <SubmitButton name="op" value="remover" className="btn-danger">Tirar do ar e avisar inscritos</SubmitButton>
+                <SubmitButton name="op" value="manter" className="btn-outline">Manter</SubmitButton>
+              </div>
+            </form>
+          </div>
+        ))}
       </section>
     </div>
   );

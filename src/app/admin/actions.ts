@@ -237,3 +237,20 @@ export async function adminMeetingAction(form: FormData) {
   }
   done('encontros', error ? 'Não foi possível concluir. Tente de novo.' : msg);
 }
+
+/** Eventos: aprovar ou pedir ajuste, e resolver denúncias. */
+export async function adminEventAction(form: FormData) {
+  const sb = await admin();
+  const op = String(form.get('op'));
+  const note = String(form.get('note') ?? '').trim().slice(0, 500) || null;
+  let error: { message: string } | null = null; let msg = '';
+  if (op === 'aprovar' || op === 'recusar') {
+    ({ error } = await sb.rpc('admin_review_event', { p_event: String(form.get('event')), p_approve: op === 'aprovar', p_note: note }));
+    msg = op === 'aprovar' ? 'Evento aprovado e no ar' : 'Pedido de ajuste enviado ao organizador';
+    if (error?.message.includes('invalid_reason')) return done('eventos', 'Escreva o que precisa ser ajustado.');
+  } else if (op === 'remover' || op === 'manter') {
+    ({ error } = await sb.rpc('admin_resolve_event_report', { p_report: Number(form.get('report')), p_remove: op === 'remover', p_note: note }));
+    msg = op === 'remover' ? 'Evento retirado do ar' : 'Denúncia arquivada';
+  }
+  done('eventos', error ? 'Não foi possível concluir. Tente de novo.' : msg);
+}

@@ -8,7 +8,7 @@ import { getUser } from '@/lib/data';
 export const metadata: Metadata = { title: 'Minha agenda' };
 export const dynamic = 'force-dynamic';
 
-/** Agenda unificada: serviços agendados (como cliente ou profissional), encontros (reuniões e visitas) e entrevistas. */
+/** Agenda unificada: serviços agendados (como cliente ou profissional), encontros (reuniões e visitas), entrevistas e eventos. */
 export default async function Agenda({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const user = await getUser();
   if (!user) redirect('/entrar?next=%2Fagenda');
@@ -45,7 +45,12 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
           {!past && <Link href="/servicos" className="btn-hoje mt-3 min-h-11 px-4">Ver serviços</Link>}
         </div>
       )}
-      {!past && <p className="text-sm"><Link href="/pedidos" className="font-semibold text-brand-700 hover:underline">Todos os pedidos de serviço</Link></p>}
+      {!past && (
+        <p className="flex flex-wrap gap-4 text-sm">
+          <Link href="/eventos" className="font-semibold text-brand-700 hover:underline" data-testid="agenda-eventos">Palestras e eventos</Link>
+          <Link href="/pedidos" className="font-semibold text-brand-700 hover:underline">Todos os pedidos de serviço</Link>
+        </p>
+      )}
     </div>
   );
 }

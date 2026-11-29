@@ -287,3 +287,17 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Entrevistas de emprego viram encontros automaticamente (inclusive as que já existiam) e ganham os mesmos recursos; responder ou cancelar pelo encontro responde a entrevista.
 - Agenda unificada: serviços, encontros e entrevistas, com "Precisa da sua resposta" no topo e a aba "Anteriores".
 - Atualização do banco `2026-12-01-encontros.sql` aplica sem erro depois de `2026-11-30-conexoes-mensagens-comunidades.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 24 (29/11/2026): Fase 5 (palestras e eventos)
+
+- Unidade 33/33, integração 84/84, e2e 156/156 (computador e celular).
+- Criar evento (`/eventos/novo`, também no Criar): palestra, curso, oficina ou encontro da comunidade; presencial (endereço e bairro) ou online; vagas, valor (vazio = gratuito) e certificado opcional. Só organizadores verificados (identidade do prestador ou CNPJ/CPF conferido) criam; quem não é vê o caminho para se verificar. Limite de 5 por dia.
+- Nada vai ao ar sem a equipe: a aba "Eventos" do admin aprova ou pede ajuste (com recado); o organizador corrige e reenvia. Aviso ao organizador nos dois casos.
+- Lista `/eventos` com busca por tema e "Esta semana"; "Palestras esta semana" aparece na Início só quando há evento nos próximos 7 dias. Selo Verificado do organizador em todo lugar.
+- Inscrição em um toque, com lotação respeitada; ingresso com QR e código (8 letras e números, sem 0/O/1/I). O link da transmissão só aparece para quem se inscreveu. "Não vou mais" libera a vaga até o início.
+- Check-in: o QR do ingresso abre a tela de check-in do organizador com o código (basta a câmera do celular); também dá para digitar o código. Só o organizador, de 2 h antes até 2 h depois. Lista de inscritos com quem já entrou.
+- Depois do evento: avaliação de 1 a 5 de quem esteve presente; certificado de participação em PDF (nome completo do cadastro, evento, data e duração) com código de validação; página pública `/certificado/<código>` confirma sem mostrar dados pessoais.
+- Cancelar evento pede motivo e avisa os inscritos. Denúncia de evento; a equipe pode tirar do ar (avisa os inscritos). Lembrete 24 h antes para quem se inscreveu.
+- Agenda: eventos em que a pessoa se inscreveu ou que organiza, também em "Anteriores".
+- Pendente para depois: álbum de fotos do evento, lista de espera e pagamento pelo app (Pix garantido entra na Fase 6).
+- Atualização do banco `2026-12-02-eventos.sql` aplica sem erro depois de `2026-12-01-encontros.sql`, e pode ser aplicada de novo sem erro.
