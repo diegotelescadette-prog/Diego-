@@ -18,7 +18,7 @@ test('quem entra lê a comunidade, filtra, abre o post e salva', async ({ page }
   await expect(page).toHaveURL(/\/comunidade$/);
   await expect(page.getByRole('heading', { name: 'Comunidade de Campo Grande' })).toBeVisible();
   const posts = page.getByTestId('post');
-  await expect(posts).toHaveCount(4);
+  await expect(posts).toHaveCount(5);
   const pant = posts.filter({ hasText: 'Elétrica Pantanal (demo)' });
   await expect(pant.getByTestId('useful-count')).toHaveText('1 reação · Valeu');
   await expect(pant.getByTestId('last-comment')).toContainText('Ana Cliente (demo)');
@@ -40,7 +40,7 @@ test('quem entra lê a comunidade, filtra, abre o post e salva', async ({ page }
   await page.goto('/comunidade?tipo=divulgacao&bairro=' + (await admin.from('neighborhoods').select('id').eq('slug', 'tiradentes').single()).data!.id);
   await expect(page.getByTestId('feed-empty-filter')).toBeVisible();
   await page.getByRole('link', { name: 'Tirar os filtros' }).click();
-  await expect(posts).toHaveCount(4);
+  await expect(posts).toHaveCount(5);
   // abrir o post e salvar
   await posts.filter({ hasText: 'Carlos Hidráulica' }).getByRole('link', { name: /Comentar/ }).click();
   await expect(page).toHaveURL(/\/comunidade\/[0-9a-f-]+#comentar$/);

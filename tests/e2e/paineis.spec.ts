@@ -20,12 +20,12 @@ test('navegação: destaca o item em uso, navega com teclado, Criar e Perfil re�
     await nav.getByRole('link', { name: 'Criar' }).click();
   }
   await expect(page).toHaveURL(/\/criar$/);
-  await expect(page.getByTestId('criar-opcoes').getByRole('link')).toHaveCount(5);
+  await expect(page.getByTestId('criar-opcoes').getByRole('link')).toHaveCount(6);
   await expect(page.getByTestId('criar-trabalho')).toHaveAttribute('href', '/publicar?tipo=trabalho');
   await nav.getByRole('link', { name: 'Perfil' }).click();
   await expect(page).toHaveURL(/\/perfil$/);
   const links = page.getByTestId('perfil-links');
-  for (const t of ['Minha conta', 'Meus pedidos', 'Meu currículo', 'Minhas candidaturas', 'Minhas vagas', 'Meu painel de prestador', 'Favoritos e salvos']) {
+  for (const t of ['Minha conta', 'Meus pedidos', 'Meu currículo', 'Minhas candidaturas', 'Minhas vagas', 'Meu painel de prestador', 'Minha loja', 'Favoritos e salvos']) {
     await expect(links.getByRole('link', { name: new RegExp(t) })).toBeVisible();
   }
   await expect(links.getByRole('link', { name: /Administração/ })).toHaveCount(0);

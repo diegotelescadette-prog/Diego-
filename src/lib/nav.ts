@@ -92,6 +92,7 @@ export function profileLinks(v: NavViewer): (NavItem & { testid: string })[] {
     v.hasProfile
       ? { href: '/painel', label: 'Meu painel de prestador', icon: 'tool', hint: 'Pedidos, perfil e “Atendo hoje”', testid: 'perfil-painel' }
       : { href: '/sou-prestador', label: 'Ofereço meus serviços', icon: 'tool', hint: 'Receba pedidos sem pagar para ver', testid: 'perfil-painel' },
+    { href: '/minha-loja', label: 'Minha loja', icon: 'tag', hint: 'Produtos à venda e quem tem interesse', testid: 'perfil-loja' },
     { href: '/minhas-publicacoes', label: 'Minhas publicações', icon: 'photo', hint: 'O que você publicou na comunidade', testid: 'perfil-publicacoes' },
     { href: '/favoritos', label: 'Favoritos e salvos', icon: 'heart', hint: 'Profissionais e publicações', testid: 'perfil-favoritos' },
     ...(v.isAdmin ? [{ href: '/admin', label: 'Administração', icon: 'gear', hint: 'Só para a equipe', testid: 'perfil-admin' } as NavItem & { testid: string }] : []),
@@ -134,6 +135,7 @@ export const ADMIN_SECTIONS = [
   { key: 'denuncias', label: 'Denúncias', icon: 'flag' },
   { key: 'publicacoes', label: 'Publicações', icon: 'photo' },
   { key: 'vagas', label: 'Vagas', icon: 'briefcase' },
+  { key: 'comercio', label: 'Comércio', icon: 'tag' },
   { key: 'palavras', label: 'Palavras bloqueadas', icon: 'shield' },
   { key: 'historico', label: 'Histórico', icon: 'history' },
   { key: 'config', label: 'Configurações', icon: 'gear' },
@@ -193,6 +195,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     '/notificacoes': 'Notificações', '/completar-cadastro': 'Complete seu cadastro', '/boas-vindas': 'Boas-vindas', '/termos': 'Termos de uso', '/conta': 'Minha conta', '/perfil': 'Perfil', '/criar': 'Criar', '/entrar': 'Entrar', '/cadastrar': 'Criar conta', '/privacidade': 'Privacidade',
     '/sugerir-servico': 'Sugerir um serviço', '/recuperar-senha': 'Recuperar senha', '/redefinir-senha': 'Nova senha',
     '/publicar': 'Criar publicação', '/vagas': 'Vagas de emprego', '/vagas/nova': 'Anunciar vaga', '/vagas/meu-curriculo': 'Banco de currículos', '/curriculo': 'Meu currículo', '/vagas/verificacao': 'Verificação de quem contrata', '/painel/pacotes': 'Pacotes que eu faço', '/vagas/banco': 'Banco de currículos', '/minhas-vagas': 'Vagas que publiquei', '/minhas-candidaturas': 'Minhas candidaturas',
+    '/minha-loja': 'Minha loja', '/minha-loja/produto/novo': 'Anunciar produto',
   };
   if (pathname in exact) return exact[pathname];
   if (pathname.startsWith('/servicos/')) return 'Serviços';
@@ -201,6 +204,9 @@ export function screenTitle(pathname: string, section?: string | null): string {
   if (pathname.startsWith('/p/')) return 'Perfil';
   if (pathname.startsWith('/comunidade/')) return pathname.endsWith('/editar') ? 'Editar publicação' : 'Publicação';
   if (pathname.startsWith('/minhas-vagas/')) return 'Candidatos da vaga';
+  if (pathname.startsWith('/minha-loja/produto/')) return 'Meu produto';
+  if (pathname.startsWith('/comercio/produto/')) return 'Produto';
+  if (pathname.startsWith('/comercio/loja/')) return 'Loja';
   if (pathname.startsWith('/vagas/')) return pathname.endsWith('/editar') ? 'Editar vaga' : 'Vaga de emprego';
   return '';
 }

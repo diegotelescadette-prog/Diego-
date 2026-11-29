@@ -3,7 +3,8 @@ import type { Badges } from '@/lib/verification';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { photoUrl } from '@/lib/data';
-import { isReaction, type ClientReview, type CommentView, type MediaLabel, type PostKind, type PostView, type ReactionKind } from '@/lib/posts-shared';
+import { signProductPaths } from '@/lib/commerce';
+import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type PostView, type ReactionKind } from '@/lib/posts-shared';
 
 /** Validade dos links das fotos e vídeos. O bucket é privado: só publicações visíveis recebem link. */
 const SIGNED_SECONDS = 6 * 3600;
@@ -60,9 +61,10 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
   if (error) return [];
   const rows = (data ?? []) as Row[];
   const urls = await signPaths(rows.flatMap((r) => (r.media ?? []).map((m) => m.path)));
-  const [badges, reviews] = await Promise.all([
+  const [badges, reviews, products] = await Promise.all([
     getBadges([...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))]),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
+    getPostProducts(rows.map((r) => r.id)),
   ]);
   return rows.map((r) => ({
     id: r.id, kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
@@ -79,7 +81,23 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
     reactionCounts: Object.fromEntries(Object.entries(r.reaction_counts ?? {}).filter(([k]) => isReaction(k)).map(([k, n]) => [k, Number(n)])) as Partial<Record<ReactionKind, number>>,
     proof: r.proof ? { doneAt: r.proof.done_at, rating: r.proof.rating === null ? null : Number(r.proof.rating) } : null,
     clientReview: reviews.get(r.id) ?? null,
+    product: products.get(r.id) ?? null,
   }));
+}
+
+/** Produtos da loja ligados às publicações ("Novidade na loja"), só os que seguem à venda. */
+async function getPostProducts(ids: string[]): Promise<Map<string, PostProduct>> {
+  const out = new Map<string, PostProduct>();
+  if (!ids.length) return out;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('post_products', { p_posts: ids });
+  const rows = (data ?? []) as { post_id: string; product_id: string; title: string; price_cents: number | null; available: boolean; shop_name: string; shop_slug: string; cover: string | null }[];
+  if (!rows.length) return out;
+  const urls = await signProductPaths(rows.flatMap((r) => (r.cover ? [r.cover] : [])));
+  for (const r of rows) {
+    out.set(r.post_id, { id: r.product_id, title: r.title, priceCents: r.price_cents, available: r.available, shop: r.shop_name, shopSlug: r.shop_slug, cover: r.cover ? urls.get(r.cover) ?? null : null });
+  }
+  return out;
 }
 
 /** Clientes marcados nas publicações de trabalho (confirmados, e os pendentes do próprio prestador). */

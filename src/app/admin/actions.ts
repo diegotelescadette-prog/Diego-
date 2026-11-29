@@ -185,3 +185,29 @@ export async function blockedWordAction(form: FormData) {
   const { error } = await sb.from('blocked_words').insert({ word });
   done('palavras', error?.code === '23505' ? 'Essa palavra já está na lista.' : error ? 'Não foi possível salvar agora.' : 'Palavra adicionada.');
 }
+
+/** Comércio: tirar produto do ar, manter (denúncia improcedente), pausar ou reativar loja. */
+export async function adminCommerceAction(form: FormData) {
+  const sb = await admin();
+  const op = String(form.get('op'));
+  const note = String(form.get('note') ?? '').trim().slice(0, 300);
+  const product = String(form.get('product_id') ?? '');
+  const shop = String(form.get('shop_id') ?? '');
+  let error: { message: string } | null = null;
+  let msg = '';
+  if (op === 'remover') { ({ error } = await sb.rpc('admin_remove_product', { p_product: product, p_note: note || 'Denúncia procedente' })); msg = 'Produto tirado do ar'; }
+  else if (op === 'manter') { ({ error } = await sb.rpc('admin_dismiss_product_reports', { p_product: product })); msg = 'Denúncias arquivadas, o produto continua no ar'; }
+  else if (op === 'pausar' || op === 'reativar') {
+    ({ error } = await sb.rpc('admin_set_shop_status', { p_shop: shop, p_status: op === 'pausar' ? 'pausada' : 'ativa', p_note: note || null }));
+    msg = op === 'pausar' ? 'Loja pausada: some da vitrine até ser reativada' : 'Loja reativada';
+  }
+  done('comercio', error ? 'Não foi possível concluir. Tente de novo.' : msg);
+}
+
+/** Limites de anúncios por loja (ativos ao mesmo tempo e novos por dia). */
+export async function saveCommerceLimits(form: FormData) {
+  const sb = await admin();
+  const active = Number(form.get('ativos')); const daily = Number(form.get('por_dia'));
+  const { error } = await sb.rpc('admin_set_commerce_limits', { p_active: active, p_daily: daily });
+  done('comercio', error ? 'Use de 1 a 500 produtos ativos e de 1 a 100 novos por dia.' : 'Limites do Comércio salvos');
+}
