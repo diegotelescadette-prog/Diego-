@@ -244,6 +244,16 @@ async function main() {
   }), 'post no grupo');
   console.log('✓ rede: conexão, conversa e comunidades');
 
+  // Encontro de demonstração: a Bia (loja) vai até a empresa conferida, no endereço comercial verificado, daqui a 3 dias às 10h.
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Campo_Grande' }).format(new Date(Date.now() + 3 * 86400000));
+  const { data: addr } = await sb.from('employer_verifications').select('address_line').eq('user_id', uidOf('empresa')).single();
+  const meeting = await must(sb.from('meetings').insert({
+    kind: 'reuniao', organizer_id: uidOf('lojista'), guest_id: uidOf('empresa'), title: 'Conversa sobre doces para o café da empresa',
+    starts_at: `${day}T10:00:00-04:00`, duration_min: 60, mode: 'presencial', place: addr!.address_line, place_kind: 'comercial', status: 'confirmada',
+  }).select('id').single(), 'encontro');
+  await must(sb.from('meeting_participants').insert([{ meeting_id: meeting.id, user_id: uidOf('lojista') }, { meeting_id: meeting.id, user_id: uidOf('empresa') }]), 'participantes do encontro');
+  console.log('✓ encontro de demonstração');
+
   // Currículo de demonstração no banco de currículos.
   const candidata = await create('candidata');
   const cvPath = `${candidata.id}/banco-demo.pdf`;

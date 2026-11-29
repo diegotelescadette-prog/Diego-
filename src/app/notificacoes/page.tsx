@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
@@ -26,6 +26,22 @@ function line(n: Row, actor: string): { text: string; href: string } {
     case 'conexao': return { text: `${actor} quer se conectar com você.`, href: '/conexoes' };
     case 'conexao_aceita': return { text: `${actor} aceitou sua conexão.`, href: n.actor_id ? `/pessoa/${n.actor_id}` : '/conexoes' };
     case 'interesse': return { text: `${actor} tem interesse em “${n.data.titulo ?? 'seu produto'}”. Aceite para trocarem contato.`, href: uuid(n.data.produto) ? `/minha-loja/produto/${n.data.produto}#interessados` : '/minha-loja' };
+    case 'encontro': {
+      const href = uuid(n.data.meeting) ? `/encontros/${n.data.meeting}` : '/agenda';
+      const t = `“${n.data.title ?? 'Encontro'}”`;
+      const when = n.data.when ? ` (${n.data.when})` : '';
+      const text = {
+        convite: `${actor} convidou você para ${t}${when}. Confirme ou avise que não pode.`,
+        aceito: `${actor} confirmou ${t}${when}.`,
+        recusado: `${actor} não pode ir a ${t}. Vocês podem combinar outro horário.`,
+        remarcado: `${actor} propôs um novo horário para ${t}${when}${n.data.reason ? `: ${n.data.reason}` : ''}.`,
+        cancelado: `${actor} cancelou ${t}${n.data.reason ? `. Motivo: ${n.data.reason}` : ''}.`,
+        chegou: `${actor} fez check-in em ${t}.`,
+        lembrete_24h: `Lembrete: amanhã você tem ${t}${when}.`,
+        lembrete_1h: `Lembrete: daqui a pouco você tem ${t}${when}. Faça o check-in quando chegar.`,
+      }[n.data.event ?? ''] ?? `Novidade em ${t}.`;
+      return { text, href };
+    }
     case 'interesse_aceito': return { text: `${actor} aceitou seu interesse em “${n.data.titulo ?? 'um produto'}”. O contato já aparece no anúncio.`, href: uuid(n.data.produto) ? `/comercio/produto/${n.data.produto}` : '/comercio' };
   }
 }

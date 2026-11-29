@@ -273,3 +273,17 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Publicação feita numa comunidade aparece só nela (no grupo fechado, só para quem participa) e fica fora do feed geral.
 - Pendente para a próxima rodada: mensagens em grupo, fotos e áudio nas mensagens, e privacidade por post (Público, Conexões, Só comunidade).
 - Atualização do banco `2026-11-30-conexoes-mensagens-comunidades.sql` aplica sem erro depois de `2026-11-29-comercio.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 23 (29/11/2026): Fase 4 (encontros com recursos de segurança e agenda unificada)
+
+- Unidade 30/30, integração 81/81, e2e 152/152 (computador e celular).
+- Marcar encontro (`/encontros/novo`): reunião ou visita para orçamento, dia, hora, duração, pessoalmente ou por vídeo. Só marca quem já pode conversar no app (conexão, conversa, profissional publicado, pedido de serviço ou interesse aceito). Entra pela conversa, pela página da pessoa, pelo Criar e pela Agenda. Limite de 10 por dia.
+- Local: um dos locais públicos sugeridos (a equipe cuida da lista no admin), o endereço comercial conferido de quem contrata (selo "Local verificado") ou outro endereço, com o aviso de preferir local público no primeiro encontro.
+- Tela do encontro: confirmar ou "Não posso"; depois de confirmado, "Para o seu encontro ser seguro": check-in ("Cheguei") e check-out ("Já saí"), que avisam a outra pessoa; link para alguém de confiança (WhatsApp ou copiar), que abre sem conta em `/acompanhar/<link>`, se atualiza sozinho e mostra chegada, saída e pedido de ajuda (sem telefone); o link pode ser desligado e expira 24 h depois do encontro.
+- Telefone mascarado (só os 2 últimos números) até os dois aceitarem mostrar.
+- Botão "Ajuda" sempre visível na tela do encontro: 190, 192, 180 e "Avisar a equipe". A equipe vê os pedidos em "Encontros e ajuda" no admin, com os telefones, e marca como atendido (fica no histórico).
+- Lembretes 24 h e 1 h antes viram avisos no app; "Adicionar ao calendário do celular" baixa um .ics com os mesmos lembretes.
+- Remarcar volta para a outra pessoa confirmar (até 5 vezes). Cancelar pede motivo; cancelar a menos de 2 h de um encontro confirmado conta como falta. Quem fez check-in pode avisar, 15 min depois do horário, que a outra pessoa não veio. Faltas dos últimos 6 meses aparecem no perfil da pessoa (a partir de 2) e no encontro; a equipe pode anular um aviso injusto.
+- Entrevistas de emprego viram encontros automaticamente (inclusive as que já existiam) e ganham os mesmos recursos; responder ou cancelar pelo encontro responde a entrevista.
+- Agenda unificada: serviços, encontros e entrevistas, com "Precisa da sua resposta" no topo e a aba "Anteriores".
+- Atualização do banco `2026-12-01-encontros.sql` aplica sem erro depois de `2026-11-30-conexoes-mensagens-comunidades.sql`, e pode ser aplicada de novo sem erro.

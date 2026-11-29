@@ -35,6 +35,9 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
             <p className="mt-1 text-sm text-stone-700" data-testid="person-connections">
               {card.connections === 1 ? '1 conexão' : `${card.connections} conexões`}
             </p>
+            {(card.absences ?? 0) >= 2 && (
+              <p className="mt-1 text-sm font-semibold text-stone-800" data-testid="person-absences">Faltou ou cancelou em cima da hora {card.absences} vezes nos últimos 6 meses</p>
+            )}
           </div>
         </div>
         {card.provider_slug && <Link href={`/p/${card.provider_slug}`} className="btn-outline min-h-11 w-full px-4">Ver perfil profissional</Link>}

@@ -20,7 +20,12 @@ export default async function Conversa({ params }: { params: Promise<{ id: strin
     <div className="mx-auto max-w-2xl space-y-3">
       <div className="flex items-center justify-between gap-2">
         <Link href="/mensagens" className="text-sm font-semibold text-brand-700 underline">Todas as conversas</Link>
-        {c.otherId && c.other && <Link href={`/pessoa/${c.otherId}`} className="text-sm font-semibold text-brand-700 underline">Ver perfil</Link>}
+        {c.otherId && c.other && (
+          <span className="flex gap-3">
+            {!blocked && <Link href={`/encontros/novo?com=${c.otherId}`} className="text-sm font-semibold text-brand-700 underline" data-testid="chat-encontro">Marcar encontro</Link>}
+            <Link href={`/pessoa/${c.otherId}`} className="text-sm font-semibold text-brand-700 underline">Ver perfil</Link>
+          </span>
+        )}
       </div>
       <h1 className="text-2xl text-stone-900">{name}</h1>
       <Chat conversation={c.id} initial={c.messages} otherName={name} blocked={blocked} />

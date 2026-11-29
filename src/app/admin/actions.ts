@@ -219,3 +219,21 @@ export async function adminMessageAction(form: FormData) {
   const { error } = await sb.rpc('admin_resolve_message_report', { p_report: Number(form.get('report_id')), p_remove: remove, p_note: String(form.get('note') ?? '').trim().slice(0, 300) || null });
   done('mensagens', error ? 'Não foi possível concluir. Tente de novo.' : remove ? 'Mensagem removida' : 'Denúncia arquivada');
 }
+
+/** Encontros: pedido de ajuda atendido, falta anulada e locais públicos sugeridos. */
+export async function adminMeetingAction(form: FormData) {
+  const sb = await admin();
+  const op = String(form.get('op'));
+  const note = String(form.get('note') ?? '').trim().slice(0, 500) || null;
+  let error: { message: string } | null = null; let msg = '';
+  if (op === 'ajuda') {
+    ({ error } = await sb.rpc('admin_resolve_meeting_alert', { p_alert: Number(form.get('alert')), p_note: note })); msg = 'Pedido de ajuda marcado como atendido';
+  } else if (op === 'anular') {
+    ({ error } = await sb.rpc('admin_void_no_show', { p_meeting: String(form.get('meeting')), p_reporter: String(form.get('reporter')), p_note: note })); msg = 'Falta anulada';
+  } else if (op === 'local') {
+    ({ error } = await sb.rpc('admin_save_safe_place', { p_id: null, p_name: String(form.get('name') ?? '').trim(), p_hint: String(form.get('hint') ?? '').trim() || null, p_active: true })); msg = 'Local público adicionado';
+  } else if (op === 'ativar' || op === 'desativar') {
+    ({ error } = await sb.rpc('admin_save_safe_place', { p_id: Number(form.get('place')), p_name: null, p_hint: null, p_active: op === 'ativar' })); msg = op === 'ativar' ? 'Local reativado' : 'Local tirado da lista';
+  }
+  done('encontros', error ? 'Não foi possível concluir. Tente de novo.' : msg);
+}

@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 export type ConnState = 'eu' | 'nenhuma' | 'enviada' | 'recebida' | 'conectados' | 'bloqueado';
 export interface MemberCard {
   id: string; name: string; neighborhood: string | null; since: string; connections: number;
-  state: ConnState; provider_slug: string | null; can_message: boolean;
+  state: ConnState; provider_slug: string | null; can_message: boolean; absences?: number;
 }
 export interface ConnectionRow { user_id: string; name: string; neighborhood: string | null; status: 'pendente' | 'aceita'; incoming: boolean; since: string; provider_slug: string | null }
 export interface InboxRow { conversation_id: string; other_id: string; other_name: string; last_body: string; last_at: string; last_mine: boolean; unread: number; blocked: boolean }
