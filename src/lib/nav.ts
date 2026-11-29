@@ -186,7 +186,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     return `Administração · ${ADMIN_SECTIONS.find((s) => s.key === adminSection(section))!.label}`;
   }
   const exact: Record<string, string> = {
-    '/': '', '/agenda': 'Minha agenda', '/servicos': 'Serviços', '/pedidos': 'Meus pedidos', '/painel/pedidos': 'Pedidos para mim', '/comunidade': 'Comunidade', '/buscar': 'Buscar profissional', '/hoje': 'Preciso para hoje', '/favoritos': 'Salvos', '/minhas-publicacoes': 'Minhas publicações',
+    '/': '', '/agenda': 'Minha agenda', '/servicos': 'Serviços', '/pedidos': 'Meus pedidos', '/painel/pedidos': 'Pedidos para mim', '/comunidade': 'Comunidade', '/comercio': 'Comércio', '/buscar': 'Buscar profissional', '/hoje': 'Preciso para hoje', '/favoritos': 'Salvos', '/minhas-publicacoes': 'Minhas publicações',
     '/painel': 'Painel do prestador', '/painel/perfil': 'Meu perfil', '/painel/servicos': 'Serviços e fotos',
     '/painel/atendimento': 'Onde atendo', '/painel/disponibilidade': 'Disponibilidade', '/painel/previa': 'Prévia do perfil',
     '/painel/verificacao': 'Verificação do perfil',
