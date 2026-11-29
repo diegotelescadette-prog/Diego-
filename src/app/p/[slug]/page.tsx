@@ -6,6 +6,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProfileDetails, type ProfileTab } from '@/components/ProfileDetails';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { ConnectButtons } from '@/components/social/ConnectButtons';
+import { getMemberCard } from '@/lib/social';
 import { GeneralContactButton, ReportForm, UrgentContactButton } from '@/components/ProfileActions';
 import { toggleFavorite, toggleFollow } from '@/app/p/actions';
 import { loadProfile } from '@/lib/profile';
@@ -58,6 +60,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   }
   const { data: followers } = p.status === 'published' ? await supabase.rpc('follower_count', { p_provider: p.id }) : { data: 0 };
   const isOwner = user?.id === p.id;
+  const card = user && !isOwner ? await getMemberCard(p.id) : null;
   const posts = p.status === 'published' ? await getPosts({ author: p.id, limit: 20 }) : [];
   // Número de pessoas que salvaram: só a contagem, lida pelo servidor (a lista de favoritos é privada).
   const saved = p.status === 'published'
@@ -98,6 +101,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
           {isFollowing ? 'Seguindo' : 'Seguir'}
         </button>
       </form>
+      {card && <ConnectButtons id={p.id} name={p.display_name ?? 'Profissional'} state={card.state} canMessage={card.can_message} back={`/p/${p.slug}`} />}
       <form action={toggleFavorite}>
         <input type="hidden" name="provider_id" value={p.id} />
         <input type="hidden" name="back" value={here} />

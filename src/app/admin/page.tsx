@@ -13,7 +13,7 @@ import { adminStoryAction } from '@/app/momentos/actions';
 import { signPaths } from '@/lib/posts';
 import { KIND_LABEL, POST_REPORT_REASON, type PostKind } from '@/lib/posts-shared';
 import { VERIFICATION_LABEL, VERIFICATION_STYLE, type VerificationStatus } from '@/lib/verification';
-import { adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
+import { adminMessageAction, adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
 import { REPORT_REASONS } from '@/lib/commerce-shared';
 
 export const metadata: Metadata = { title: 'Administração' };
@@ -69,6 +69,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       {aba === 'publicacoes' && <Publicacoes sb={sb} />}
       {aba === 'vagas' && <Vagas sb={sb} />}
       {aba === 'comercio' && <Comercio sb={sb} />}
+      {aba === 'mensagens' && <MensagensDenunciadas sb={sb} />}
       {aba === 'palavras' && <Palavras sb={sb} />}
       {aba === 'historico' && <Historico sb={sb} />}
       {aba === 'config' && <Config />}
@@ -583,7 +584,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 const ACTION_LABEL: Record<string, string> = {
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
-  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
+  remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
   remover_publicacao: 'Ocultou publicação', remover_comentario: 'Ocultou comentário', avaliar_denuncia_publicacao: 'Avaliou denúncia de publicação',
   autor_ocultou_comentario: 'Autor ocultou comentário', autor_mostrou_comentario: 'Autor mostrou comentário',
   verificacao_identidade_ok: 'Conferiu identidade', verificacao_identidade_desfazer: 'Desfez conferência de identidade',
@@ -899,6 +900,42 @@ async function Comercio({ sb }: { sb: SB }) {
         <SubmitButton>Salvar limites</SubmitButton>
       </form>
     </div>
+  );
+}
+
+const MSG_REASON: Record<string, string> = { golpe: 'Golpe ou pedido de dinheiro', ofensa: 'Ofensa', assedio: 'Assédio', spam: 'Propaganda repetida', outro: 'Outro' };
+
+/** Mensagens denunciadas: a equipe vê só a mensagem denunciada e as 5 anteriores da conversa. */
+async function MensagensDenunciadas({ sb }: { sb: SB }) {
+  const { data, error } = await sb.rpc('admin_message_reports');
+  type R = { report_id: number; message_id: number; reason: string; created_at: string; sender_name: string; reporter_name: string; body: string; context: { name: string; body: string }[] };
+  const rows = (data ?? []) as R[];
+  return (
+    <section className="space-y-3">
+      <p className="text-stone-700">A equipe não lê conversas. Aqui aparecem só as mensagens denunciadas, com as anteriores para entender o contexto.</p>
+      {error && <p role="alert" className="card p-4 text-red-800">Não foi possível carregar as denúncias.</p>}
+      {!error && rows.length === 0 && <p className="card p-4">Nenhuma mensagem denunciada em análise.</p>}
+      {rows.map((r) => (
+        <div key={r.report_id} className="card p-4" data-testid="denuncia-mensagem">
+          <p className="font-bold">#{r.report_id} · {MSG_REASON[r.reason] ?? r.reason} · de {r.sender_name}, denunciada por {r.reporter_name}</p>
+          {r.context.length > 0 && (
+            <ol className="mt-2 space-y-1 text-sm text-stone-600">
+              {r.context.map((c, i) => <li key={i}><strong>{c.name}:</strong> {c.body}</li>)}
+            </ol>
+          )}
+          <blockquote className="mt-2 rounded-xl bg-stone-50 p-3 text-stone-800">{r.body}</blockquote>
+          <form action={adminMessageAction} className="mt-3 space-y-2">
+            <input type="hidden" name="report_id" value={r.report_id} />
+            <label className="label" htmlFor={`mn-${r.report_id}`}>Motivo (fica no histórico)</label>
+            <input id={`mn-${r.report_id}`} name="note" className="input" maxLength={300} />
+            <div className="flex flex-wrap gap-2">
+              <SubmitButton name="op" value="remover" className="btn-danger">Remover mensagem</SubmitButton>
+              <SubmitButton name="op" value="manter" className="btn-outline">Manter</SubmitButton>
+            </div>
+          </form>
+        </div>
+      ))}
+    </section>
   );
 }
 

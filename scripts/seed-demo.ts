@@ -211,6 +211,39 @@ async function main() {
     console.log(`✓ loja ${sh.name}`);
   }
 
+  // Rede: uma conexão, uma conversa e duas comunidades de demonstração.
+  const uidOf = (local: string) => userBy.get(local) ?? owners.get(local)!;
+  const cli = uidOf('cliente'); const carlosId = uidOf('prestador-carlos');
+  await must(sb.from('connections').insert({ requester_id: cli, addressee_id: carlosId, status: 'aceita', answered_at: new Date().toISOString() }), 'conexão');
+  const conv = await must(sb.from('conversations').insert({ last_message_at: new Date().toISOString() }).select('id').single(), 'conversa');
+  await must(sb.from('conversation_members').insert([{ conversation_id: conv.id, user_id: cli, last_read_at: new Date().toISOString() }, { conversation_id: conv.id, user_id: carlosId }]), 'participantes');
+  await must(sb.from('messages').insert([
+    { conversation_id: conv.id, sender_id: cli, body: 'Oi, Carlos! A pia da cozinha voltou a entupir. Você consegue passar aqui esta semana?' },
+    { conversation_id: conv.id, sender_id: carlosId, body: 'Oi, Ana! Consigo na quinta de manhã. Te mando o horário certinho por aqui.' },
+  ]), 'mensagens');
+  // Comunidades de bairro e profissão não têm dono: zera as da demonstração anterior (só no ambiente de teste).
+  await sb.from('communities').delete().neq('slug', '');
+  const centro = nb('centro');
+  const vizinhos = await must(sb.from('communities').insert({
+    slug: 'bairro-centro', name: 'Vizinhos do Centro', kind: 'bairro', neighborhood_id: centro,
+    about: 'Recados, indicações e o dia a dia de quem mora no Centro.',
+  }).select('id').single(), 'comunidade do bairro');
+  await must(sb.from('community_members').insert([cli, uidOf('leitor'), uidOf('lojista')].map((u) => ({ community_id: vizinhos.id, user_id: u }))), 'membros do bairro');
+  await must(sb.from('posts').insert({
+    author_id: uidOf('lojista'), kind: 'dia_a_dia', community_id: vizinhos.id, neighborhood_id: centro,
+    body: 'Bom dia, vizinhos! Alguém sabe se a feira da Rua 14 vai ter barracas no sábado?',
+  }), 'post na comunidade');
+  const grupo = await must(sb.from('communities').insert({
+    slug: 'maes-empreendedoras-cg-demo', name: 'Mães empreendedoras CG (demo)', kind: 'interesse', open: false, created_by: uidOf('lojista'),
+    about: 'Grupo fechado para trocar experiências sobre empreender com filhos pequenos.',
+  }).select('id').single(), 'grupo fechado');
+  await must(sb.from('community_members').insert({ community_id: grupo.id, user_id: uidOf('lojista'), role: 'moderador' }), 'moderação do grupo');
+  await must(sb.from('posts').insert({
+    author_id: uidOf('lojista'), kind: 'dia_a_dia', community_id: grupo.id,
+    body: 'Quem aqui já vendeu em feira de bairro? Quero começar em janeiro.',
+  }), 'post no grupo');
+  console.log('✓ rede: conexão, conversa e comunidades');
+
   // Currículo de demonstração no banco de currículos.
   const candidata = await create('candidata');
   const cvPath = `${candidata.id}/banco-demo.pdf`;

@@ -21,6 +21,7 @@ const PostInput = z.object({
   media: MediaList,
   publicName: z.string().max(60).optional(),
   bookingId: z.string().uuid().optional(),
+  communityId: z.string().uuid().optional(),
 });
 export type PostInputT = z.infer<typeof PostInput>;
 
@@ -41,6 +42,7 @@ function checkMedia(kind: string, media: z.infer<typeof MediaList>, userId: stri
 
 function friendly(code: string | undefined, msg: string | undefined): string {
   if (code === '54000') return 'Limite de 10 publicações por dia.';
+  if (msg?.includes('not_member')) return 'Entre na comunidade para publicar nela.';
   if (code === '42501') return 'Publique seu perfil de prestador e confirme onde atende antes de mostrar trabalhos.';
   if (code === '23514' && msg) return msg.replace(/\.$/, '') + '.';
   return 'Não foi possível publicar. Tente novamente.';
@@ -88,6 +90,7 @@ export async function createPost(raw: PostInputT & { token: string }): Promise<R
     author_id: user.id, kind: p.kind, body, service_id: p.serviceId, category_id: p.serviceId ? null : p.categoryId,
     neighborhood_id: p.neighborhoodId, price_label: p.kind === 'divulgacao' ? (p.price?.trim() || null) : null, client_token: token.data,
     ...(p.kind === 'trabalho' && p.bookingId ? { booking_id: p.bookingId } : {}),
+    ...(p.communityId ? { community_id: p.communityId } : {}),
   }).select('id').single();
   if (error || !post) {
     if (error?.code === '23505') {

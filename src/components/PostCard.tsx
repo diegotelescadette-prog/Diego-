@@ -26,7 +26,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
   post: PostView; viewerId: string | null; message: string; detail?: boolean;
 }) {
   const router = useRouter();
-  const profile = post.author.slug ? `/p/${post.author.slug}` : null;
+  const profile = post.author.slug ? `/p/${post.author.slug}` : `/pessoa/${post.author.id}`;
   const page = `/comunidade/${post.id}`;
   const mine = viewerId === post.author.id;
   const pro = post.author.isProvider;

@@ -56,6 +56,7 @@ export const NAV_ICONS = {
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   plus: 'M12 5v14M5 12h14',
+  chat: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
   rocket: 'M14 4c3 0 6 1 6 1s1 3 1 6c-2 4-6 7-9 8l-4-4c1-3 4-7 6-11zM9 15l-4 1 1-4M15 9a1 1 0 1 0 .01 0M6 18c-1 1-2 3-2 3s2-1 3-2',
 } as const;
 
@@ -92,6 +93,9 @@ export function profileLinks(v: NavViewer): (NavItem & { testid: string })[] {
     v.hasProfile
       ? { href: '/painel', label: 'Meu painel de prestador', icon: 'tool', hint: 'Pedidos, perfil e “Atendo hoje”', testid: 'perfil-painel' }
       : { href: '/sou-prestador', label: 'Ofereço meus serviços', icon: 'tool', hint: 'Receba pedidos sem pagar para ver', testid: 'perfil-painel' },
+    { href: '/conexoes', label: 'Conexões', icon: 'users', hint: 'Pedidos de conexão e quem você conhece', testid: 'perfil-conexoes' },
+    { href: '/mensagens', label: 'Mensagens', icon: 'chat', hint: 'Conversas no app, sem expor seu telefone', testid: 'perfil-mensagens' },
+    { href: '/comunidades', label: 'Comunidades', icon: 'pin', hint: 'Seu bairro, sua profissão e grupos', testid: 'perfil-comunidades' },
     { href: '/minha-loja', label: 'Minha loja', icon: 'tag', hint: 'Produtos à venda e quem tem interesse', testid: 'perfil-loja' },
     { href: '/minhas-publicacoes', label: 'Minhas publicações', icon: 'photo', hint: 'O que você publicou na comunidade', testid: 'perfil-publicacoes' },
     { href: '/favoritos', label: 'Favoritos e salvos', icon: 'heart', hint: 'Profissionais e publicações', testid: 'perfil-favoritos' },
@@ -136,6 +140,7 @@ export const ADMIN_SECTIONS = [
   { key: 'publicacoes', label: 'Publicações', icon: 'photo' },
   { key: 'vagas', label: 'Vagas', icon: 'briefcase' },
   { key: 'comercio', label: 'Comércio', icon: 'tag' },
+  { key: 'mensagens', label: 'Mensagens denunciadas', icon: 'chat' },
   { key: 'palavras', label: 'Palavras bloqueadas', icon: 'shield' },
   { key: 'historico', label: 'Histórico', icon: 'history' },
   { key: 'config', label: 'Configurações', icon: 'gear' },
@@ -195,6 +200,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     '/notificacoes': 'Notificações', '/completar-cadastro': 'Complete seu cadastro', '/boas-vindas': 'Boas-vindas', '/termos': 'Termos de uso', '/conta': 'Minha conta', '/perfil': 'Perfil', '/criar': 'Criar', '/entrar': 'Entrar', '/cadastrar': 'Criar conta', '/privacidade': 'Privacidade',
     '/sugerir-servico': 'Sugerir um serviço', '/recuperar-senha': 'Recuperar senha', '/redefinir-senha': 'Nova senha',
     '/publicar': 'Criar publicação', '/vagas': 'Vagas de emprego', '/vagas/nova': 'Anunciar vaga', '/vagas/meu-curriculo': 'Banco de currículos', '/curriculo': 'Meu currículo', '/vagas/verificacao': 'Verificação de quem contrata', '/painel/pacotes': 'Pacotes que eu faço', '/vagas/banco': 'Banco de currículos', '/minhas-vagas': 'Vagas que publiquei', '/minhas-candidaturas': 'Minhas candidaturas',
+    '/conexoes': 'Conexões', '/mensagens': 'Mensagens', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',
     '/minha-loja': 'Minha loja', '/minha-loja/produto/novo': 'Anunciar produto',
   };
   if (pathname in exact) return exact[pathname];
@@ -205,6 +211,9 @@ export function screenTitle(pathname: string, section?: string | null): string {
   if (pathname.startsWith('/comunidade/')) return pathname.endsWith('/editar') ? 'Editar publicação' : 'Publicação';
   if (pathname.startsWith('/minhas-vagas/')) return 'Candidatos da vaga';
   if (pathname.startsWith('/minha-loja/produto/')) return 'Meu produto';
+  if (pathname.startsWith('/mensagens/')) return 'Conversa';
+  if (pathname.startsWith('/comunidades/')) return 'Comunidade';
+  if (pathname.startsWith('/pessoa/')) return 'Perfil';
   if (pathname.startsWith('/comercio/produto/')) return 'Produto';
   if (pathname.startsWith('/comercio/loja/')) return 'Loja';
   if (pathname.startsWith('/vagas/')) return pathname.endsWith('/editar') ? 'Editar vaga' : 'Vaga de emprego';

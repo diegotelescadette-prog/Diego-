@@ -260,3 +260,16 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Corrigido antes de publicar: a regra de leitura de produtos impedia o app de ler de volta o anúncio recém-criado e escondia produtos no ar da leitura direta. Agora usa as colunas da própria linha, com teste.
 - Pagamento não passa pelo app.
 - Atualização do banco `2026-11-29-comercio.sql` aplica sem erro depois de `2026-11-29-cliente-marcado.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 22 (29/11/2026): Fase 3, parte 3 (conexões, mensagens e comunidades)
+
+- Unidade 26/26, integração 78/78, e2e 148/148 (computador e celular).
+- Conectar: pedido e aceite (aviso "quer se conectar" e "aceitou sua conexão"). Se as duas pessoas pedem, vira conexão na hora. Limite de 50 pedidos por dia. Ninguém mais vê as conexões de outra pessoa, só a contagem.
+- Página pública de cada pessoa (`/pessoa/<id>`): nome público, bairro, desde quando está no Próximo, conexões, Conectar e Mensagem, e as publicações. Nada de telefone ou nome completo. Tocar no nome de quem publicou abre essa página (ou o perfil profissional). O perfil profissional também ganhou Conectar e Mensagem.
+- Bloquear: desfaz a conexão. Quem foi bloqueado não vê mais o perfil, não manda mensagem nem pede conexão.
+- Mensagens 1:1 no app, com o ícone e o contador de não lidas no topo. A conversa busca as novas mensagens a cada 4 segundos. Só abre conversa com quem já tem ligação: conexão, profissional publicado, pedido de serviço entre os dois ou interesse aceito no Comércio.
+- O filtro de ofensas barra o envio. Mensagem com Pix, sinal, depósito ou dados bancários mostra um alerta para quem recebe. Denúncia em um toque. A equipe não lê conversas: a aba "Mensagens denunciadas" mostra só a denunciada e as 5 anteriores, e pode remover (vira "Mensagem removida pela equipe").
+- Comunidades: a do bairro e as da profissão (para prestadores) aparecem como sugestão e nascem quando a primeira pessoa entra. Qualquer conta cria grupo de interesse, aberto ou fechado, e modera: aprova pedidos, passa a moderação e oculta publicações. O último moderador não sai deixando o grupo sem moderação.
+- Publicação feita numa comunidade aparece só nela (no grupo fechado, só para quem participa) e fica fora do feed geral.
+- Pendente para a próxima rodada: mensagens em grupo, fotos e áudio nas mensagens, e privacidade por post (Público, Conexões, Só comunidade).
+- Atualização do banco `2026-11-30-conexoes-mensagens-comunidades.sql` aplica sem erro depois de `2026-11-29-comercio.sql`, e pode ser aplicada de novo sem erro.

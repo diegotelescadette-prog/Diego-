@@ -211,3 +211,11 @@ export async function saveCommerceLimits(form: FormData) {
   const { error } = await sb.rpc('admin_set_commerce_limits', { p_active: active, p_daily: daily });
   done('comercio', error ? 'Use de 1 a 500 produtos ativos e de 1 a 100 novos por dia.' : 'Limites do Comércio salvos');
 }
+
+/** Mensagem denunciada: remover (vira aviso na conversa) ou manter. */
+export async function adminMessageAction(form: FormData) {
+  const sb = await admin();
+  const remove = form.get('op') === 'remover';
+  const { error } = await sb.rpc('admin_resolve_message_report', { p_report: Number(form.get('report_id')), p_remove: remove, p_note: String(form.get('note') ?? '').trim().slice(0, 300) || null });
+  done('mensagens', error ? 'Não foi possível concluir. Tente de novo.' : remove ? 'Mensagem removida' : 'Denúncia arquivada');
+}
