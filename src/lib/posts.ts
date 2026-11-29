@@ -46,7 +46,7 @@ export async function getBadges(ids: string[]): Promise<Map<string, Badges>> {
 export interface PostQuery {
   citySlug?: string; author?: string; post?: string; limit?: number;
   kind?: PostKind | null; category?: string | null; neighborhood?: number | null; saved?: boolean; following?: boolean;
-  before?: string; beforeId?: string;
+  before?: string; beforeId?: string; community?: string;
 }
 
 /** Publicações visíveis para quem está vendo (RLS + regras do feed). */
@@ -56,7 +56,7 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
     p_city_slug: q.citySlug ?? null, p_author: q.author ?? null, p_post: q.post ?? null,
     p_before: q.before ?? null, p_before_id: q.beforeId ?? null, p_limit: q.limit ?? 20,
     p_kind: q.kind ?? null, p_category: q.category ?? null, p_neighborhood: q.neighborhood ?? null, p_saved: q.saved ?? false,
-    p_following: q.following ?? false,
+    p_following: q.following ?? false, p_community: q.community ?? null,
   });
   if (error) return [];
   const rows = (data ?? []) as Row[];

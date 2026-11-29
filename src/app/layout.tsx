@@ -30,6 +30,12 @@ async function unreadCount(userId: string | undefined) {
   return count ?? 0;
 }
 
+async function unreadMessages(userId: string | undefined) {
+  if (!userId) return 0;
+  const { data } = await (await createClient()).rpc('unread_messages');
+  return Number(data ?? 0);
+}
+
 async function hasOwnProfile(userId: string | undefined) {
   if (!userId) return false;
   const supabase = await createClient();
@@ -39,7 +45,7 @@ async function hasOwnProfile(userId: string | undefined) {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  const [isAdmin, hasProfile, unread, jar] = await Promise.all([getIsAdmin(), hasOwnProfile(user?.id), unreadCount(user?.id), cookies()]);
+  const [isAdmin, hasProfile, unread, unreadMsgs, jar] = await Promise.all([getIsAdmin(), hasOwnProfile(user?.id), unreadCount(user?.id), unreadMessages(user?.id), cookies()]);
   const tema = jar.get('tema')?.value === 'escuro' ? 'escuro' : jar.get('tema')?.value === 'claro' ? 'claro' : 'auto';
   const footer = (
     <footer className="border-t border-line bg-paper">
@@ -61,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {tema === 'auto' && <head><script dangerouslySetInnerHTML={{ __html: AUTO_THEME }} /></head>}
       <body className="flex min-h-dvh flex-col">
         {tema === 'auto' && <AutoTheme />}
-        <AppShell viewer={{ loggedIn: !!user, hasProfile, isAdmin, email: user?.email ?? null, unread }} footer={footer}>
+        <AppShell viewer={{ loggedIn: !!user, hasProfile, isAdmin, email: user?.email ?? null, unread, unreadMsgs }} footer={footer}>
           {children}
         </AppShell>
       </body>

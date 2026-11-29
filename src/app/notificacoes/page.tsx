@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
@@ -23,6 +23,8 @@ function line(n: Row, actor: string): { text: string; href: string } {
     case 'seguiu': return { text: `${actor} começou a seguir você.`, href: '/painel' };
     case 'marcado': return { text: `${actor} marcou você num trabalho. Confirme e avalie o serviço.`, href: /^[0-9a-f]{32}$/.test(n.data.token ?? '') ? `/avaliar/${n.data.token}` : post };
     case 'avaliacao': return { text: `${actor} avaliou seu trabalho com ${n.data.nota ?? '?'} de 5.`, href: post };
+    case 'conexao': return { text: `${actor} quer se conectar com você.`, href: '/conexoes' };
+    case 'conexao_aceita': return { text: `${actor} aceitou sua conexão.`, href: n.actor_id ? `/pessoa/${n.actor_id}` : '/conexoes' };
     case 'interesse': return { text: `${actor} tem interesse em “${n.data.titulo ?? 'seu produto'}”. Aceite para trocarem contato.`, href: uuid(n.data.produto) ? `/minha-loja/produto/${n.data.produto}#interessados` : '/minha-loja' };
     case 'interesse_aceito': return { text: `${actor} aceitou seu interesse em “${n.data.titulo ?? 'um produto'}”. O contato já aparece no anúncio.`, href: uuid(n.data.produto) ? `/comercio/produto/${n.data.produto}` : '/comercio' };
   }

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Criar publicação' };
 export const dynamic = 'force-dynamic';
 
 /** Criar publicação: Mostrar um trabalho, Divulgar meu serviço ou Pedir uma indicação (?tipo= e ?categoria= vêm do feed). */
-export default async function Publicar({ searchParams }: { searchParams: Promise<{ tipo?: string; categoria?: string; pedido?: string }> }) {
+export default async function Publicar({ searchParams }: { searchParams: Promise<{ tipo?: string; categoria?: string; pedido?: string; comunidade?: string }> }) {
   const sp = await searchParams;
   const user = await getUser();
   if (!user) {
@@ -25,6 +25,10 @@ export default async function Publicar({ searchParams }: { searchParams: Promise
     sb.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', user.id),
   ]);
   const kind = isKind(sp.tipo) ? sp.tipo : null;
+  const { data: cm } = sp.comunidade && /^[a-z0-9-]{3,70}$/.test(sp.comunidade)
+    ? await sb.rpc('community_page', { p_slug: sp.comunidade }) : { data: null };
+  const comm = cm as { id: string; name: string; slug: string; my_status: string | null } | null;
+  const community = comm?.my_status === 'ativo' ? { id: comm.id, name: comm.name, slug: comm.slug } : null;
   const { data: done } = poster.canPostAsProvider ? await sb.rpc('my_bookings_to_show') : { data: null };
   const bookings = ((done ?? []) as { id: string; service_id: number; service_name: string; neighborhood_name: string; completed_at: string | null }[])
     .map((b) => ({
@@ -42,7 +46,7 @@ export default async function Publicar({ searchParams }: { searchParams: Promise
         catalog={catalog.map((c) => ({ id: c.id, name: c.name, slug: c.slug, services: c.services.map((s) => ({ id: s.id, name: s.name })) }))}
         neighborhoods={hoods.map((n) => ({ id: n.id, name: n.name }))}
         initialKind={kind} initialCategory={sp.categoria ?? null}
-        bookings={bookings} initialBooking={sp.pedido ?? null} />
+        bookings={bookings} initialBooking={sp.pedido ?? null} community={community} />
     </div>
   );
 }

@@ -58,8 +58,18 @@ function Bell({ unread }: { unread: number }) {
   );
 }
 
+function Inbox({ unread }: { unread: number }) {
+  const label = unread ? `Mensagens, ${unread} ${unread === 1 ? 'nova' : 'novas'}` : 'Mensagens';
+  return (
+    <Link href="/mensagens" className="btn-ghost relative min-h-11 px-2.5" aria-label={label} data-testid="inbox-link">
+      <Glyph d={NAV_ICONS.chat} size={22} />
+      {unread > 0 && <span className="bell-count" data-testid="inbox-count">{unread > 9 ? '9+' : unread}</span>}
+    </Link>
+  );
+}
+
 export function AppShell({ viewer, children, footer }: {
-  viewer: NavViewer & { email?: string | null; unread?: number }; children: React.ReactNode; footer: React.ReactNode;
+  viewer: NavViewer & { email?: string | null; unread?: number; unreadMsgs?: number }; children: React.ReactNode; footer: React.ReactNode;
 }) {
   return (
     <>
@@ -73,7 +83,7 @@ export function AppShell({ viewer, children, footer }: {
           <div className="flex min-w-0 flex-1 justify-end md:justify-center">{viewer.loggedIn && <TopNav viewer={viewer} />}</div>
           <div className="flex items-center gap-1">
             {viewer.loggedIn
-              ? <Bell unread={viewer.unread ?? 0} />
+              ? <><Inbox unread={viewer.unreadMsgs ?? 0} /><Bell unread={viewer.unread ?? 0} /></>
               : <Link href="/entrar" className="btn-outline min-h-10 px-3 py-1.5 text-sm sm:text-base">Entrar</Link>}
           </div>
         </div>

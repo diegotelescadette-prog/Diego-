@@ -17,6 +17,8 @@ export interface ComposerProps {
   initialKind?: PostKind | null; initialCategory?: string | null;
   /** Pedidos concluídos pelo app que ainda não viraram publicação ("Feito pelo Próximo"). */
   bookings?: { id: string; serviceId: number; label: string }[]; initialBooking?: string | null;
+  /** Publicar dentro de uma comunidade (aparece só nela). */
+  community?: { id: string; name: string; slug: string } | null;
   edit?: { id: string; kind: PostKind; body: string; serviceId: number | null; categoryId: number | null; neighborhoodId: number | null; price: string | null;
     media: { kind: 'foto' | 'video'; path: string; url: string; label: MediaLabel }[] };
 }
@@ -159,6 +161,7 @@ export function Composer(props: ComposerProps) {
         media: working.map((m) => ({ kind: m.kind, path: m.path!, label: m.kind === 'foto' ? m.label : null })),
         ...((kind === 'pedido' || kind === 'dia_a_dia') && !props.publicName ? { publicName: name } : {}),
         ...(kind === 'trabalho' && booking && !edit ? { bookingId: booking } : {}),
+        ...(props.community && !edit ? { communityId: props.community.id } : {}),
       };
       const r = edit ? await updatePost(edit.id, input) : await createPost({ ...input, token: token.current });
       if (!r.ok || !r.id) throw new Error(r.message ?? 'Não foi possível publicar.');
@@ -193,6 +196,7 @@ export function Composer(props: ComposerProps) {
 
   return (
     <form onSubmit={submit} className="post space-y-4 p-4" aria-label={edit ? 'Editar publicação' : meta.cta}>
+      {props.community && !edit && <p className="rounded-xl bg-lavender p-3 text-sm text-stone-900" data-testid="composer-community">Publicando em <strong>{props.community.name}</strong>. Só aparece na comunidade.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">{edit ? `Editar: ${meta.label.toLowerCase()}` : meta.cta}</h2>
         {!edit && <button type="button" className="text-sm font-semibold text-brand-700 underline" onClick={() => { setKind(null); setErr(null); }}>Trocar tipo</button>}

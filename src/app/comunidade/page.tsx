@@ -55,7 +55,10 @@ export default async function Comunidade({ searchParams }: { searchParams: Promi
           <h1 className="text-2xl font-bold text-stone-800">Comunidade de {city.name}</h1>
           <p className="text-stone-600">O dia a dia da cidade, trabalhos de profissionais, divulgações e pedidos de indicação.</p>
         </div>
-        <Link href={gated('/publicar')} className="btn-primary min-h-11 gap-2 px-4" data-testid="cta-publicar"><Glyph d={PLUS} size={18} /> Criar publicação</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={gated('/publicar')} className="btn-primary min-h-11 gap-2 px-4" data-testid="cta-publicar"><Glyph d={PLUS} size={18} /> Criar publicação</Link>
+          <Link href={gated('/comunidades')} className="btn-outline min-h-11 px-4" data-testid="cta-comunidades">Comunidades e grupos</Link>
+        </div>
       </header>
 
       {(stories.length > 0 || user) && <StoriesBar groups={stories} loggedIn={!!user} />}
