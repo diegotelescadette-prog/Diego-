@@ -8,6 +8,8 @@ import { getStories } from '@/lib/stories';
 import { FIRST_GOALS, NAV_ICONS, type FirstGoal } from '@/lib/nav';
 import { generalMessage } from '@/lib/whatsapp';
 import { getAgenda } from '@/lib/agenda';
+import { EventCard } from '@/components/events/EventCard';
+import { getEvents } from '@/lib/events';
 import { AgendaCard } from '@/components/AgendaCard';
 import { getPilotCity, getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
@@ -61,8 +63,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const user = await getUser();
   // Sem conta: a página de entrada, que explica cada área e convida a entrar ou criar a conta.
   if (!user) return <Entrada vaga={(await searchParams).vaga ?? ''} timezone={city.timezone || 'America/Campo_Grande'} />;
-  const [name, upcoming, stories, posts] = await Promise.all([
-    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }),
+  const [name, upcoming, stories, posts, week] = await Promise.all([
+    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }), getEvents({ days: 7, limit: 3 }),
   ]);
   const next = upcoming[0];
   const hour = hourIn(city.timezone || 'America/Campo_Grande');
@@ -109,6 +111,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <section aria-labelledby="enc-t" data-testid="next-meeting">
           <h2 id="enc-t" className="mb-3 text-xl text-stone-900">Seu próximo encontro</h2>
           <AgendaCard item={next} />
+        </section>
+      )}
+
+      {week.length > 0 && (
+        <section aria-labelledby="pal-t" className="space-y-2" data-testid="home-eventos">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="pal-t" className="text-xl text-stone-900">Palestras esta semana</h2>
+            <Link href="/eventos?semana=1" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Ver todas</Link>
+          </div>
+          <ul className="space-y-2">{week.map((e) => <li key={e.id}><EventCard e={e} /></li>)}</ul>
         </section>
       )}
 

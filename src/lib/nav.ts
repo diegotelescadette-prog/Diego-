@@ -142,6 +142,7 @@ export const ADMIN_SECTIONS = [
   { key: 'comercio', label: 'Comércio', icon: 'tag' },
   { key: 'mensagens', label: 'Mensagens denunciadas', icon: 'chat' },
   { key: 'encontros', label: 'Encontros e ajuda', icon: 'calendar' },
+  { key: 'eventos', label: 'Eventos', icon: 'megaphone' },
   { key: 'palavras', label: 'Palavras bloqueadas', icon: 'shield' },
   { key: 'historico', label: 'Histórico', icon: 'history' },
   { key: 'config', label: 'Configurações', icon: 'gear' },
@@ -202,7 +203,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     '/sugerir-servico': 'Sugerir um serviço', '/recuperar-senha': 'Recuperar senha', '/redefinir-senha': 'Nova senha',
     '/publicar': 'Criar publicação', '/vagas': 'Vagas de emprego', '/vagas/nova': 'Anunciar vaga', '/vagas/meu-curriculo': 'Banco de currículos', '/curriculo': 'Meu currículo', '/vagas/verificacao': 'Verificação de quem contrata', '/painel/pacotes': 'Pacotes que eu faço', '/vagas/banco': 'Banco de currículos', '/minhas-vagas': 'Vagas que publiquei', '/minhas-candidaturas': 'Minhas candidaturas',
     '/conexoes': 'Conexões', '/mensagens': 'Mensagens', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',
-    '/minha-loja': 'Minha loja', '/minha-loja/produto/novo': 'Anunciar produto', '/encontros/novo': 'Marcar encontro',
+    '/minha-loja': 'Minha loja', '/minha-loja/produto/novo': 'Anunciar produto', '/encontros/novo': 'Marcar encontro', '/eventos': 'Palestras e eventos', '/eventos/novo': 'Criar evento',
   };
   if (pathname in exact) return exact[pathname];
   if (pathname.startsWith('/servicos/')) return 'Serviços';
@@ -216,6 +217,8 @@ export function screenTitle(pathname: string, section?: string | null): string {
   if (pathname.startsWith('/comunidades/')) return 'Comunidade';
   if (pathname.startsWith('/pessoa/')) return 'Perfil';
   if (pathname.startsWith('/encontros/')) return 'Encontro';
+  if (pathname.startsWith('/eventos/')) return pathname.endsWith('/checkin') ? 'Check-in' : pathname.endsWith('/editar') ? 'Corrigir evento' : 'Evento';
+  if (pathname.startsWith('/certificado/')) return 'Validar certificado';
   if (pathname.startsWith('/acompanhar/')) return 'Acompanhar encontro';
   if (pathname.startsWith('/comercio/produto/')) return 'Produto';
   if (pathname.startsWith('/comercio/loja/')) return 'Loja';

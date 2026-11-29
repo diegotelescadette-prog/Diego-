@@ -27,6 +27,7 @@ export default async function Criar() {
     { href: '/publicar?tipo=pedido', title: 'Pedir indicação', text: 'Peça alguém de confiança para um serviço', icon: 'users', mod: 'mod-servicos', testid: 'criar-indicacao' },
     { href: '/minha-loja/produto/novo', title: 'Anunciar produto', text: 'Venda para quem mora perto, sem taxa', icon: 'tag', mod: 'mod-comercio', testid: 'criar-produto' },
     { href: '/encontros/novo', title: 'Marcar encontro', text: 'Reunião ou visita com local seguro e check-in', icon: 'calendar', mod: 'mod-encontros', testid: 'criar-encontro' },
+    { href: '/eventos/novo', title: 'Criar evento', text: 'Palestra, curso ou oficina, com inscrição e certificado', icon: 'megaphone', mod: 'mod-eventos', testid: 'criar-evento' },
     { href: '/vagas/nova', title: 'Publicar vaga', text: 'Anuncie grátis e receba currículos', icon: 'briefcase', mod: 'mod-trabalho', testid: 'criar-vaga' },
   ];
   return (

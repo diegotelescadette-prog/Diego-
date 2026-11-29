@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
@@ -39,6 +39,17 @@ function line(n: Row, actor: string): { text: string; href: string } {
         chegou: `${actor} fez check-in em ${t}.`,
         lembrete_24h: `Lembrete: amanhã você tem ${t}${when}.`,
         lembrete_1h: `Lembrete: daqui a pouco você tem ${t}${when}. Faça o check-in quando chegar.`,
+      }[n.data.event ?? ''] ?? `Novidade em ${t}.`;
+      return { text, href };
+    }
+    case 'evento': {
+      const href = uuid(n.data.event_id) ? `/eventos/${n.data.event_id}` : '/eventos';
+      const t = `“${n.data.title ?? 'Evento'}”`;
+      const text = {
+        aprovado: `A equipe aprovou ${t}. Ele já está no ar.`,
+        recusado: `${t} precisa de um ajuste antes de ir ao ar${n.data.note ? `: ${n.data.note}` : '.'}`,
+        cancelado: `${t} foi cancelado${n.data.reason ? `. Motivo: ${n.data.reason}` : '.'}`,
+        lembrete: `Lembrete: ${t} é amanhã ou daqui a pouco${n.data.when ? ` (${n.data.when})` : ''}. Seu ingresso está no evento.`,
       }[n.data.event ?? ''] ?? `Novidade em ${t}.`;
       return { text, href };
     }
