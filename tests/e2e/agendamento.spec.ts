@@ -28,10 +28,15 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   expect(new Set(tops).size).toBe(isMobile ? 3 : 2);
   for (const t of await tiles.all()) expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByTestId('cta-hoje')).toHaveText(/Preciso para hoje/);
-  // as 3 publicações mais recentes da comunidade, com "Ver tudo"
-  const posts = page.getByTestId('home-posts');
-  await expect(posts.getByTestId('post')).toHaveCount(3);
-  await expect(posts.getByRole('link', { name: 'Ver tudo' })).toHaveAttribute('href', '/comunidade');
+  // a busca de serviços fica logo abaixo do topo, e embaixo vem o feed da comunidade, como numa rede social
+  await expect(page.getByTestId('home-search').getByLabel('Buscar serviço ou profissional')).toBeVisible();
+  await expect(page.getByTestId('most-requested')).toHaveCount(0);
+  const feed = page.getByTestId('home-feed');
+  await expect(feed.getByTestId('home-compose')).toHaveAttribute('href', '/publicar?tipo=dia_a_dia');
+  expect(await feed.getByTestId('post').count()).toBeGreaterThanOrEqual(2);
+  expect(await feed.getByTestId('post').count()).toBeLessThanOrEqual(10);
+  await expect(feed.getByRole('link', { name: 'Ver tudo' })).toHaveAttribute('href', '/comunidade');
+  await expect(feed.getByTestId('client-review').first()).toContainText('5 de 5');
   await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
   // sem compromisso marcado não há agenda; seções sem dados não aparecem
   await expect(page.getByTestId('next-meeting')).toHaveCount(0);

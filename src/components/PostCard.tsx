@@ -157,6 +157,24 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       )}
       {photos.length > 0 && <PostGallery photos={photos} author={post.author.name} all={detail} />}
 
+      {post.clientReview?.status === 'confirmado' && (
+        <div className="client-review mx-4 mt-3" data-testid="client-review">
+          <p className="font-semibold text-stone-900">
+            Serviço para {post.clientReview.name}
+            <span className="ml-2 text-oliva-800" aria-label={`Nota ${post.clientReview.rating} de 5`}>{'★'.repeat(post.clientReview.rating ?? 0)}{'☆'.repeat(5 - (post.clientReview.rating ?? 0))} {post.clientReview.rating} de 5</span>
+          </p>
+          {post.clientReview.comment && <p className="mt-1 text-stone-700">“{post.clientReview.comment}”</p>}
+          <p className="mt-1 text-xs text-stone-600">Avaliação de quem recebeu o serviço</p>
+        </div>
+      )}
+      {mine && post.kind === 'trabalho' && post.clientReview?.status !== 'confirmado' && (
+        <div className="px-4 pt-3">
+          <Link href={`${page}/marcar`} className="btn-outline min-h-10 w-full px-3 text-sm" data-testid="tag-client">
+            {post.clientReview?.status === 'pendente' ? `Aguardando ${post.clientReview.name === 'Cliente' ? 'o cliente' : post.clientReview.name} avaliar` : 'Marcar o cliente deste trabalho'}
+          </Link>
+        </div>
+      )}
+
       {mine && post.kind === 'pedido' && (
         <div className="px-4 pt-3">
           <button type="button" className={`btn-outline min-h-10 w-full px-3 text-sm${found ? ' border-hoje-500 text-hoje-700' : ''}`} aria-pressed={found} onClick={markFound} disabled={pending}>

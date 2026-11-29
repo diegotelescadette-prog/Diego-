@@ -32,6 +32,8 @@ const TILE_TEXT: Record<FirstGoal, string> = {
   comunidade: 'O dia a dia da cidade e os momentos',
 };
 const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5';
+/** Publicações do feed na Início; o resto fica na Comunidade. */
+const FEED = 10;
 const BOLT = 'M13 2 4 14h7l-1 8 9-12h-7z';
 
 function greeting(h: number) {
@@ -51,7 +53,7 @@ async function firstName(userId: string | undefined) {
 
 /**
  * Tela inicial (v3): saudação e a grade de seis botões, igual para todas as contas. Abaixo, o próximo encontro,
- * a faixa de Momentos e as 3 publicações mais recentes. Cada seção só aparece quando tem conteúdo.
+ * a faixa de Momentos e o feed da comunidade (como numa rede social), com a busca de serviços logo abaixo do topo. Cada seção só aparece quando tem conteúdo.
  * "Indicados pela sua rede" entra quando esse módulo existir (fase 6).
  */
 export default async function Home({ searchParams }: { searchParams: Promise<{ vaga?: string }> }) {
@@ -60,7 +62,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   // Sem conta: a página de entrada, que explica cada área e convida a entrar ou criar a conta.
   if (!user) return <Entrada vaga={(await searchParams).vaga ?? ''} timezone={city.timezone || 'America/Campo_Grande'} />;
   const [name, upcoming, stories, posts] = await Promise.all([
-    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: 3 }),
+    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }),
   ]);
   const next = upcoming[0];
   const hour = hourIn(city.timezone || 'America/Campo_Grande');
@@ -77,6 +79,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </div>
         <a className="dawn-credit" href={sky.href} target="_blank" rel="noopener noreferrer" data-testid="foto-credito">Foto: {sky.credit}</a>
       </header>
+
+      <form action="/buscar" method="get" role="search" data-testid="home-search" aria-label="Buscar serviço">
+        <div className="home-search">
+          <Glyph d={SEARCH} size={20} />
+          <input name="q" aria-label="Buscar serviço ou profissional" placeholder="Buscar: chuveiro, diarista, chaveiro" enterKeyHint="search" />
+          <input type="hidden" name="cidade" value={city.slug} />
+          <button className="btn-primary min-h-10 px-4" type="submit">Buscar</button>
+        </div>
+      </form>
 
       <section aria-labelledby="grade-t">
         <h2 id="grade-t" className="sr-only">O que você quer fazer</h2>
@@ -108,26 +119,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </section>
       )}
 
-      {posts.length > 0 && (
-        <section aria-labelledby="com-t" data-testid="home-posts">
-          <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 id="com-t" className="text-xl text-stone-900">Na comunidade</h2>
-            <Link href="/comunidade" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Ver tudo</Link>
-          </div>
-          <div className="space-y-3">
-            {posts.map((p) => <PostCard key={p.id} post={p} viewerId={user.id} message={generalMessage(p.service ?? p.category ?? 'um serviço', city.name, false)} />)}
-          </div>
-        </section>
-      )}
-
-      <form action="/buscar" method="get" role="search" data-testid="home-search">
-        <div className="home-search">
-          <Glyph d={SEARCH} size={20} />
-          <input name="q" aria-label="Buscar serviço ou profissional" placeholder="Buscar: chuveiro, diarista, chaveiro" enterKeyHint="search" />
-          <input type="hidden" name="cidade" value={city.slug} />
-          <button className="btn-primary min-h-10 px-4" type="submit">Buscar</button>
+      <section aria-labelledby="feed-t" className="space-y-4" data-testid="home-feed">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="feed-t" className="text-xl text-stone-900">O que está acontecendo em {city.name}</h2>
+          <Link href="/comunidade" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Ver tudo</Link>
         </div>
-      </form>
+        <Link href="/publicar?tipo=dia_a_dia" className="post flex min-h-14 items-center gap-3 px-4 text-stone-600 hover:border-brand-300" data-testid="home-compose">
+          <span className="ic ic-sm mod-comunidade" aria-hidden="true"><Glyph d={NAV_ICONS.plus} size={18} /></span>
+          Conte do seu dia ou mostre um trabalho
+        </Link>
+        {posts.slice(0, FEED).map((p) => <PostCard key={p.id} post={p} viewerId={user.id} message={generalMessage(p.service ?? p.category ?? 'um serviço', city.name, false)} />)}
+        {posts.length > FEED && <Link href="/comunidade?pagina=2#feed" className="btn-outline w-full" data-testid="home-more">Ver mais publicações</Link>}
+      </section>
+
 
       <p className="safety flex items-start gap-2 text-sm" data-testid="home-safety">
         <span className="mt-0.5 text-oliva-600"><Glyph d={SHIELD} size={18} /></span>

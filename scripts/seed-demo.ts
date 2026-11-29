@@ -150,6 +150,13 @@ async function main() {
       }), 'comentário');
     }
     for (const u of po.useful ?? []) await must(sb.from('post_reactions').insert({ post_id: post.id, user_id: userBy.get(u)! }), 'útil');
+    // Cliente marcado que já confirmou e avaliou o trabalho.
+    if (po.clientReview) {
+      await must(sb.from('post_client_tags').insert({
+        post_id: post.id, provider_id: authorId, client_id: userBy.get(po.clientReview.by)!, status: 'confirmado',
+        rating: po.clientReview.rating, comment: po.clientReview.comment, answered_at: new Date().toISOString(),
+      }), 'cliente marcado');
+    }
     console.log(`✓ publicação (${po.kind}) de ${po.author}`);
   }
 

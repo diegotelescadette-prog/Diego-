@@ -21,6 +21,8 @@ export function reactionSummary(counts: Partial<Record<ReactionKind, number>>): 
 }
 /** Prova do "Feito pelo Próximo": quando o pedido foi concluído e a nota do cliente (se avaliou). */
 export interface PostProof { doneAt: string | null; rating: number | null }
+/** Cliente marcado no post: confirmado (todos veem nome, nota e comentário) ou pendente (só o prestador vê). */
+export interface ClientReview { status: 'confirmado' | 'pendente'; name: string; rating: number | null; comment: string | null }
 
 export interface PostMedia { kind: 'foto' | 'video'; url: string; path: string; label: MediaLabel }
 export interface PostView {
@@ -30,6 +32,7 @@ export interface PostView {
   neighborhood: string | null; price: string | null; found: boolean;
   media: PostMedia[]; reactions: number; comments: number; reacted: boolean; saved: boolean;
   myReaction: ReactionKind | null; reactionCounts: Partial<Record<ReactionKind, number>>; proof: PostProof | null;
+  clientReview: ClientReview | null;
   lastComment: { name: string; body: string } | null;
 }
 export interface CommentView {

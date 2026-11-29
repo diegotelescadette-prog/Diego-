@@ -63,7 +63,12 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   const saved = p.status === 'published'
     ? (await createAdminClient().from('favorites').select('provider_id', { count: 'exact', head: true }).eq('provider_id', p.id)).count ?? 0
     : 0;
-  const stats = { posts: posts.length, useful: posts.reduce((n, po) => n + po.reactions, 0), saved, followers: Number(followers ?? 0) };
+  const { data: cr } = p.status === 'published' ? await supabase.rpc('provider_client_reviews', { p_provider: p.id }) : { data: null };
+  const clientReviews = cr as { total: number; media: number | null } | null;
+  const stats = {
+    posts: posts.length, useful: posts.reduce((n, po) => n + po.reactions, 0), saved, followers: Number(followers ?? 0),
+    clientReviews: clientReviews && clientReviews.total > 0 ? { total: Number(clientReviews.total), media: Number(clientReviews.media) } : undefined,
+  };
   const tabs: ProfileTab[] = ['trabalhos', 'sobre', 'publicacoes'];
   const tab: ProfileTab = tabs.includes(sp.aba as ProfileTab) ? sp.aba as ProfileTab
     : p.work_photos.length ? 'trabalhos' : posts.length ? 'publicacoes' : 'sobre';

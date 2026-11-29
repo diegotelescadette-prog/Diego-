@@ -462,3 +462,6 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 .home-tile { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 132px; border-radius: 20px; border: 1px solid var(--color-line); background: var(--color-surface); padding: 16px; }
 .home-tile:hover { border-color: var(--color-brand-300); }
 .home-tile:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
+
+/* Avaliação do cliente marcado num trabalho. */
+.client-review { border-radius: 16px; background: var(--color-oliva-50); padding: 12px 14px; }
