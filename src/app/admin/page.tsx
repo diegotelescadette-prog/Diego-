@@ -160,12 +160,43 @@ async function Visao({ sb, city, cities }: { sb: SB; city: City | null; cities: 
           </table>
         )}
       </section>
+      <Numeros sb={sb} />
       <Medicao sb={sb} />
     </div>
   );
 }
 
 /** Medição do piloto: buscas, buscas com resultado e cliques de contato por categoria (sem dados pessoais). */
+type NumRow = { area: string; item: string; last7: number; last30: number; total: number };
+
+/** Números de cada área do app: o que entrou nos últimos 7 e 30 dias e o total. Só contagens. */
+async function Numeros({ sb }: { sb: SB }) {
+  const { data, error } = await sb.rpc('admin_module_numbers');
+  const rows = (data ?? []) as NumRow[];
+  return (
+    <section className="card overflow-x-auto p-2" aria-labelledby="numeros" data-testid="numeros">
+      <h2 id="numeros" className="px-2 pt-2 text-lg font-bold">Números de cada área</h2>
+      <p className="px-2 text-sm text-stone-600">Tudo o que foi criado no app, em todas as cidades. Só contagens, sem dados das pessoas.</p>
+      {error ? <p role="alert" className="m-2 rounded-xl bg-red-50 p-3 text-red-900">Não foi possível carregar os números.</p> : (
+        <table className="mt-2 w-full text-left text-sm">
+          <thead><tr className="text-stone-600"><th className="p-2">Área</th><th className="p-2">Item</th><th className="p-2 text-right">7 dias</th><th className="p-2 text-right">30 dias</th><th className="p-2 text-right">Total</th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.item} className="border-t border-stone-100" data-testid={`num-${r.item}`}>
+                <td className="p-2 text-stone-600">{i === 0 || rows[i - 1].area !== r.area ? r.area : ''}</td>
+                <th scope="row" className="p-2 font-semibold">{r.item}</th>
+                <td className="p-2 text-right tabular-nums">{r.last7}</td>
+                <td className="p-2 text-right tabular-nums">{r.last30}</td>
+                <td className="p-2 text-right tabular-nums" data-testid="num-total">{r.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
 async function Medicao({ sb }: { sb: SB }) {
   const { data, error } = await sb.rpc('admin_usage_summary', { p_days: 30 });
   const rows = (data ?? []) as { category_id: number | null; category_name: string; searches: number; searches_found: number; contacts: number; official: number }[];
@@ -587,7 +618,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 }
 
 const ACTION_LABEL: Record<string, string> = {
-  conta_banida: 'Baniu conta', banimento_desfeito: 'Desfez banimento',
+  conta_banida: 'Baniu conta', banimento_desfeito: 'Desfez banimento', exportou_contas: 'Baixou planilha de contas',
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
   remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', ajuda_encontro_resolvida: 'Atendeu pedido de ajuda em encontro', falta_anulada: 'Anulou aviso de falta', local_publico_criado: 'Adicionou local público', local_publico_alterado: 'Alterou local público', aprovar_evento: 'Aprovou evento', recusar_evento: 'Pediu ajuste em evento', remover_evento: 'Retirou evento do ar', manter_evento: 'Manteve evento denunciado', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',

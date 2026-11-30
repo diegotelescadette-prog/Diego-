@@ -334,3 +334,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Aparelhos e preferências só pelas funções do banco: uma conta não lê nem apaga os aparelhos de outra; só aceita endereço https.
 - Ajuste de teste: o teste de "nunca mostrar o telefone" deixa o id de fora, porque um UUID pode ter por acaso dez dígitos seguidos.
 - Atualização do banco `2026-12-05-versiculo-notificacoes.sql` aplica sem erro depois de `2026-12-04-privacidade-contas-grupos.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 28 (30/11/2026): números de cada área no admin e planilha de contas do dono
+
+- Unidade 39/39, integração 92/92, e2e 172/172 (computador e celular).
+- Admin, aba Visão: tabela "Números de cada área" com o que entrou nos últimos 7 e 30 dias e o total (contas novas, pedidos de serviço, indicações, vagas, candidaturas, produtos, publicações, conexões aceitas, mensagens, encontros, eventos e inscrições). Só contagens, sem dados das pessoas; só administrador consulta.
+- Área Contas: "Baixar planilha" (CSV que abre no Excel em português) com a mesma busca e filtro da tela: nome, nome público, e-mail, cadastro, último acesso, e-mail confirmado, prestador, admin e banimento. Telefone e documentos ficam de fora. Só o dono baixa (outra conta recebe 403), e cada download fica no histórico como "Baixou planilha de contas", com quantas contas e qual filtro.
+- Texto que começa com =, +, - ou @ entra na planilha com apóstrofo, para o Excel não tratar como fórmula.
+- Atualização do banco `2026-12-06-admin-numeros.sql` aplica sem erro depois de `2026-12-05-versiculo-notificacoes.sql`, e pode ser aplicada de novo sem erro.
