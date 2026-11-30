@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: 'Momentos', robots: { index: false } 
 export const dynamic = 'force-dynamic';
 
 /** Momentos de uma pessoa (no ar por 24 horas). Ao terminar, segue para o próximo autor da faixa. */
-export default async function Momentos({ params }: { params: Promise<{ autor: string }> }) {
-  const { autor } = await params;
+export default async function Momentos({ params, searchParams }: { params: Promise<{ autor: string }>; searchParams: Promise<{ ultimo?: string }> }) {
+  const [{ autor }, sp] = await Promise.all([params, searchParams]);
   const [groups, user] = await Promise.all([getStories(), getUser()]);
   const idx = z.string().uuid().safeParse(autor).success ? groups.findIndex((g) => g.authorId === autor) : -1;
   if (idx < 0) {
@@ -25,7 +25,8 @@ export default async function Momentos({ params }: { params: Promise<{ autor: st
   const g = groups[idx];
   const next = groups.slice(idx + 1).find((x) => !x.mine)?.authorId ?? null;
   const views = g.mine ? await getViewCounts(g.items.map((i) => i.id)) : {};
-  const start = g.mine ? 0 : Math.max(0, g.items.findIndex((i) => !i.seen));
+  // Logo depois de publicar, abre no momento novo (o último); o próprio autor começa do primeiro; os outros, do primeiro não visto.
+  const start = g.mine ? (sp.ultimo ? g.items.length - 1 : 0) : Math.max(0, g.items.findIndex((i) => !i.seen));
   return (
     <StoryViewer group={g} views={views} start={start} nextHref={next ? `/momentos/${next}` : '/'} loggedIn={!!user} />
   );

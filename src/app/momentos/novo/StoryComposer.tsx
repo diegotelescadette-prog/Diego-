@@ -78,7 +78,7 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
       setBusy('Publicando…');
       const r = await createStory({ kind: picked.kind, path: path!, caption, audience, overlayText: overlay, overlayStyle: style, ...(publicName ? {} : { publicName: name }) });
       if (!r.ok) { await discardUpload(path!); throw new Error(r.message ?? 'Não foi possível publicar.'); }
-      router.push(`/momentos/${userId}`);
+      router.push(`/momentos/${userId}?ultimo=1`);
       router.refresh();
     } catch (x) {
       setErr(x instanceof Error ? x.message : 'Não foi possível publicar.');
