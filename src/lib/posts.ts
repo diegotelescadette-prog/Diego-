@@ -6,7 +6,7 @@ import { photoUrl } from '@/lib/data';
 import { signProductPaths } from '@/lib/commerce';
 import { getPoints } from '@/lib/points';
 import { levelOf } from '@/lib/points-shared';
-import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type Audience, type PostView, type ReactionKind } from '@/lib/posts-shared';
+import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type Audience, type PostView, type ReactionKind, type FeedMode } from '@/lib/posts-shared';
 
 /** Validade dos links das fotos e vídeos. O bucket é privado: só publicações visíveis recebem link. */
 const SIGNED_SECONDS = 6 * 3600;
@@ -51,35 +51,38 @@ export interface PostQuery {
   before?: string; beforeId?: string; community?: string;
 }
 
-/** Publicações visíveis para quem está vendo (RLS + regras do feed). */
-export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
+/** Fotos públicas (perfil profissional publicado ou foto da conta) de várias contas. */
+export async function getPhotos(ids: string[]): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>();
+  if (!ids.length) return out;
+  const { data } = await (await createClient()).rpc('public_photos', { p_ids: [...new Set(ids)] });
+  for (const r of (data ?? []) as { user_id: string; photo_path: string | null }[]) out.set(r.user_id, photoUrl(r.photo_path));
+  return out;
+}
+
+/** Linhas do banco viram publicações prontas para a tela (links assinados, selos, pontos, cliente e produto em lote). */
+async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: Map<string, string | null>): Promise<PostView[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('feed_posts', {
-    p_city_slug: q.citySlug ?? null, p_author: q.author ?? null, p_post: q.post ?? null,
-    p_before: q.before ?? null, p_before_id: q.beforeId ?? null, p_limit: q.limit ?? 20,
-    p_kind: q.kind ?? null, p_category: q.category ?? null, p_neighborhood: q.neighborhood ?? null, p_saved: q.saved ?? false,
-    p_following: q.following ?? false, p_community: q.community ?? null,
-  });
-  if (error) return [];
-  const rows = (data ?? []) as Row[];
   const urls = await signPaths(rows.flatMap((r) => (r.media ?? []).map((m) => m.path)));
   const audiences = new Map<string, Audience>();
-  if (rows.length) {
-    const { data: au } = await supabase.from('posts').select('id, audience').in('id', rows.map((r) => r.id));
+  const missing = rows.filter((r) => !r.audience).map((r) => r.id);
+  if (missing.length) {
+    const { data: au } = await supabase.from('posts').select('id, audience').in('id', missing);
     for (const a of (au ?? []) as { id: string; audience: Audience }[]) audiences.set(a.id, a.audience);
   }
   const proIds = [...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))];
-  const [badges, reviews, products, points] = await Promise.all([
+  const [badges, reviews, products, points, pics] = await Promise.all([
     getBadges(proIds),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
     getPostProducts(rows.map((r) => r.id)),
     getPoints(proIds),
+    photos ? Promise.resolve(photos) : getPhotos(rows.map((r) => r.author_id)),
   ]);
   return rows.map((r) => ({
-    id: r.id, audience: audiences.get(r.id) ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
+    id: r.id, audience: r.audience ?? audiences.get(r.id) ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
     author: {
       id: r.author_id, isProvider: r.is_provider, slug: r.slug, name: r.display_name ?? 'Membro da comunidade',
-      avatar: r.is_provider ? photoUrl(r.photo_path) : null, area: r.area_label, availableToday: r.available_today,
+      avatar: pics.get(r.author_id) ?? (r.is_provider ? photoUrl(r.photo_path) : null), area: r.area_label, availableToday: r.available_today,
       badges: r.is_provider ? badges.get(r.author_id) ?? null : null,
       level: r.is_provider && points.has(r.author_id) ? levelOf(points.get(r.author_id)!).name : null,
     },
@@ -93,6 +96,39 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
     clientReview: reviews.get(r.id) ?? null,
     product: products.get(r.id) ?? null,
   }));
+}
+
+/** Publicações visíveis para quem está vendo (RLS + regras do feed). Usada no perfil, na página do post, nos salvos e nas comunidades. */
+export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('feed_posts', {
+    p_city_slug: q.citySlug ?? null, p_author: q.author ?? null, p_post: q.post ?? null,
+    p_before: q.before ?? null, p_before_id: q.beforeId ?? null, p_limit: q.limit ?? 20,
+    p_kind: q.kind ?? null, p_category: q.category ?? null, p_neighborhood: q.neighborhood ?? null, p_saved: q.saved ?? false,
+    p_following: q.following ?? false, p_community: q.community ?? null,
+  });
+  if (error) return [];
+  return toViews((data ?? []) as Row[]);
+}
+
+export interface FeedQuery {
+  mode: FeedMode; citySlug: string; kind?: PostKind | null; category?: string | null; neighborhood?: number | null;
+  before?: string; beforeId?: string; offset?: number; limit?: number;
+}
+
+/**
+ * Feed da Início (V5): Para você, Seguindo ou Recentes. Já vem com a foto de todos os autores e sem quem está bloqueado.
+ * Para você pagina por posição (`offset`); Seguindo e Recentes, pela data da última publicação (`before`).
+ */
+export async function getFeed(q: FeedQuery): Promise<PostView[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('feed_v5', {
+    p_mode: q.mode, p_city_slug: q.citySlug, p_before: q.before ?? null, p_before_id: q.beforeId ?? null,
+    p_offset: q.offset ?? 0, p_limit: q.limit ?? 12, p_kind: q.kind ?? null, p_category: q.category ?? null, p_neighborhood: q.neighborhood ?? null,
+  });
+  if (error) return [];
+  const rows = (data ?? []) as (Row & { audience: Audience })[];
+  return toViews(rows, new Map(rows.map((r) => [r.author_id, photoUrl(r.photo_path)])));
 }
 
 /** Produtos da loja ligados às publicações ("Novidade na loja"), só os que seguem à venda. */
@@ -137,7 +173,10 @@ export async function getComments(postId: string): Promise<CommentView[]> {
   const { data } = await supabase.from('post_comments')
     .select('id, parent_id, author_id, author_name, body, created_at, edited_at, status, provider_id')
     .eq('post_id', postId).neq('status', 'removido').order('created_at').limit(500);
-  const rows = data ?? [];
+  // Comentários de quem você bloqueou (ou que bloqueou você) não aparecem.
+  const { data: peers } = await supabase.rpc('my_block_peers');
+  const hidden = new Set(((peers ?? []) as string[]));
+  const rows = (data ?? []).filter((c) => !c.author_id || !hidden.has(c.author_id));
   const ids = [...new Set(rows.map((c) => c.provider_id).filter(Boolean))] as string[];
   const providers = new Map<string, { slug: string; name: string; service: string | null }>();
   if (ids.length) {

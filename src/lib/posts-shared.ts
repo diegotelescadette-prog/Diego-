@@ -68,33 +68,59 @@ export const POST_REPORT_REASON: Record<string, string> = {
   golpe_ou_cobranca: 'Golpe ou cobrança', conteudo_improprio: 'Conteúdo impróprio', ofensa_ou_assedio: 'Ofensa ou assédio', spam: 'Propaganda repetida (spam)', outro: 'Outro',
 };
 
-/** Filtros do feed lidos da URL (?tipo=&categoria=&bairro=&seguindo=1). Valores inválidos são ignorados. */
-export interface FeedFilters { kind: PostKind | null; category: string | null; neighborhood: number | null; following: boolean }
+/** As três formas de ver o feed (V5). Para você: relevância; Seguindo: quem você segue e suas conexões; Recentes: ordem de chegada. */
+export type FeedMode = 'para_voce' | 'seguindo' | 'recentes';
+export const FEED_MODES: { key: FeedMode; label: string; param: string | null }[] = [
+  { key: 'para_voce', label: 'Para você', param: null },
+  { key: 'seguindo', label: 'Seguindo', param: 'seguindo' },
+  { key: 'recentes', label: 'Recentes', param: 'recentes' },
+];
+
+/** Filtros do feed lidos da URL (?aba=&tipo=&categoria=&bairro=). Valores inválidos são ignorados. `?seguindo=1` (links antigos) abre Seguindo. */
+export interface FeedFilters { mode: FeedMode; kind: PostKind | null; category: string | null; neighborhood: number | null; following: boolean }
 export function readFilters(sp: Record<string, string | string[] | undefined>): FeedFilters {
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
   const tipo = one(sp.tipo);
   const cat = one(sp.categoria);
   const bairro = Number(one(sp.bairro));
+  const aba = one(sp.aba);
+  const mode: FeedMode = one(sp.seguindo) === '1' ? 'seguindo' : FEED_MODES.find((m) => m.param === aba)?.key ?? 'para_voce';
   return {
+    mode,
     kind: isKind(tipo) ? tipo : null,
     category: /^[a-z0-9-]{1,60}$/.test(cat) ? cat : null,
     neighborhood: Number.isInteger(bairro) && bairro > 0 ? bairro : null,
-    following: one(sp.seguindo) === '1',
+    following: mode === 'seguindo',
   };
 }
-/** Monta a URL do feed mantendo os filtros (e trocando os que forem passados). `pages` = quantas páginas mostrar ("Carregar mais"). */
-export function feedHref(f: FeedFilters, change: Partial<FeedFilters> & { pages?: number } = {}): string {
+/** Query string do feed (sem `?`), mantendo os filtros e trocando os que forem passados. `pages` = quantas páginas mostrar. */
+export function feedQuery(f: FeedFilters, change: Partial<FeedFilters> & { pages?: number } = {}): string {
   const n = { ...f, ...change };
+  const mode: FeedMode = change.following !== undefined ? (change.following ? 'seguindo' : 'para_voce') : n.mode;
   const q = new URLSearchParams();
+  const param = FEED_MODES.find((m) => m.key === mode)?.param;
+  if (param) q.set('aba', param);
   if (n.kind) q.set('tipo', n.kind);
   if (n.category) q.set('categoria', n.category);
   if (n.neighborhood) q.set('bairro', String(n.neighborhood));
-  if (n.following) q.set('seguindo', '1');
   if (change.pages && change.pages > 1) q.set('pagina', String(change.pages));
-  const s = q.toString();
+  return q.toString();
+}
+/** Publicações por página no feed da Início. */
+export const FEED_PAGE = 12;
+/** Cursor da próxima página: posição (Para você) ou data + id da última publicação (Seguindo e Recentes). */
+export function nextCursor(mode: FeedMode, posts: { createdAt: string; id: string }[], offset: number): string {
+  if (mode === 'para_voce') return `o${offset + posts.length}`;
+  const last = posts[posts.length - 1];
+  return `${last.createdAt}_${last.id}`;
+}
+/** Monta a URL do feed (a Início) mantendo os filtros. */
+export function feedHref(f: FeedFilters, change: Partial<FeedFilters> & { pages?: number } = {}): string {
+  const s = feedQuery(f, change);
   return s ? `/?${s}` : '/';
 }
-export const hasFilters = (f: FeedFilters) => !!(f.kind || f.category || f.neighborhood || f.following);
+/** Filtros de conteúdo (tipo, categoria, bairro). Trocar de aba não conta como filtro. */
+export const hasFilters = (f: FeedFilters) => !!(f.kind || f.category || f.neighborhood);
 /** Cursor estável de paginação: data + id da última publicação. */
 export function encodeCursor(p: { createdAt: string; id: string }): string { return `${p.createdAt}_${p.id}`; }
 export function decodeCursor(c: string | undefined): { before: string; beforeId: string } | null {
@@ -103,6 +129,10 @@ export function decodeCursor(c: string | undefined): { before: string; beforeId:
   return { before: m[1], beforeId: m[2] }; // texto do banco (microssegundos preservados)
 }
 
+/** Data e horário completos, no horário de Campo Grande ("30 de nov. de 2026, 14:05"). */
+export function fullDate(iso: string): string {
+  return new Date(iso).toLocaleString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
+}
 /** "há 5 min", "há 2 h", "ontem", "12 de nov." — horário de Campo Grande. */
 export function timeAgo(iso: string, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));

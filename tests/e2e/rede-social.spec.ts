@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 import sharp from 'sharp';
-import { admin, demoEmail, expect, login, reseed } from './helpers';
+import { admin, demoEmail, enter, expect, login, reseed } from './helpers';
 
 // Fase 3 (parte 1): reações, seguir prestador, fim do feed e "Feito pelo Próximo".
 test.describe.configure({ mode: 'serial' });
@@ -28,21 +28,20 @@ test('reações: Valeu no botão principal, troca por Inspirou e tira tocando de
   await expect(page.getByTestId('feed-end')).toHaveText('Você está em dia. Vai lá viver o seu dia.');
 });
 
-test('seguir: botão no perfil, contagem e aba "Quem eu sigo"', async ({ page }) => {
-  await page.goto('/entrar');
-  await login(page, demoEmail('cliente'));
-  await expect(page).not.toHaveURL(/entrar/);
-  await page.goto('/comunidade?seguindo=1');
+test('seguir: botão no perfil, contagem e aba Seguindo', async ({ page }) => {
+  // o leitor não segue ninguém e não tem conexões
+  await enter(page, '/comunidade?seguindo=1', 'leitor');
+  await expect(page.getByTestId('modo-seguindo')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('feed-empty-following')).toBeVisible();
-  await page.goto('/comunidade');
+  await page.goto('/?aba=recentes');
   const pant = page.getByTestId('post').filter({ hasText: 'Elétrica Pantanal (demo)' });
   await pant.getByRole('link', { name: 'Ver perfil', exact: true }).click();
   await page.getByTestId('follow').click();
   await expect(page.getByTestId('follow')).toHaveText('Seguindo');
   await expect(page.getByTestId('followers')).toContainText('1');
-  await page.goto('/comunidade');
-  await page.getByTestId('tab-following').click();
-  await expect(page).toHaveURL(/seguindo=1/);
+  await page.goto('/');
+  await page.getByTestId('modo-seguindo').click();
+  await expect(page).toHaveURL(/aba=seguindo/);
   await expect(page.getByTestId('post')).toHaveCount(1);
   await expect(page.getByTestId('post')).toContainText('Elétrica Pantanal (demo)');
 });

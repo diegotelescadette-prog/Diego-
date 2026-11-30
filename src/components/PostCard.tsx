@@ -12,7 +12,7 @@ const SHARE = 'M7 17L17 7M9 7h8v8';
 import { PostGallery } from './PostGallery';
 import { useWhatsApp } from './useWhatsApp';
 import { deletePost, setReaction, toggleFound, toggleSave } from '@/app/comunidade/actions';
-import { KIND_LABEL, REACTIONS, reactionSummary, timeAgo, type PostView, type ReactionKind } from '@/lib/posts-shared';
+import { fullDate, KIND_LABEL, REACTIONS, reactionSummary, timeAgo, type PostView, type ReactionKind } from '@/lib/posts-shared';
 import { badgeTexts } from '@/lib/verification';
 import { priceText } from '@/lib/commerce-shared';
 
@@ -91,17 +91,17 @@ export function PostCard({ post, viewerId, message, detail = false }: {
   }
 
   return (
-    <article className="post" data-testid="post" data-kind={post.kind} aria-labelledby={`pt-${post.id}`}>
+    <article className="post" data-testid="post" data-post-id={post.id} data-kind={post.kind} aria-labelledby={`pt-${post.id}`}>
       <header className="flex items-center gap-3 px-4 pt-4">
         {profile
-          ? <Link href={profile} tabIndex={-1} aria-hidden="true"><Avatar src={post.author.avatar} name={post.author.name} size={44} /></Link>
-          : <Avatar src={null} name={post.author.name} size={44} />}
+          ? <Link href={profile} tabIndex={-1} aria-hidden="true"><Avatar src={post.author.avatar} name={post.author.name} size={44} round /></Link>
+          : <Avatar src={post.author.avatar} name={post.author.name} size={44} round />}
         <div className="min-w-0 flex-1">
           <h3 id={`pt-${post.id}`} className="truncate font-bold leading-tight">
             {profile ? <Link href={profile} className="hover:underline">{post.author.name}</Link> : post.author.name}
           </h3>
           <p className="truncate text-sm text-stone-600">
-            <Link href={page} className="hover:underline"><time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time></Link>
+            <Link href={page} className="hover:underline"><time dateTime={post.createdAt} title={fullDate(post.createdAt)}>{timeAgo(post.createdAt)}</time></Link>
             {post.editedAt && <> · editado</>}
             {post.author.area && <> · {post.author.area}</>}
             {post.audience === 'conexoes' && <> · <span data-testid="post-audience">Só conexões</span></>}

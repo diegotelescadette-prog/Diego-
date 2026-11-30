@@ -3,7 +3,7 @@ import { shrinkImage } from '@/lib/shrink-image';
 import { useRef, useState } from 'react';
 import { deleteWorkPhoto } from '@/app/painel/actions';
 
-async function send(file: File, kind: 'profile' | 'work') {
+async function send(file: File, kind: 'profile' | 'work' | 'member') {
   const fd = new FormData();
   fd.set('file', await shrinkImage(file));
   fd.set('kind', kind);
@@ -86,6 +86,40 @@ export function WorkPhotosUploader({ initial }: { initial: { id: number; url: st
       )}
       <p className="hint">Removemos automaticamente a localização (GPS) e outros dados das fotos.</p>
       <p aria-live="polite" className="text-sm">{msg}</p>
+    </div>
+  );
+}
+
+/** Foto da conta (V5): qualquer pessoa pode pôr a foto que aparece nas publicações, comentários e na Rede. */
+export function MemberPhotoUploader({ initialUrl, name }: { initialUrl: string | null; name: string }) {
+  const [url, setUrl] = useState(initialUrl);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex items-center gap-4" data-testid="member-photo">
+      {url
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={url} alt="Sua foto" className="h-20 w-20 rounded-full object-cover" data-testid="member-photo-img" />
+        : <span className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-xl font-bold text-brand-800" aria-hidden="true">
+            {name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?'}
+          </span>}
+      <div>
+        <input ref={ref} id="member-photo-input" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Escolher sua foto"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            setBusy(true); setMsg(null);
+            try { const r = await send(f, 'member'); setUrl(r.url); setMsg('Foto atualizada.'); }
+            catch (err) { setMsg((err as Error).message); }
+            finally { setBusy(false); e.target.value = ''; }
+          }} />
+        <button type="button" className="btn-outline min-h-11 px-4" onClick={() => ref.current?.click()} disabled={busy}>
+          {busy ? 'Enviando…' : url ? 'Trocar foto' : 'Pôr uma foto'}
+        </button>
+        <p className="hint">Aparece nas suas publicações. Sem localização, até 8 MB.</p>
+        {msg && <p role="status" className="mt-1 text-sm text-stone-700" data-testid="member-photo-msg">{msg}</p>}
+      </div>
     </div>
   );
 }
