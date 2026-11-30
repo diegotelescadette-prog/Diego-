@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createStory } from '@/app/momentos/actions';
 import { discardUpload } from '@/app/comunidade/actions';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
-import { STORY_LIMITS } from '@/lib/stories-shared';
+import { OVERLAY_STYLES, STORY_LIMITS, type OverlayStyle, type StoryAudience } from '@/lib/stories-shared';
 import { VIDEO_TYPES } from '@/lib/posts-shared';
 
 type Picked = { kind: 'foto' | 'video'; file: File; preview: string };
@@ -25,6 +25,9 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
   const router = useRouter();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [caption, setCaption] = useState('');
+  const [overlay, setOverlay] = useState('');
+  const [style, setStyle] = useState<OverlayStyle>('claro');
+  const [audience, setAudience] = useState<StoryAudience>('publico');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -73,9 +76,9 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
         if (error) throw new Error('Falha ao enviar o vídeo. Confira a conexão e tente de novo.');
       }
       setBusy('Publicando…');
-      const r = await createStory({ kind: picked.kind, path: path!, caption, ...(publicName ? {} : { publicName: name }) });
+      const r = await createStory({ kind: picked.kind, path: path!, caption, audience, overlayText: overlay, overlayStyle: style, ...(publicName ? {} : { publicName: name }) });
       if (!r.ok) { await discardUpload(path!); throw new Error(r.message ?? 'Não foi possível publicar.'); }
-      router.push(`/momentos/${userId}`);
+      router.push(`/momentos/${userId}?ultimo=1`);
       router.refresh();
     } catch (x) {
       setErr(x instanceof Error ? x.message : 'Não foi possível publicar.');
@@ -92,7 +95,8 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={picked.preview} alt="Foto escolhida" />
             // eslint-disable-next-line jsx-a11y/media-has-caption
-            : <video src={picked.preview} controls playsInline aria-label="Vídeo escolhido" />}
+            : <video src={picked.preview} controls playsInline muted aria-label="Vídeo escolhido" />}
+          {overlay.trim() && <p className={`story-overlay ov-${style}`} data-testid="story-overlay-preview">{overlay}</p>}
           <button type="button" className="btn-outline mt-2 min-h-11 w-full" onClick={() => setPicked(null)} disabled={!!busy}>Trocar</button>
         </div>
       ) : (
@@ -108,6 +112,17 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
       <p className="hint">Foto até {STORY_LIMITS.photoMB} MB ou vídeo de até {STORY_LIMITS.videoSeconds} segundos.</p>
 
       <div>
+        <label htmlFor="s-overlay" className="label">Texto sobre a imagem (opcional)</label>
+        <input id="s-overlay" className="input" value={overlay} onChange={(e) => setOverlay(e.target.value)} maxLength={STORY_LIMITS.overlay}
+          placeholder="Ex.: Obra entregue hoje!" />
+        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Estilo do texto">
+          {OVERLAY_STYLES.map((o) => (
+            <button key={o.key} type="button" role="radio" aria-checked={style === o.key} className={`qchip${style === o.key ? ' on' : ''}`}
+              onClick={() => setStyle(o.key)}>{o.label}</button>
+          ))}
+        </div>
+      </div>
+      <div>
         <label htmlFor="s-caption" className="label">Legenda (opcional)</label>
         <input id="s-caption" className="input" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={STORY_LIMITS.caption}
           placeholder="Ex.: Café antes de começar a obra" />
@@ -119,8 +134,15 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
           <p className="hint">Aparece no momento e nos seus comentários. Seu e-mail nunca aparece.</p>
         </div>
       )}
+      <div>
+        <label htmlFor="s-audience" className="label">Quem vê</label>
+        <select id="s-audience" className="input" value={audience} onChange={(e) => setAudience(e.target.value as StoryAudience)}>
+          <option value="publico">Público: qualquer pessoa da comunidade</option>
+          <option value="conexoes">Só conexões</option>
+        </select>
+      </div>
       <p className="rounded-xl bg-paper p-3 text-sm text-stone-700">
-        Qualquer pessoa da comunidade vê seus momentos. Não mostre telefone, endereço completo nem documentos.
+        O momento some em 24 horas. Não mostre telefone, endereço completo nem documentos.
       </p>
       {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
       <button type="submit" className="btn-primary min-h-12 w-full" disabled={!!busy || !picked}>{busy ?? 'Publicar momento'}</button>

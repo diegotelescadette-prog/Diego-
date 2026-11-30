@@ -444,3 +444,15 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - O original é lido de novo com os direitos de quem vê: se for apagado ou ficar só para conexões, o compartilhamento mostra "Esta publicação não está mais disponível" sem o conteúdo. Publicação só para conexões oferece apenas o link.
 - Contagem de compartilhamentos no card (`share_counts`, só números); aviso "compartilhou sua publicação" e "curtiu seu comentário" no sino.
 - Atualização do banco `2026-12-12-interacoes.sql` aplica sem erro depois de `2026-12-11-feed-v5.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 40 (30/11/2026): V5, Fase 2, entrega 4: Momentos completos
+
+- Unidade 42/42, integração 109/109 (3 novos em `momentos-v5.test.ts`), e2e 218/218 (computador e celular; 2 cenários novos em `v5-momentos.spec.ts`; os 2 de vídeo foram corrigidos e rodados de novo junto com `rede-social.spec.ts`).
+- Quem vê: Público ou Só conexões; a conexão vê, quem não é conexão não vê (nem na faixa, nem lendo a tabela); visitante sem conta não lê momentos.
+- Bloqueio esconde os momentos nos dois sentidos; outras pessoas continuam vendo.
+- Texto sobre a imagem (até 80, fundo claro, escuro ou laranja), aparado e checado contra palavras ofensivas.
+- Reagir: uma por pessoa, troca e tira; não reage ao próprio nem por outra pessoa; aviso ao autor uma vez por pessoa e momento.
+- Quem viu: só o autor recebe a lista (nome público, foto, quando viu e a reação; nunca telefone ou e-mail).
+- Responder: vira mensagem privada "Respondeu ao seu momento"; segue as regras das mensagens (bloqueio, quem pode escrever).
+- Vídeo do momento começa sem som; o botão liga e desliga. Depois de publicar, o visualizador abre no momento novo.
+- Atualização do banco `2026-12-13-momentos-v5.sql` aplica sem erro depois de `2026-12-12-interacoes.sql`, e pode ser aplicada de novo sem erro.
