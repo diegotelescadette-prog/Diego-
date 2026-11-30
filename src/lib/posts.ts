@@ -154,6 +154,8 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
 export interface FeedQuery {
   mode: FeedMode; citySlug: string; kind?: PostKind | null; category?: string | null; neighborhood?: number | null;
   before?: string; beforeId?: string; offset?: number; limit?: number;
+  /** 'video' = só publicações com vídeo (área Vídeos). */
+  media?: 'video' | null;
 }
 
 /**
@@ -165,6 +167,7 @@ export async function getFeed(q: FeedQuery): Promise<PostView[]> {
   const { data, error } = await supabase.rpc('feed_v5', {
     p_mode: q.mode, p_city_slug: q.citySlug, p_before: q.before ?? null, p_before_id: q.beforeId ?? null,
     p_offset: q.offset ?? 0, p_limit: q.limit ?? 12, p_kind: q.kind ?? null, p_category: q.category ?? null, p_neighborhood: q.neighborhood ?? null,
+    ...(q.media ? { p_media: q.media } : {}),
   });
   if (error) return [];
   const rows = (data ?? []) as (Row & { audience: Audience })[];

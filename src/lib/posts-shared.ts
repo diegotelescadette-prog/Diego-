@@ -114,6 +114,8 @@ export function feedQuery(f: FeedFilters, change: Partial<FeedFilters> & { pages
   if (change.pages && change.pages > 1) q.set('pagina', String(change.pages));
   return q.toString();
 }
+/** Vídeos por página na área Vídeos. */
+export const VIDEOS_PAGE = 6;
 /** Publicações por página no feed da Início. */
 export const FEED_PAGE = 12;
 /** Cursor da próxima página: posição (Para você) ou data + id da última publicação (Seguindo e Recentes). */

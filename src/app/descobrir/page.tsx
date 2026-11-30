@@ -79,6 +79,14 @@ export default async function Descobrir() {
           ))}
         </ul>
         <Link href="/hoje" className="btn-hoje mt-3 min-h-12 w-full px-4" data-testid="cta-hoje"><Glyph d={BOLT} size={18} />Preciso para hoje</Link>
+        <Link href="/videos" className="card mt-3 flex min-h-16 items-center gap-3 p-3 hover:border-brand-300" data-testid="descobrir-videos">
+          <span className="ic ic-md mod-comunidade" aria-hidden="true"><Glyph d={NAV_ICONS.play} size={22} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-stone-900">Vídeos</span>
+            <span className="block text-sm text-stone-600">Trabalhos, comércio e o dia a dia da cidade, um vídeo por tela.</span>
+          </span>
+          <span aria-hidden="true" className="text-stone-400">›</span>
+        </Link>
       </section>
 
       {picks.length > 0 && (

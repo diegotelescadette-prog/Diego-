@@ -456,3 +456,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Responder: vira mensagem privada "Respondeu ao seu momento"; segue as regras das mensagens (bloqueio, quem pode escrever).
 - Vídeo do momento começa sem som; o botão liga e desliga. Depois de publicar, o visualizador abre no momento novo.
 - Atualização do banco `2026-12-13-momentos-v5.sql` aplica sem erro depois de `2026-12-12-interacoes.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 41 (30/11/2026): V5, Fase 2, entrega 5: carrossel e Vídeos
+
+- Unidade 42/42, integração 110/110 (1 novo em `videos-v5.test.ts`), e2e 222/222 (computador e celular; 2 cenários novos em `v5-carrossel-videos.spec.ts`). Um teste de `comercio.spec.ts` caiu uma vez porque o banco local foi alterado durante a rodada (o `seed:demo` dele falhou); rodado de novo sozinho, 8/8.
+- Carrossel: publicação com 2 ou mais fotos passa de lado (rolagem com encaixe), contador "2 de 3", pontos, setas no computador e teclado; tocar abre a galeria em tela cheia de sempre; Antes/Depois continuam.
+- Vídeos (`/videos`, pelo Descobrir): só publicações com vídeo, mais novas primeiro, com as regras do feed (quem vê, bloqueio, fora de comunidades); um vídeo por tela; toca sem som só quando aparece, botão de som; Valeu, comentar, compartilhar, salvar, perfil do autor e WhatsApp (prestador) ou perfil para conectar (conta comum). Sem conta, não abre.
+- `feed_v5` ganhou `p_media` no fim, com padrão nulo: chamadas antigas seguem iguais.
+- Atualização do banco `2026-12-14-videos.sql` aplica sem erro depois de `2026-12-13-momentos-v5.sql`, e pode ser aplicada de novo sem erro.

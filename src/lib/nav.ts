@@ -35,6 +35,7 @@ export const NAV_ICONS = {
   tool: 'M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7V21h3.3l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
   gauge: 'M4 19a9 9 0 1 1 16 0M12 13l4-4',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  play: 'M4 5h16v14H4zM10 9v6l5-3z',
   photo: 'M4 6h16v13H4zM4 15l4-4 5 5 3-3 4 4M15.5 9.5a1.5 1.5 0 1 0 .01 0',
   pin: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 .01 0',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
@@ -79,7 +80,7 @@ export function mainItems(v: NavViewer): NavItem[] {
     { href: '/rede', label: 'Rede', icon: 'users', match: ['/rede', '/conexoes', '/comunidades', '/mensagens', '/pessoa/'] },
     { href: '/criar', label: 'Criar', icon: 'plus', match: ['/criar', '/publicar', '/momentos/novo'] },
     { href: '/descobrir', label: 'Descobrir', icon: 'compass',
-      match: ['/descobrir', '/servicos', '/agendar/', '/hoje', '/buscar', '/p/', '/vagas', '/sou-prestador', '/comercio', '/eventos'] },
+      match: ['/descobrir', '/videos', '/servicos', '/agendar/', '/hoje', '/buscar', '/p/', '/vagas', '/sou-prestador', '/comercio', '/eventos'] },
     { href: v.loggedIn ? '/perfil' : '/entrar', label: 'Perfil', icon: 'user',
       match: ['/perfil', '/agenda', '/pedidos', '/conta', '/favoritos', '/curriculo', '/minhas-candidaturas', '/minhas-vagas', '/minhas-publicacoes', '/notificacoes', '/entrar', '/cadastrar', '/pontos'] },
   ];
@@ -207,7 +208,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     '/notificacoes': 'Notificações', '/completar-cadastro': 'Complete seu cadastro', '/boas-vindas': 'Boas-vindas', '/termos': 'Termos de uso', '/conta': 'Minha conta', '/perfil': 'Perfil', '/criar': 'Criar', '/entrar': 'Entrar', '/cadastrar': 'Criar conta', '/privacidade': 'Privacidade', '/pontos': 'Pontos',
     '/sugerir-servico': 'Sugerir um serviço', '/recuperar-senha': 'Recuperar senha', '/redefinir-senha': 'Nova senha',
     '/publicar': 'Criar publicação', '/vagas': 'Vagas de emprego', '/vagas/nova': 'Anunciar vaga', '/vagas/meu-curriculo': 'Banco de currículos', '/curriculo': 'Meu currículo', '/vagas/verificacao': 'Verificação de quem contrata', '/painel/pacotes': 'Pacotes que eu faço', '/vagas/banco': 'Banco de currículos', '/minhas-vagas': 'Vagas que publiquei', '/minhas-candidaturas': 'Minhas candidaturas',
-    '/conexoes': 'Conexões', '/rede': 'Rede', '/descobrir': 'Descobrir', '/mensagens': 'Mensagens', '/mensagens/novo-grupo': 'Novo grupo', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',
+    '/conexoes': 'Conexões', '/rede': 'Rede', '/descobrir': 'Descobrir', '/videos': 'Vídeos', '/mensagens': 'Mensagens', '/mensagens/novo-grupo': 'Novo grupo', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',
     '/minha-loja': 'Minha loja', '/minha-loja/produto/novo': 'Anunciar produto', '/encontros/novo': 'Marcar encontro', '/eventos': 'Palestras e eventos', '/eventos/novo': 'Criar evento',
   };
   if (pathname in exact) return exact[pathname];
