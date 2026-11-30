@@ -57,6 +57,7 @@ export const NAV_ICONS = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   plus: 'M12 5v14M5 12h14',
   chat: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+  compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
   rocket: 'M14 4c3 0 6 1 6 1s1 3 1 6c-2 4-6 7-9 8l-4-4c1-3 4-7 6-11zM9 15l-4 1 1-4M15 9a1 1 0 1 0 .01 0M6 18c-1 1-2 3-2 3s2-1 3-2',
 } as const;
 
@@ -68,23 +69,26 @@ export function areaFor(pathname: string): NavArea {
 }
 
 /**
- * Navegação principal (v3, sem menu lateral): os mesmos 5 itens na barra inferior do celular
- * e na barra superior do computador. O resto fica na tela inicial, no (+) Criar e no Perfil.
+ * Navegação principal (V5, rede social): os mesmos 5 itens na barra inferior do celular e na barra superior do computador.
+ * Início é o feed; Rede reúne conexões, quem você segue, comunidades e mensagens; Descobrir reúne serviços, vagas,
+ * comércio, eventos e destaques. Agenda fica no Perfil (e continua em /agenda).
  */
 export function mainItems(v: NavViewer): NavItem[] {
   return [
-    { href: '/', label: 'Início', icon: 'home', match: ['/servicos', '/agendar/', '/hoje', '/buscar', '/p/', '/vagas', '/sou-prestador'] },
-    { href: '/comunidade', label: 'Comunidade', icon: 'users', match: ['/comunidade', '/publicacoes', '/momentos/'] },
+    { href: '/', label: 'Início', icon: 'home', match: ['/comunidade/', '/publicacoes', '/momentos/'] },
+    { href: '/rede', label: 'Rede', icon: 'users', match: ['/rede', '/conexoes', '/comunidades', '/mensagens', '/pessoa/'] },
     { href: '/criar', label: 'Criar', icon: 'plus', match: ['/criar', '/publicar', '/momentos/novo'] },
-    { href: '/agenda', label: 'Agenda', icon: 'calendar', match: ['/agenda', '/pedidos'] },
+    { href: '/descobrir', label: 'Descobrir', icon: 'compass',
+      match: ['/descobrir', '/servicos', '/agendar/', '/hoje', '/buscar', '/p/', '/vagas', '/sou-prestador', '/comercio', '/eventos'] },
     { href: v.loggedIn ? '/perfil' : '/entrar', label: 'Perfil', icon: 'user',
-      match: ['/perfil', '/conta', '/favoritos', '/curriculo', '/minhas-candidaturas', '/minhas-vagas', '/minhas-publicacoes', '/notificacoes', '/entrar', '/cadastrar'] },
+      match: ['/perfil', '/agenda', '/pedidos', '/conta', '/favoritos', '/curriculo', '/minhas-candidaturas', '/minhas-vagas', '/minhas-publicacoes', '/notificacoes', '/entrar', '/cadastrar', '/pontos'] },
   ];
 }
 
 /** Atalhos reunidos no Perfil (sem repetir os itens da barra). Admin só para administradores. */
 export function profileLinks(v: NavViewer): (NavItem & { testid: string })[] {
   return [
+    { href: '/agenda', label: 'Minha agenda', icon: 'calendar', hint: 'Serviços, encontros, entrevistas e eventos', testid: 'perfil-agenda' },
     { href: '/conta', label: 'Minha conta', icon: 'account', hint: 'E-mail, senha e excluir conta', testid: 'perfil-conta' },
     { href: '/pedidos', label: 'Meus pedidos', icon: 'clipboard', hint: 'Serviços que você contratou', testid: 'perfil-pedidos' },
     { href: '/curriculo', label: 'Meu currículo', icon: 'file', hint: 'Monte, complete e baixe em PDF', testid: 'perfil-curriculo' },
@@ -203,7 +207,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     '/notificacoes': 'Notificações', '/completar-cadastro': 'Complete seu cadastro', '/boas-vindas': 'Boas-vindas', '/termos': 'Termos de uso', '/conta': 'Minha conta', '/perfil': 'Perfil', '/criar': 'Criar', '/entrar': 'Entrar', '/cadastrar': 'Criar conta', '/privacidade': 'Privacidade', '/pontos': 'Pontos',
     '/sugerir-servico': 'Sugerir um serviço', '/recuperar-senha': 'Recuperar senha', '/redefinir-senha': 'Nova senha',
     '/publicar': 'Criar publicação', '/vagas': 'Vagas de emprego', '/vagas/nova': 'Anunciar vaga', '/vagas/meu-curriculo': 'Banco de currículos', '/curriculo': 'Meu currículo', '/vagas/verificacao': 'Verificação de quem contrata', '/painel/pacotes': 'Pacotes que eu faço', '/vagas/banco': 'Banco de currículos', '/minhas-vagas': 'Vagas que publiquei', '/minhas-candidaturas': 'Minhas candidaturas',
-    '/conexoes': 'Conexões', '/mensagens': 'Mensagens', '/mensagens/novo-grupo': 'Novo grupo', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',
+    '/conexoes': 'Conexões', '/rede': 'Rede', '/descobrir': 'Descobrir', '/mensagens': 'Mensagens', '/mensagens/novo-grupo': 'Novo grupo', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',
     '/minha-loja': 'Minha loja', '/minha-loja/produto/novo': 'Anunciar produto', '/encontros/novo': 'Marcar encontro', '/eventos': 'Palestras e eventos', '/eventos/novo': 'Criar evento',
   };
   if (pathname in exact) return exact[pathname];

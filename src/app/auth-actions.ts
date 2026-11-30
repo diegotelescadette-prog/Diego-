@@ -1,5 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -120,6 +121,8 @@ export async function completeSignup(_: AuthState, form: FormData): Promise<Auth
     if (error.code === '42501') redirect(`/entrar?next=${encodeURIComponent(next)}`);
     return { message: error.code === '22023' ? error.message : 'Não foi possível salvar agora. Tente novamente.', values: profile.values };
   }
+  // Limpa as telas guardadas no navegador: as que foram pré-carregadas antes do cadastro levariam de volta a esta tela.
+  revalidatePath('/', 'layout');
   redirect(next);
 }
 

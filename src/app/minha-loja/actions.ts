@@ -146,5 +146,6 @@ export async function shareProduct(form: FormData) {
   }).select('id').single();
   if (error || !post) redirect(`/minha-loja/produto/${id}?erro=${encodeURIComponent('Não deu para publicar na comunidade agora. Tente de novo.')}`);
   revalidatePath('/comunidade');
+  revalidatePath('/');
   redirect(`/comunidade/${post.id}?nova=1`);
 }

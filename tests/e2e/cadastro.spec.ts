@@ -51,7 +51,8 @@ test('conta antiga completa o cadastro uma vez e volta para onde ia', async ({ p
   await page.getByLabel('Celular com WhatsApp').fill('(67) 99123-4567');
   await page.getByLabel(/Li e aceito/).check();
   await page.getByRole('button', { name: 'Salvar e continuar' }).click();
-  await expect(page).toHaveURL(/\/comunidade$/);
+  // /comunidade agora leva ao feed da Início
+  await page.waitForURL((u) => u.pathname === '/');
   await page.goto('/agenda');
   await expect(page).toHaveURL(/\/agenda$/);
 });

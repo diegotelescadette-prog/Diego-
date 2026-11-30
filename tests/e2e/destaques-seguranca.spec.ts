@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 import { enter, expect } from './helpers';
 
 test('início mostra os destaques da semana com pontos e nível', async ({ page }) => {
-  await enter(page, '/', 'leitor');
+  await enter(page, '/descobrir', 'leitor');
   const box = page.getByTestId('home-destaques');
   await expect(box.getByRole('heading', { name: 'Destaques da semana' })).toBeVisible();
   const first = box.getByTestId('home-destaque').first();

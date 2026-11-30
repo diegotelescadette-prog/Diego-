@@ -15,8 +15,9 @@ test('quem entra lê a comunidade, filtra, abre o post e salva', async ({ page }
   await page.goto('/comunidade');
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcomunidade$/);
   await login(page, demoEmail('cliente'));
-  await expect(page).toHaveURL(/\/comunidade$/);
-  await expect(page.getByRole('heading', { name: 'Comunidade de Campo Grande' })).toBeVisible();
+  // V5: o feed da comunidade é a Início
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByTestId('home-feed')).toBeVisible();
   const posts = page.getByTestId('post');
   await expect(posts).toHaveCount(5);
   const pant = posts.filter({ hasText: 'Elétrica Pantanal (demo)' });

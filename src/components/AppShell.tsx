@@ -5,11 +5,12 @@ import { Suspense } from 'react';
 import { Logo } from './Logo';
 import { BottomNav } from './BottomNav';
 import { Glyph } from './CategoryIcon';
+import { Avatar } from './Avatar';
 import { activeHref, areaFor, mainItems, NAV_ICONS, navItems, type NavArea, type NavItem, type NavViewer } from '@/lib/nav';
 
 const AREA_LABEL: Record<NavArea, string> = { busca: 'Menu principal', prestador: 'Painel do prestador', admin: 'Administração' };
 
-/** Barra superior do computador: os mesmos 5 itens da barra inferior do celular, à direita do logo. */
+/** Barra superior do computador: os mesmos 5 itens da barra inferior do celular (Início · Rede · Criar · Descobrir · Perfil). */
 function TopNav({ viewer }: { viewer: NavViewer }) {
   const path = usePathname();
   const items = mainItems(viewer);
@@ -17,8 +18,8 @@ function TopNav({ viewer }: { viewer: NavViewer }) {
   return (
     <nav aria-label="Principal" className="hidden items-center gap-1 md:flex" data-testid="top-nav">
       {items.map((it) => (
-        <Link key={it.label} href={it.href} aria-current={it.href === on ? 'page' : undefined} className={`top-link${it.icon === 'plus' ? ' top-create' : ''}`}>
-          <Glyph d={NAV_ICONS[it.icon]} size={18} />{it.label}
+        <Link key={it.label} href={it.href} aria-label={it.label} aria-current={it.href === on ? 'page' : undefined} className={`top-link${it.icon === 'plus' ? ' top-create' : ''}`}>
+          <Glyph d={NAV_ICONS[it.icon]} size={18} /><span className="top-label">{it.label}</span>
         </Link>
       ))}
     </nav>
@@ -48,6 +49,29 @@ function AreaTabsWithSection({ viewer }: { viewer: NavViewer }) {
   return <AreaTabs viewer={viewer} section={sp.get('aba')} />;
 }
 
+/** Busca no topo: campo no computador largo, ícone nas telas menores (abre a busca de serviços e profissionais). */
+function TopSearch() {
+  return (
+    <>
+      <form action="/buscar" method="get" role="search" aria-label="Buscar no Próximo" className="top-search" data-testid="top-search">
+        <Glyph d={NAV_ICONS.search} size={18} />
+        <input name="q" aria-label="Buscar serviço ou profissional" placeholder="Buscar no Próximo" enterKeyHint="search" />
+      </form>
+      <Link href="/buscar" className="btn-ghost top-search-icon min-h-11 px-2.5" aria-label="Buscar" data-testid="top-search-link">
+        <Glyph d={NAV_ICONS.search} size={22} />
+      </Link>
+    </>
+  );
+}
+
+function Me({ name, photo }: { name: string | null; photo: string | null }) {
+  return (
+    <Link href="/perfil" className="top-me" aria-label="Seu perfil" data-testid="top-me">
+      <Avatar src={photo} name={name || 'Você'} size={34} round />
+    </Link>
+  );
+}
+
 function Bell({ unread }: { unread: number }) {
   const label = unread ? `Notificações, ${unread} ${unread === 1 ? 'nova' : 'novas'}` : 'Notificações';
   return (
@@ -69,7 +93,7 @@ function Inbox({ unread }: { unread: number }) {
 }
 
 export function AppShell({ viewer, children, footer }: {
-  viewer: NavViewer & { email?: string | null; unread?: number; unreadMsgs?: number }; children: React.ReactNode; footer: React.ReactNode;
+  viewer: NavViewer & { email?: string | null; unread?: number; unreadMsgs?: number; name?: string | null; photo?: string | null }; children: React.ReactNode; footer: React.ReactNode;
 }) {
   return (
     <>
@@ -83,7 +107,7 @@ export function AppShell({ viewer, children, footer }: {
           <div className="flex min-w-0 flex-1 justify-end md:justify-center">{viewer.loggedIn && <TopNav viewer={viewer} />}</div>
           <div className="flex items-center gap-1">
             {viewer.loggedIn
-              ? <><Inbox unread={viewer.unreadMsgs ?? 0} /><Bell unread={viewer.unread ?? 0} /></>
+              ? <><TopSearch /><Inbox unread={viewer.unreadMsgs ?? 0} /><Bell unread={viewer.unread ?? 0} /><Me name={viewer.name ?? null} photo={viewer.photo ?? null} /></>
               : <Link href="/entrar" className="btn-outline min-h-10 px-3 py-1.5 text-sm sm:text-base">Entrar</Link>}
           </div>
         </div>

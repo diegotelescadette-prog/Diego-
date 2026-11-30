@@ -65,8 +65,8 @@ test('mensagens: conversa ao vivo, alerta de Pix e contador no topo', async ({ p
 });
 
 test('comunidades: entrar no bairro, publicar só nele, grupo fechado com aprovação', async ({ page, browser }) => {
-  await enter(page, '/comunidade', 'empresa');
-  await page.getByTestId('cta-comunidades').click();
+  await enter(page, '/rede', 'empresa');
+  await page.getByTestId('rede-ver-comunidades').click();
   await expect(page).toHaveURL(/\/comunidades$/);
   await page.getByTestId('community-card').filter({ hasText: 'Vizinhos do Centro' }).click();
   await expect(page.getByTestId('community-feed')).toContainText('feira da Rua 14');
@@ -74,7 +74,7 @@ test('comunidades: entrar no bairro, publicar só nele, grupo fechado com aprova
   await expect(page.getByTestId('community-msg')).toHaveText('Você entrou na comunidade.');
   await page.getByTestId('community-post').click();
   await expect(page.getByTestId('composer-community')).toContainText('Vizinhos do Centro');
-  await page.getByRole('textbox').first().fill('Alguém indica uma costureira no Centro?');
+  await page.locator('main').getByRole('textbox').first().fill('Alguém indica uma costureira no Centro?');
   await page.getByRole('button', { name: 'Publicar' }).click();
   await expect(page).toHaveURL(/\/comunidade\/[0-9a-f-]{36}/);
   await page.goto('/comunidade');

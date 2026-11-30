@@ -31,7 +31,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
     return () => clearTimeout(t);
   }, [i, paused, menu]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === 'Escape') router.push('/comunidade'); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); if (e.key === 'Escape') router.push('/'); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -40,7 +40,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
     run(async () => {
       const r = await deleteStory(item.id);
       if (!r.ok) { setNote(r.message ?? 'Não foi possível apagar.'); return; }
-      if (group.items.length === 1) router.push('/comunidade'); else router.refresh();
+      if (group.items.length === 1) router.push('/'); else router.refresh();
     });
   }
   function report(reason: string) {
@@ -64,7 +64,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
         <button type="button" className="story-icon" aria-label={paused ? 'Continuar' : 'Pausar'} onClick={() => setPaused(!paused)}>{paused ? '▶' : 'II'}</button>
         <button type="button" className="story-icon" aria-label="Mais opções" aria-expanded={!!menu}
           onClick={() => setMenu(menu ? null : group.mine ? 'delete' : 'report')}>⋯</button>
-        <Link href="/comunidade" className="story-icon" aria-label="Fechar momentos">✕</Link>
+        <Link href="/" className="story-icon" aria-label="Fechar momentos">✕</Link>
       </header>
 
       <div className="story-media">

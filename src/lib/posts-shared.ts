@@ -92,7 +92,7 @@ export function feedHref(f: FeedFilters, change: Partial<FeedFilters> & { pages?
   if (n.following) q.set('seguindo', '1');
   if (change.pages && change.pages > 1) q.set('pagina', String(change.pages));
   const s = q.toString();
-  return s ? `/comunidade?${s}` : '/comunidade';
+  return s ? `/?${s}` : '/';
 }
 export const hasFilters = (f: FeedFilters) => !!(f.kind || f.category || f.neighborhood || f.following);
 /** Cursor estável de paginação: data + id da última publicação. */

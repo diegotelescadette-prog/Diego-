@@ -27,6 +27,6 @@ export default async function Momentos({ params }: { params: Promise<{ autor: st
   const views = g.mine ? await getViewCounts(g.items.map((i) => i.id)) : {};
   const start = g.mine ? 0 : Math.max(0, g.items.findIndex((i) => !i.seen));
   return (
-    <StoryViewer group={g} views={views} start={start} nextHref={next ? `/momentos/${next}` : '/comunidade'} loggedIn={!!user} />
+    <StoryViewer group={g} views={views} start={start} nextHref={next ? `/momentos/${next}` : '/'} loggedIn={!!user} />
   );
 }
