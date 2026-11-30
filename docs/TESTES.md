@@ -402,3 +402,14 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - O crédito da tradução (Bíblia Livre 2018, CC BY 3.0 BR) e o link "Desligar o versículo" ficam numa linha pequena logo abaixo da foto.
 - Com o versículo desligado em Minha conta, a foto volta a mostrar "Gente de confiança, perto de você".
 - Cartão "Instale o app no celular": no celular o texto usa a largura toda e o botão vai para baixo. Sem mudança no banco.
+
+## Rodada 36 (30/11/2026): destaques da semana, nível, lembrete e segurança
+
+- Unidade 40/40, integração 99/99, e2e 192/192 (computador e celular).
+- Início: "Destaques da semana" mostra até 6 prestadores que mais ganharam pontos nos últimos 7 dias (mesmas regras da página Pontos), com "+N pontos na semana" e o nível. Só perfis publicados e liberados; perfil suspenso ou pausado não aparece. Se ninguém ganhou pontos na semana, a seção não aparece.
+- Sino: quando o prestador sobe de nível (Ativo 100, Destaque 300, Referência 700) recebe "Você subiu para o nível X". Na primeira vez só registra o nível atual, sem aviso; se cair por denúncia, registra sem aviso e avisa de novo quando voltar a subir. Um aviso por subida.
+- Publicações de trabalho mostram "Nível X" de quem publicou (Ativo para cima), com link para a página Pontos.
+- Pedido concluído: o prestador recebe "Pedido concluído! Mostre o trabalho com fotos e marque o cliente", que abre a publicação de trabalho já ligada ao pedido. Um aviso por pedido; o cliente não recebe.
+- Perfil do prestador (para quem não é o dono): "Antes de contratar" com 3 dicas (combinar por escrito, pagar só depois, desconfiar de Pix adiantado) e o atalho "Denunciar este perfil", que abre o formulário de denúncia já aberto.
+- Segurança: a tabela de níveis é interna; os pontos por período só o servidor calcula; visitante sem conta não chama nada disso.
+- Atualização do banco `2026-12-10-destaques-niveis.sql` aplica sem erro depois de `2026-12-09-avisos-de-erro.sql`, e pode ser aplicada de novo sem erro.

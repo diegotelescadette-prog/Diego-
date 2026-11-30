@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { photoUrl } from '@/lib/data';
 import { signProductPaths } from '@/lib/commerce';
+import { getPoints } from '@/lib/points';
+import { levelOf } from '@/lib/points-shared';
 import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type Audience, type PostView, type ReactionKind } from '@/lib/posts-shared';
 
 /** Validade dos links das fotos e vídeos. O bucket é privado: só publicações visíveis recebem link. */
@@ -66,10 +68,12 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
     const { data: au } = await supabase.from('posts').select('id, audience').in('id', rows.map((r) => r.id));
     for (const a of (au ?? []) as { id: string; audience: Audience }[]) audiences.set(a.id, a.audience);
   }
-  const [badges, reviews, products] = await Promise.all([
-    getBadges([...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))]),
+  const proIds = [...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))];
+  const [badges, reviews, products, points] = await Promise.all([
+    getBadges(proIds),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
     getPostProducts(rows.map((r) => r.id)),
+    getPoints(proIds),
   ]);
   return rows.map((r) => ({
     id: r.id, audience: audiences.get(r.id) ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
@@ -77,6 +81,7 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
       id: r.author_id, isProvider: r.is_provider, slug: r.slug, name: r.display_name ?? 'Membro da comunidade',
       avatar: r.is_provider ? photoUrl(r.photo_path) : null, area: r.area_label, availableToday: r.available_today,
       badges: r.is_provider ? badges.get(r.author_id) ?? null : null,
+      level: r.is_provider && points.has(r.author_id) ? levelOf(points.get(r.author_id)!).name : null,
     },
     service: r.service_name, serviceSlug: r.service_slug, category: r.category_name, categorySlug: r.category_slug,
     neighborhood: r.neighborhood_name, price: r.price_label, found: r.found,

@@ -136,6 +136,9 @@ export function PostCard({ post, viewerId, message, detail = false }: {
           {badgeTexts(post.author.badges).filter((b) => b.key !== 'exp').map((b) => <span key={b.key} title={b.hint}>✓ {b.text}</span>)}
         </p>
       )}
+      {pro && post.kind === 'trabalho' && post.author.level && post.author.level !== 'Iniciante' && (
+        <p className="mt-1 px-4"><a href="/pontos" className="inline-flex rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-900" data-testid="post-level">Nível {post.author.level}</a></p>
+      )}
 
       <p className="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm">
         <span className={`kind-tag ${KIND_CLASS[post.kind]}`}>{KIND_LABEL[post.kind]}</span>

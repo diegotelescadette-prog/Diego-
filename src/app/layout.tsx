@@ -36,6 +36,8 @@ async function unreadCount(userId: string | undefined) {
   // Versículo do dia: um aviso no sino por dia (a partir das 5h), para quem não desligou.
   const day = verseDay();
   await supabase.rpc('daily_verse_notice', { p_day: day, p_ref: verseFor(day).ref });
+  // Prestador que subiu de nível ganha um aviso (Ativo, Destaque, Referência).
+  await supabase.rpc('check_my_level');
   const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null);
   return count ?? 0;
 }

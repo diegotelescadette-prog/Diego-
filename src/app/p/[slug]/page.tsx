@@ -23,7 +23,7 @@ import { RecommendBlock } from '@/components/recommendations/RecommendBlock';
 
 export const dynamic = 'force-dynamic';
 
-type SP = { servico?: string; bairro?: string; cidade?: string; online?: string; hoje?: string; voltar?: string; aba?: string };
+type SP = { servico?: string; bairro?: string; cidade?: string; online?: string; hoje?: string; voltar?: string; aba?: string; denunciar?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await loadProfile({ slug: (await params).slug });
@@ -153,7 +153,18 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
         <p className="text-sm text-stone-600">Para chamar pelo WhatsApp a partir da busca geral, entre com e-mail e senha. Você volta para este perfil logo depois.</p>
       )}
       {p.status === 'published' && !isOwner && (
-        <details className="card p-4">
+        <section className="card space-y-2 p-4" aria-labelledby="seg-t" data-testid="safety-tips">
+          <h2 id="seg-t" className="font-bold text-stone-900">Antes de contratar</h2>
+          <ul className="list-inside list-disc space-y-1 text-sm text-stone-700">
+            <li>Combine o serviço e o valor por escrito antes de começar.</li>
+            <li>Pague só depois do serviço feito. Desconfie de quem pede Pix adiantado.</li>
+            <li>Veja os trabalhos, as avaliações e as indicações deste perfil.</li>
+          </ul>
+          <p className="text-sm text-stone-700">Algo estranho? <a href={`/p/${p.slug}?denunciar=1#denunciar`} className="font-semibold text-red-800 underline" data-testid="report-link">Denunciar este perfil</a>. A equipe analisa e quem denuncia não é identificado.</p>
+        </section>
+      )}
+      {p.status === 'published' && !isOwner && (
+        <details className="card p-4" id="denunciar" open={sp.denunciar === '1'}>
           <summary className="cursor-pointer font-semibold text-stone-700">Denunciar perfil</summary>
           <div className="mt-3">
             {user ? <ReportForm providerId={p.id} /> : (
