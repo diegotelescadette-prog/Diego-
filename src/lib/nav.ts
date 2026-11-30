@@ -199,7 +199,7 @@ export function screenTitle(pathname: string, section?: string | null): string {
     '/painel': 'Painel do prestador', '/painel/perfil': 'Meu perfil', '/painel/servicos': 'Serviços e fotos',
     '/painel/atendimento': 'Onde atendo', '/painel/disponibilidade': 'Disponibilidade', '/painel/previa': 'Prévia do perfil',
     '/painel/verificacao': 'Verificação do perfil',
-    '/notificacoes': 'Notificações', '/completar-cadastro': 'Complete seu cadastro', '/boas-vindas': 'Boas-vindas', '/termos': 'Termos de uso', '/conta': 'Minha conta', '/perfil': 'Perfil', '/criar': 'Criar', '/entrar': 'Entrar', '/cadastrar': 'Criar conta', '/privacidade': 'Privacidade',
+    '/notificacoes': 'Notificações', '/completar-cadastro': 'Complete seu cadastro', '/boas-vindas': 'Boas-vindas', '/termos': 'Termos de uso', '/conta': 'Minha conta', '/perfil': 'Perfil', '/criar': 'Criar', '/entrar': 'Entrar', '/cadastrar': 'Criar conta', '/privacidade': 'Privacidade', '/pontos': 'Pontos',
     '/sugerir-servico': 'Sugerir um serviço', '/recuperar-senha': 'Recuperar senha', '/redefinir-senha': 'Nova senha',
     '/publicar': 'Criar publicação', '/vagas': 'Vagas de emprego', '/vagas/nova': 'Anunciar vaga', '/vagas/meu-curriculo': 'Banco de currículos', '/curriculo': 'Meu currículo', '/vagas/verificacao': 'Verificação de quem contrata', '/painel/pacotes': 'Pacotes que eu faço', '/vagas/banco': 'Banco de currículos', '/minhas-vagas': 'Vagas que publiquei', '/minhas-candidaturas': 'Minhas candidaturas',
     '/conexoes': 'Conexões', '/mensagens': 'Mensagens', '/mensagens/novo-grupo': 'Novo grupo', '/comunidades': 'Comunidades', '/comunidades/nova': 'Criar grupo',

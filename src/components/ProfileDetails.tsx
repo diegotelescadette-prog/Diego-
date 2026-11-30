@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import { levelOf } from '@/lib/points-shared';
 import { Avatar } from './Avatar';
 import type { ProfileView } from '@/lib/profile';
 import { BADGES_DISCLAIMER, badgeTexts } from '@/lib/verification';
 
 export type ProfileTab = 'trabalhos' | 'sobre' | 'publicacoes';
-export interface ProfileStats { posts: number; useful: number; saved: number; followers?: number; clientReviews?: { total: number; media: number } }
+export interface ProfileStats { posts: number; useful: number; saved: number; followers?: number; clientReviews?: { total: number; media: number }; points?: number }
 
 const TABS: { key: ProfileTab; label: string }[] = [
   { key: 'trabalhos', label: 'Trabalhos' },
@@ -91,6 +92,9 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications }
 
         {stats && (
           <dl className="pf-stats" data-testid="profile-stats">
+            {stats.points !== undefined && (
+              <div data-testid="profile-points"><dt><Link href="/pontos" className="underline">{stats.points === 1 ? 'ponto' : 'pontos'} · {levelOf(stats.points).name}</Link></dt><dd>{stats.points.toLocaleString('pt-BR')}</dd></div>
+            )}
             <div><dt>{plural(stats.posts, 'publicação', 'publicações')}</dt><dd>{stats.posts}</dd></div>
             <div><dt>{plural(stats.useful, 'reação', 'reações')}</dt><dd>{stats.useful}</dd></div>
             {stats.followers !== undefined && <div data-testid="followers"><dt>{plural(stats.followers, 'seguidor', 'seguidores')}</dt><dd>{stats.followers}</dd></div>}

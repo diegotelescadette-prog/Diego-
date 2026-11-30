@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getPoints } from '@/lib/points';
 import { Glyph } from '@/components/CategoryIcon';
 import { APP_NAME } from '@/config/brand';
 import { safeNext } from '@/lib/validation';
@@ -71,8 +72,9 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
     : 0;
   const { data: cr } = p.status === 'published' ? await supabase.rpc('provider_client_reviews', { p_provider: p.id }) : { data: null };
   const clientReviews = cr as { total: number; media: number | null } | null;
+  const pts = p.status === 'published' ? (await getPoints([p.id])).get(p.id) : undefined;
   const stats = {
-    posts: posts.length, useful: posts.reduce((n, po) => n + po.reactions, 0), saved, followers: Number(followers ?? 0),
+    points: pts, posts: posts.length, useful: posts.reduce((n, po) => n + po.reactions, 0), saved, followers: Number(followers ?? 0),
     clientReviews: clientReviews && clientReviews.total > 0 ? { total: Number(clientReviews.total), media: Number(clientReviews.media) } : undefined,
   };
   const tabs: ProfileTab[] = ['trabalhos', 'sobre', 'publicacoes'];
