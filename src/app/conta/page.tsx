@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DeleteAccount } from './DeleteAccount';
+import { PushToggle } from './PushToggle';
+import { setVersePref } from './actions';
+import { SubmitButton } from '@/components/SubmitButton';
 import { getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { STATUS_LABEL, type ProviderStatus } from '@/lib/types';
@@ -8,11 +11,15 @@ import { STATUS_LABEL, type ProviderStatus } from '@/lib/types';
 export const metadata: Metadata = { title: 'Minha conta' };
 export const dynamic = 'force-dynamic';
 
-export default async function Conta({ searchParams }: { searchParams: Promise<{ senha?: string }> }) {
+export default async function Conta({ searchParams }: { searchParams: Promise<{ senha?: string; avisos?: string }> }) {
   const sp = await searchParams;
   const user = (await getUser())!;
   const supabase = await createClient();
-  const { data: p } = await supabase.from('provider_profiles').select('status').eq('id', user.id).maybeSingle();
+  const [{ data: p }, { data: pref }] = await Promise.all([
+    supabase.from('provider_profiles').select('status').eq('id', user.id).maybeSingle(),
+    supabase.from('notification_prefs').select('verse').eq('user_id', user.id).maybeSingle(),
+  ]);
+  const verseOn = pref?.verse !== false;
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="text-3xl text-stone-900">Perfil</h1>
@@ -33,6 +40,16 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           ))}
         </ul>
       </nav>
+      <section id="avisos" className="card space-y-3 p-5" data-testid="avisos">
+        <h2 className="text-lg font-bold">Versículo do dia e notificações</h2>
+        {sp.avisos && <p role="status" className="rounded-xl bg-sage p-3 text-stone-900">Preferência salva.</p>}
+        <form action={setVersePref} className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-stone-700">Versículo do dia às 5h: <strong data-testid="verse-pref">{verseOn ? 'ligado' : 'desligado'}</strong></p>
+          <input type="hidden" name="on" value={verseOn ? '0' : '1'} />
+          <SubmitButton className="btn-outline min-h-11 px-4">{verseOn ? 'Desligar' : 'Ligar'}</SubmitButton>
+        </form>
+        <PushToggle />
+      </section>
       <section className="card p-5">
         <h2 className="text-lg font-bold">Perfil profissional</h2>
         {p ? (

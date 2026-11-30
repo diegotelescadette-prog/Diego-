@@ -39,3 +39,22 @@ export async function deleteAccount(_: DelState, form: FormData): Promise<DelSta
   await supabase.auth.signOut();
   redirect('/?conta=excluida');
 }
+
+/** Liga ou desliga o versículo do dia (Início, sino e celular). */
+export async function setVersePref(form: FormData) {
+  const supabase = await createClient();
+  await supabase.rpc('set_verse_pref', { p_on: form.get('on') === '1' });
+  redirect('/conta?avisos=1#avisos');
+}
+
+/** Guarda (ou tira) o aparelho que aceitou receber notificações. */
+export async function savePushSubscription(sub: { endpoint: string; p256dh: string; auth: string } | null, endpoint?: string): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  if (!sub) {
+    if (endpoint) await supabase.rpc('remove_push_subscription', { p_endpoint: String(endpoint).slice(0, 1000) });
+    return { ok: true };
+  }
+  if (!/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000 || sub.p256dh.length > 200 || sub.auth.length > 100) return { ok: false };
+  const { error } = await supabase.rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth });
+  return { ok: !error };
+}

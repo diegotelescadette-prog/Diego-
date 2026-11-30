@@ -20,6 +20,8 @@ test('sino mostra as novas e a lista explica cada uma', async ({ page }) => {
   const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const id = (l: string) => users.users.find((u) => u.email === demoEmail(l))!.id;
   await admin.from('notifications').delete().eq('user_id', id('prestador-pantanal'));
+  // sem o versículo do dia, para contar só o aviso do comentário
+  await admin.from('notification_prefs').upsert({ user_id: id('prestador-pantanal'), verse: false });
   const { data: post } = await admin.from('posts').select('id').eq('author_id', id('prestador-pantanal')).limit(1).single();
   await admin.from('post_comments').insert({ post_id: post!.id, author_id: id('cliente'), body: 'Trabalho caprichado!' });
   await page.goto('/entrar');

@@ -323,3 +323,14 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Achado no teste: a configuração de segurança do site bloqueava o microfone em todas as páginas; agora o microfone é liberado só para o próprio site.
 - Página de privacidade ganha a seção "Contato", que aparece quando o e-mail de contato é configurado na Vercel.
 - Atualização do banco `2026-12-04-privacidade-contas-grupos.sql` aplica sem erro depois de `2026-12-03-indicacoes.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 27 (30/11/2026): versículo do dia às 5h e notificações no celular
+
+- Unidade 38/38, integração 91/91, e2e 170/170 (computador e celular).
+- Início: "Versículo do dia" no alto, com a referência e o crédito da tradução (Bíblia Livre 2018, licença CC BY 3.0 BR). Troca às 5h de Campo Grande; antes disso continua o de ontem. São 86 versículos em sequência, sem repetir até o fim da lista.
+- Sino: um aviso "Versículo do dia" por dia, quando a pessoa abre o app a partir das 5h. Nunca repete no mesmo dia.
+- Minha conta: ligar ou desligar o versículo (some da Início e do sino) e "Receber notificações neste aparelho". O celular toca às 5h mesmo com o app fechado (web push, sem custo). Sem as chaves na Vercel, ou num navegador sem suporte, aparece uma explicação e o resto funciona igual. No iPhone é preciso adicionar o app à Tela de Início.
+- Envio diário: Cron da Vercel às 9h UTC (5h em Campo Grande), em `/api/cron/versiculo`. Só roda com a chave do agendador (sem ela, a rota responde 401). Aparelhos que o navegador desativou saem da lista sozinhos.
+- Aparelhos e preferências só pelas funções do banco: uma conta não lê nem apaga os aparelhos de outra; só aceita endereço https.
+- Ajuste de teste: o teste de "nunca mostrar o telefone" deixa o id de fora, porque um UUID pode ter por acaso dez dígitos seguidos.
+- Atualização do banco `2026-12-05-versiculo-notificacoes.sql` aplica sem erro depois de `2026-12-04-privacidade-contas-grupos.sql`, e pode ser aplicada de novo sem erro.
