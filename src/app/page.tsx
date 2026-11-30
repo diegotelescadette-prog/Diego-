@@ -15,6 +15,9 @@ import { getPilotCity, getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { SKY, hourIn, skyPeriod } from '@/lib/sky';
 import { Entrada } from '@/components/Entrada';
+import { Avatar } from '@/components/Avatar';
+import { getNetworkRecommended } from '@/lib/recommendations';
+import { networkLabel } from '@/lib/recommendations-shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,15 +59,15 @@ async function firstName(userId: string | undefined) {
 /**
  * Tela inicial (v3): saudação e a grade de seis botões, igual para todas as contas. Abaixo, o próximo encontro,
  * a faixa de Momentos e o feed da comunidade (como numa rede social), com a busca de serviços logo abaixo do topo. Cada seção só aparece quando tem conteúdo.
- * "Indicados pela sua rede" entra quando esse módulo existir (fase 6).
+ * "Indicados pela sua rede" mostra profissionais indicados pelas suas conexões.
  */
 export default async function Home({ searchParams }: { searchParams: Promise<{ vaga?: string }> }) {
   const city = await getPilotCity();
   const user = await getUser();
   // Sem conta: a página de entrada, que explica cada área e convida a entrar ou criar a conta.
   if (!user) return <Entrada vaga={(await searchParams).vaga ?? ''} timezone={city.timezone || 'America/Campo_Grande'} />;
-  const [name, upcoming, stories, posts, week] = await Promise.all([
-    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }), getEvents({ days: 7, limit: 3 }),
+  const [name, upcoming, stories, posts, week, picks] = await Promise.all([
+    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }), getEvents({ days: 7, limit: 3 }), getNetworkRecommended(6),
   ]);
   const next = upcoming[0];
   const hour = hourIn(city.timezone || 'America/Campo_Grande');
@@ -111,6 +114,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <section aria-labelledby="enc-t" data-testid="next-meeting">
           <h2 id="enc-t" className="mb-3 text-xl text-stone-900">Seu próximo encontro</h2>
           <AgendaCard item={next} />
+        </section>
+      )}
+
+      {picks.length > 0 && (
+        <section aria-labelledby="ind-t" className="space-y-2" data-testid="home-indicados">
+          <h2 id="ind-t" className="text-xl text-stone-900">Indicados pela sua rede</h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {picks.map((r) => (
+              <li key={r.id}>
+                <Link href={`/p/${r.slug}`} className="card flex min-h-16 items-center gap-3 p-3 hover:border-brand-300" data-testid="home-indicado">
+                  <Avatar src={r.photo} name={r.name} size={48} />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-stone-900">{r.name}</span>
+                    {r.service && <span className="block text-sm text-stone-600">{r.service}</span>}
+                    <span className="block text-sm text-brand-700">{networkLabel(r.network, r.names)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

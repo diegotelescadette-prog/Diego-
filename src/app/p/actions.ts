@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/validation';
+import { NOTE_MAX, recommendError } from '@/lib/recommendations-shared';
 
 export async function toggleFavorite(form: FormData) {
   const supabase = await createClient();
@@ -57,4 +58,29 @@ export async function createReport(_: ReportState, form: FormData): Promise<Repo
     return { message: 'Não foi possível enviar a denúncia.' };
   }
   return { ok: true, message: 'Denúncia enviada. Obrigado por ajudar a manter a comunidade segura.' };
+}
+
+export type RecommendState = { ok?: boolean; message?: string } | undefined;
+
+/** Indica o profissional (com recado opcional), troca o recado ou retira a indicação. */
+export async function saveRecommendation(_: RecommendState, form: FormData): Promise<RecommendState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { message: 'Entre para indicar.' };
+  const providerId = z.string().uuid().safeParse(form.get('provider_id'));
+  if (!providerId.success) return { message: 'Perfil inválido.' };
+  const back = safeNext(String(form.get('back') ?? ''), '/');
+  if (form.get('op') === 'remover') {
+    const { error } = await supabase.rpc('unrecommend_provider', { p_provider: providerId.data });
+    if (error) return { message: recommendError(error.message) };
+    revalidatePath(back.split('?')[0]);
+    return { ok: true, message: 'Indicação retirada.' };
+  }
+  const note = String(form.get('note') ?? '').trim();
+  if (note.length > NOTE_MAX) return { message: `Use até ${NOTE_MAX} caracteres no recado.` };
+  const { error } = await supabase.rpc('recommend_provider', { p_provider: providerId.data, p_note: note || null });
+  if (error) return { message: recommendError(error.message) };
+  revalidatePath(back.split('?')[0]);
+  revalidatePath('/');
+  return { ok: true, message: 'Obrigado pela indicação. Ela aparece para quem visita o perfil.' };
 }

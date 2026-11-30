@@ -301,3 +301,13 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Agenda: eventos em que a pessoa se inscreveu ou que organiza, também em "Anteriores".
 - Pendente para depois: álbum de fotos do evento, lista de espera e pagamento pelo app (Pix garantido entra na Fase 6).
 - Atualização do banco `2026-12-02-eventos.sql` aplica sem erro depois de `2026-12-01-encontros.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 25 (30/11/2026): Fase 6, parte 1 (indicações da rede)
+
+- Unidade 35/35, integração 86/86, e2e 160/160 (computador e celular).
+- No perfil do profissional publicado, quem entrou vê "Indicado por N pessoas" e, quando há, quais das suas conexões indicaram ("Joana e Pedro indicaram"). Recados das indicações (até 5), primeiro os das suas conexões, marcados "sua conexão".
+- "Indicar" com recado opcional (até 280 caracteres, com o mesmo filtro de palavras ofensivas). Repetir só troca o recado; "Retirar indicação" desfaz. Não dá para se indicar, nem indicar perfil não publicado ou alguém bloqueado. Limite de 20 indicações por dia.
+- O profissional recebe um aviso na primeira indicação de cada pessoa (trocar o recado não avisa de novo).
+- Início: "Indicados pela sua rede" aparece só quando alguma conexão indicou alguém, com o mais indicado primeiro (até 6).
+- A tabela de indicações não é lida direto; tudo passa pelas funções do banco.
+- Atualização do banco `2026-12-03-indicacoes.sql` aplica sem erro depois de `2026-12-02-eventos.sql`, e pode ser aplicada de novo sem erro.

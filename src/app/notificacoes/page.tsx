@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
@@ -42,6 +42,7 @@ function line(n: Row, actor: string): { text: string; href: string } {
       }[n.data.event ?? ''] ?? `Novidade em ${t}.`;
       return { text, href };
     }
+    case 'indicacao': return { text: `${actor} indicou você para quem procura seus serviços.`, href: '/painel' };
     case 'evento': {
       const href = uuid(n.data.event_id) ? `/eventos/${n.data.event_id}` : '/eventos';
       const t = `“${n.data.title ?? 'Evento'}”`;
