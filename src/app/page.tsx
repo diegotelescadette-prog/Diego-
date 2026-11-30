@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { InstallApp } from '@/components/InstallApp';
 import Link from 'next/link';
 import { Glyph } from '@/components/CategoryIcon';
 import { PostCard } from '@/components/PostCard';
@@ -87,6 +88,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </div>
         <a className="dawn-credit" href={sky.href} target="_blank" rel="noopener noreferrer" data-testid="foto-credito">Foto: {sky.credit}</a>
       </header>
+
+      {user && <InstallApp dismissible />}
 
       {verse && (
         <section id="versiculo" aria-labelledby="ver-t" className="card space-y-1 p-4" data-testid="home-versiculo">

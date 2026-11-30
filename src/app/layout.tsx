@@ -15,11 +15,15 @@ import { APP_NAME, PILOT_TAGLINE } from '@/config/brand';
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: PILOT_TAGLINE,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
 };
 export const viewport: Viewport = {
   width: 'device-width', initialScale: 1,
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#faf7f2' }, { media: '(prefers-color-scheme: dark)', color: '#17150f' }],
 };
+
+/** Guarda o convite de instalação do navegador (chega antes do app carregar) para o botão "Instalar". */
+const INSTALL = `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;window.dispatchEvent(new Event('bip-ready'))})`;
 
 /** No modo Automático, aplica o tema do aparelho antes de pintar (sem piscar) e acompanha a troca. */
 const AUTO_THEME = `(function(){try{var m=window.matchMedia('(prefers-color-scheme: dark)');var s=function(){document.documentElement.dataset.theme=m.matches?'dark':'light'};s();m.addEventListener('change',s)}catch(e){}})()`;
@@ -70,7 +74,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   );
   return (
     <html lang="pt-BR" data-theme={tema === 'escuro' ? 'dark' : tema === 'claro' ? 'light' : undefined} suppressHydrationWarning>
-      {tema === 'auto' && <head><script dangerouslySetInnerHTML={{ __html: AUTO_THEME }} /></head>}
+      <head>
+        {tema === 'auto' && <script dangerouslySetInnerHTML={{ __html: AUTO_THEME }} />}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         {tema === 'auto' && <AutoTheme />}
         <AppShell viewer={{ loggedIn: !!user, hasProfile, isAdmin, email: user?.email ?? null, unread, unreadMsgs }} footer={footer}>

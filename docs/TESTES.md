@@ -361,3 +361,18 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Só entra quando a busca exata não acha nenhum serviço: quem digita certo vê exatamente o mesmo de antes. A tela avisa "Mostrando resultados para Eletricista (você digitou “eletrisista”)".
 - Regra: palavra com palavra (nomes de serviço e sinônimos), mesma letra inicial, até 1 letra diferente em palavras de 4 a 6 letras e até 2 nas maiores. Palavras curtas ou sem parecido não inventam resultado.
 - Atualização do banco `2026-12-08-busca-erro-digitacao.sql` aplica sem erro depois de `2026-12-07-pontos.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 31 (30/11/2026): instalar o app no celular
+
+- Unidade 40/40, integração 95/95, e2e 182/182 (computador e celular).
+- Manifesto do app (`/manifest.webmanifest`): nome, ícones (192, 512 e versão para Android com margem), abre em tela cheia, cor da marca. Ícone próprio para a Tela de Início do iPhone.
+- Android/Chrome: aparece "Instale o app no celular" com o botão Instalar, que abre o convite do próprio navegador. Depois de instalar, mostra "App instalado".
+- iPhone: explica o caminho (Compartilhar, "Adicionar à Tela de Início"), que também é o que libera a notificação do versículo.
+- Aparece na Início (com "Agora não", lembrado neste aparelho) e em Minha conta. Some quando o app já está instalado ou quando o navegador não oferece instalação. Sem mudança no banco.
+
+## Rodada 32 (30/11/2026): baixar meus dados (LGPD)
+
+- Testada junto com a rodada 31: unidade 40/40, integração 95/95, e2e 182/182.
+- Minha conta, "Meus dados": "Baixar meus dados" gera um arquivo JSON com tudo o que o app guarda sobre a própria conta (cadastro, perfil profissional, publicações, comentários, reações, mensagens que a pessoa enviou, conexões, pedidos, avaliações, currículo, candidaturas, vagas, loja, encontros, eventos, denúncias que fez, avisos e preferências). Partes vazias ficam de fora.
+- Só a própria conta (sem login não baixa). CPF cifrado, links secretos e chaves técnicas não saem no arquivo. Mensagens de outras pessoas não entram. Limite de 5 downloads por hora.
+- O aviso de privacidade cita o "Baixar meus dados" em Seus direitos. Sem mudança no banco.
