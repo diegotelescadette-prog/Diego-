@@ -545,3 +545,5 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 .reel-connect { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; color: #1c1a17 !important; font-weight: 700; }
 .reel-end { display: grid; place-items: center; min-height: 80px; color: #d8d4e6; font-size: 14px; scroll-snap-align: end; }
 @media (min-width: 768px) { .reels { height: calc(100dvh - 160px); } }
+.highlight-cover { width: 60px; height: 60px; border-radius: 999px; object-fit: cover; }
+.story-keep { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / .08); } .story-keep .input { color: #1c1a17; }

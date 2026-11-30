@@ -464,3 +464,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Vídeos (`/videos`, pelo Descobrir): só publicações com vídeo, mais novas primeiro, com as regras do feed (quem vê, bloqueio, fora de comunidades); um vídeo por tela; toca sem som só quando aparece, botão de som; Valeu, comentar, compartilhar, salvar, perfil do autor e WhatsApp (prestador) ou perfil para conectar (conta comum). Sem conta, não abre.
 - `feed_v5` ganhou `p_media` no fim, com padrão nulo: chamadas antigas seguem iguais.
 - Atualização do banco `2026-12-14-videos.sql` aplica sem erro depois de `2026-12-13-momentos-v5.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 42 (30/11/2026): V5, Fase 2, entrega 6: Destaques no perfil
+
+- Unidade 42/42, integração 111/111 (1 novo em `destaques-v5.test.ts`), e2e 224/224 (computador e celular; 1 cenário novo em `v5-destaques.spec.ts`).
+- Guardar um momento num Destaque (novo ou existente) direto do visualizador; o Destaque aparece no perfil (`/pessoa/…` e `/p/…`) e abre em `/destaques/<pessoa>` mesmo depois das 24 horas.
+- Quem vê: o momento continua seguindo "Público" ou "Só conexões" e o bloqueio; Destaque sem nada visível não aparece. Só a dona cria, renomeia, tira e apaga (RLS e gatilhos); capa e itens só com momentos dela; limites de 20 destaques e 100 momentos.
+- A limpeza de momentos vencidos não apaga o arquivo de um momento guardado num Destaque. Denúncia também vale para momento visto num Destaque.
+- Atualização do banco `2026-12-15-destaques-momentos.sql` aplica sem erro depois de `2026-12-14-videos.sql`, e pode ser aplicada de novo sem erro.

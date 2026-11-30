@@ -51,9 +51,14 @@ export async function createStory(raw: z.infer<typeof Input>): Promise<StoryResu
     return { message: 'Não foi possível publicar o momento. Tente de novo.' };
   }
 
-  // Limpeza: momentos vencidos da própria conta somem do banco e do armazenamento.
-  const { data: old } = await supabase.from('stories').select('id, path').eq('author_id', user.id).lt('expires_at', new Date().toISOString());
-  if (old?.length) {
+  // Limpeza: momentos vencidos da própria conta somem do banco e do armazenamento, menos os guardados num Destaque.
+  const { data: expired } = await supabase.from('stories').select('id, path').eq('author_id', user.id).lt('expires_at', new Date().toISOString());
+  const { data: kept } = expired?.length
+    ? await supabase.from('story_highlight_items').select('story_id').in('story_id', expired.map((o) => o.id))
+    : { data: [] as { story_id: string }[] };
+  const keep = new Set((kept ?? []).map((k) => k.story_id));
+  const old = (expired ?? []).filter((o) => !keep.has(o.id));
+  if (old.length) {
     await supabase.storage.from('post-media').remove(old.map((o) => o.path));
     await supabase.from('stories').delete().in('id', old.map((o) => o.id));
   }
@@ -180,4 +185,48 @@ export async function storyViewers(storyId: string): Promise<StoryViewer[]> {
   const { data } = await supabase.rpc('story_viewers', { p_story: id.data });
   return ((data ?? []) as { user_id: string; name: string | null; photo_path: string | null; seen_at: string; reaction: string | null }[])
     .map((v) => ({ id: v.user_id, name: v.name ?? 'Membro da comunidade', photo: photoUrl(v.photo_path), seenAt: v.seen_at, reaction: isReaction(v.reaction) ? v.reaction : null }));
+}
+
+/**
+ * Guarda um momento seu num Destaque (existente ou novo, pelo título). O momento continua com o mesmo "quem vê";
+ * só deixa de sumir em 24 horas para quem abre o Destaque no seu perfil.
+ */
+export async function addToHighlight(storyId: string, highlightId: string | null, newTitle?: string): Promise<StoryResult & { highlight?: string }> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true };
+  const sid = z.string().uuid().safeParse(storyId);
+  if (!sid.success) return { message: 'Momento inválido.' };
+  let hid = highlightId;
+  if (!hid) {
+    const title = String(newTitle ?? '').trim();
+    if (title.length < 1 || title.length > 30) return { message: 'Dê um nome de até 30 letras ao destaque.' };
+    const { data, error } = await supabase.from('story_highlights').insert({ owner_id: user.id, title, cover_story_id: sid.data }).select('id').single();
+    if (error || !data) {
+      if (error?.code === '54000') return { message: 'Você chegou ao limite de 20 destaques.' };
+      if (error?.message.includes('carinho')) return { message: error.message };
+      return { message: 'Não foi possível criar o destaque.' };
+    }
+    hid = data.id;
+  } else if (!z.string().uuid().safeParse(hid).success) return { message: 'Destaque inválido.' };
+  const { error } = await supabase.from('story_highlight_items').insert({ highlight_id: hid, story_id: sid.data });
+  if (error && error.code !== '23505') {
+    return { message: error.code === '54000' ? 'Este destaque já tem 100 momentos.' : 'Não foi possível guardar o momento.' };
+  }
+  revalidatePath('/', 'layout');
+  return { ok: true, highlight: hid!, message: 'Guardado nos Destaques.' };
+}
+
+/** Tira um momento de um Destaque seu; o Destaque que fica vazio é apagado (o momento em si não é apagado). */
+export async function removeFromHighlight(highlightId: string, storyId: string): Promise<StoryResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true };
+  const ids = z.tuple([z.string().uuid(), z.string().uuid()]).safeParse([highlightId, storyId]);
+  if (!ids.success) return { message: 'Destaque inválido.' };
+  await supabase.from('story_highlight_items').delete().eq('highlight_id', ids.data[0]).eq('story_id', ids.data[1]);
+  const { count } = await supabase.from('story_highlight_items').select('story_id', { count: 'exact', head: true }).eq('highlight_id', ids.data[0]);
+  if (!count) await supabase.from('story_highlights').delete().eq('id', ids.data[0]).eq('owner_id', user.id);
+  revalidatePath('/', 'layout');
+  return { ok: true, message: 'Tirado do destaque.' };
 }

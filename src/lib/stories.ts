@@ -51,3 +51,34 @@ export async function getViewCounts(storyIds: string[]): Promise<Record<string, 
   for (const v of data ?? []) out[v.story_id] = (out[v.story_id] ?? 0) + 1;
   return out;
 }
+
+/** Um Destaque (coleção permanente de Momentos) como quem vê pode ver. */
+export interface Highlight { id: string; title: string; cover: string | null; items: StoryItem[] }
+
+type HighlightRow = {
+  id: string; title: string; cover_path: string | null;
+  items: { id: string; kind: 'foto' | 'video'; path: string; caption: string; overlay_text: string; overlay_style: OverlayStyle; created_at: string }[];
+};
+
+/** Destaques de uma pessoa (só os momentos que quem vê pode ver; Destaque vazio para quem vê não aparece). */
+export async function getHighlights(userId: string): Promise<Highlight[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('profile_highlights', { p_user: userId });
+  if (error) return [];
+  const rows = (data ?? []) as HighlightRow[];
+  const urls = await signPaths([...new Set(rows.flatMap((r) => [...r.items.map((i) => i.path), ...(r.cover_path ? [r.cover_path] : [])]))]);
+  return rows.map((r) => ({
+    id: r.id, title: r.title, cover: r.cover_path ? urls.get(r.cover_path) ?? null : null,
+    items: r.items.filter((i) => urls.has(i.path)).map((i) => ({
+      id: i.id, kind: i.kind, url: urls.get(i.path)!, caption: i.caption, createdAt: i.created_at, seen: true,
+      audience: 'publico' as const, overlayText: i.overlay_text ?? '', overlayStyle: i.overlay_style ?? 'claro', myReaction: null,
+    })),
+  })).filter((h) => h.items.length > 0);
+}
+
+/** Os Destaques da própria conta (para guardar um momento). */
+export async function getMyHighlights(): Promise<{ id: string; title: string }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from('story_highlights').select('id, title').order('sort').order('created_at');
+  return (data ?? []) as { id: string; title: string }[];
+}

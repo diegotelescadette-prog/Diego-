@@ -3,14 +3,18 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { Avatar } from '@/components/Avatar';
-import { deleteStory, markSeen, reactStory, replyStory, reportStory, storyViewers, type StoryViewer as Viewer } from '@/app/momentos/actions';
+import { addToHighlight, deleteStory, markSeen, removeFromHighlight, reactStory, replyStory, reportStory, storyViewers, type StoryViewer as Viewer } from '@/app/momentos/actions';
 import { POST_REPORT_REASON, REACTIONS, timeAgo, type ReactionKind } from '@/lib/posts-shared';
 import { STORY_LIMITS } from '@/lib/stories-shared';
 import type { StoryGroup } from '@/lib/stories';
 
 /** Mostra os momentos um a um: barra de progresso, toque à esquerda volta e à direita avança; foto passa sozinha. */
-export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
+export function StoryViewer({ group, views, start, nextHref, loggedIn, highlight, myHighlights = [] }: {
   group: StoryGroup; views: Record<string, number>; start: number; nextHref: string; loggedIn: boolean;
+  /** Abrindo um Destaque do perfil: sem "visto", reações e respostas; a dona pode tirar o momento dele. */
+  highlight?: { id: string; title: string };
+  /** Destaques da própria conta, para guardar o momento. */
+  myHighlights?: { id: string; title: string }[];
 }) {
   const router = useRouter();
   const [i, setI] = useState(start);
@@ -23,6 +27,8 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
   const [reply, setReply] = useState('');
   const [typing, setTyping] = useState(false);
   const [viewers, setViewers] = useState<Viewer[] | null>(null);
+  const [hlPick, setHlPick] = useState<string>(myHighlights[0]?.id ?? '');
+  const [hlTitle, setHlTitle] = useState('');
   const videoRef = useRef<HTMLVideoElement>(null);
   const item = group.items[i];
   const hold = paused || !!menu || typing || viewers !== null;
@@ -31,7 +37,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
   function next() { if (i < group.items.length - 1) setI(i + 1); else router.push(nextHref); }
   function prev() { if (i > 0) setI(i - 1); }
 
-  useEffect(() => { if (loggedIn && !group.mine && !item.seen) void markSeen(item.id); }, [item, loggedIn, group.mine]);
+  useEffect(() => { if (loggedIn && !group.mine && !item.seen && !highlight) void markSeen(item.id); }, [item, loggedIn, group.mine, highlight]);
   useEffect(() => {
     if (item.kind !== 'foto' || hold) return;
     const t = setTimeout(next, STORY_LIMITS.photoSeconds * 1000);
@@ -81,6 +87,21 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
     if (viewers) { setViewers(null); return; }
     run(async () => setViewers(await storyViewers(item.id)));
   }
+  function keep() {
+    run(async () => {
+      const r = await addToHighlight(item.id, hlPick || null, hlTitle);
+      setNote(r.message ?? null);
+      if (r.ok) { setMenu(null); setHlTitle(''); router.refresh(); }
+    });
+  }
+  function unkeep() {
+    if (!highlight) return;
+    run(async () => {
+      const r = await removeFromHighlight(highlight.id, item.id);
+      if (!r.ok) { setNote(r.message ?? 'Não foi possível tirar.'); return; }
+      if (group.items.length === 1) router.push(nextHref); else router.refresh();
+    });
+  }
   function report(reason: string) {
     run(async () => { const r = await reportStory(item.id, reason); setNote(r.message ?? null); setMenu(null); });
   }
@@ -97,6 +118,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
         {profile ? <Link href={profile}><Avatar src={group.avatar} name={group.name} size={36} round /></Link> : <Avatar src={group.avatar} name={group.name} size={36} round />}
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{profile ? <Link href={profile} className="hover:underline">{group.name}</Link> : group.name}</p>
+          {highlight && <p className="text-xs font-semibold" data-testid="highlight-title">Destaque: {highlight.title}</p>}
           <p className="text-xs opacity-80"><time dateTime={item.createdAt}>{timeAgo(item.createdAt)}</time> · {i + 1} de {group.items.length}{item.audience === 'conexoes' && <> · <span data-testid="story-audience">Só conexões</span></>}</p>
         </div>
         {item.kind === 'video' && (
@@ -106,7 +128,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
         <button type="button" className="story-icon" aria-label={paused ? 'Continuar' : 'Pausar'} onClick={() => setPaused(!paused)}>{paused ? '▶' : 'II'}</button>
         <button type="button" className="story-icon" aria-label="Mais opções" aria-expanded={!!menu}
           onClick={() => setMenu(menu ? null : group.mine ? 'delete' : 'report')}>⋯</button>
-        <Link href="/" className="story-icon" aria-label="Fechar momentos">✕</Link>
+        <Link href={highlight ? nextHref : '/'} className="story-icon" aria-label={highlight ? 'Fechar destaque' : 'Fechar momentos'}>✕</Link>
       </header>
 
       <div className="story-media">
@@ -122,7 +144,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
       </div>
 
       {item.caption && <p className="story-caption">{item.caption}</p>}
-      {group.mine && (
+      {group.mine && !highlight && (
         <button type="button" className="story-views" data-testid="story-views" aria-expanded={viewers !== null} onClick={showViewers}>
           Visto por {views[item.id] ?? 0} {(views[item.id] ?? 0) === 1 ? 'pessoa' : 'pessoas'}
         </button>
@@ -142,7 +164,7 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
           ) : <p>Ninguém viu ainda.</p>}
         </div>
       )}
-      {!group.mine && (
+      {!group.mine && !highlight && (
         <div className="story-reply" data-testid="story-reply">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Reagir ao momento">
             {REACTIONS.map((r) => (
@@ -163,7 +185,30 @@ export function StoryViewer({ group, views, start, nextHref, loggedIn }: {
 
       {menu === 'delete' && (
         <div className="story-menu">
-          <button type="button" className="btn-outline min-h-11 w-full" onClick={remove} disabled={pending}>{pending ? 'Apagando…' : 'Apagar este momento'}</button>
+          {highlight ? (
+            <button type="button" className="btn-outline min-h-11 w-full" onClick={unkeep} disabled={pending} data-testid="highlight-remove">Tirar deste destaque</button>
+          ) : (
+            <div className="story-keep" data-testid="highlight-keep">
+              <p className="font-semibold">Guardar nos Destaques do seu perfil</p>
+              {myHighlights.length > 0 && (
+                <>
+                  <label htmlFor="hl-pick" className="sr-only">Destaque</label>
+                  <select id="hl-pick" className="input" value={hlPick} onChange={(e) => setHlPick(e.target.value)}>
+                    {myHighlights.map((h) => <option key={h.id} value={h.id}>{h.title}</option>)}
+                    <option value="">Novo destaque…</option>
+                  </select>
+                </>
+              )}
+              {(!myHighlights.length || !hlPick) && (
+                <>
+                  <label htmlFor="hl-title" className="sr-only">Nome do novo destaque</label>
+                  <input id="hl-title" className="input" value={hlTitle} maxLength={30} placeholder="Nome do destaque, ex.: Obras" onChange={(e) => setHlTitle(e.target.value)} />
+                </>
+              )}
+              <button type="button" className="btn-outline min-h-11 w-full" onClick={keep} disabled={pending} data-testid="highlight-save">Guardar</button>
+            </div>
+          )}
+          {!highlight && <button type="button" className="btn-outline min-h-11 w-full" onClick={remove} disabled={pending}>{pending ? 'Apagando…' : 'Apagar este momento'}</button>}
         </div>
       )}
       {menu === 'report' && (

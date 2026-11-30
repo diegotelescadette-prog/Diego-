@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { z } from 'zod';
 import { StoryViewer } from './StoryViewer';
 import { getUser } from '@/lib/data';
-import { getStories, getViewCounts } from '@/lib/stories';
+import { getMyHighlights, getStories, getViewCounts } from '@/lib/stories';
 
 export const metadata: Metadata = { title: 'Momentos', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -24,10 +24,10 @@ export default async function Momentos({ params, searchParams }: { params: Promi
   }
   const g = groups[idx];
   const next = groups.slice(idx + 1).find((x) => !x.mine)?.authorId ?? null;
-  const views = g.mine ? await getViewCounts(g.items.map((i) => i.id)) : {};
+  const [views, mine] = g.mine ? await Promise.all([getViewCounts(g.items.map((i) => i.id)), getMyHighlights()]) : [{}, []];
   // Logo depois de publicar, abre no momento novo (o último); o próprio autor começa do primeiro; os outros, do primeiro não visto.
   const start = g.mine ? (sp.ultimo ? g.items.length - 1 : 0) : Math.max(0, g.items.findIndex((i) => !i.seen));
   return (
-    <StoryViewer group={g} views={views} start={start} nextHref={next ? `/momentos/${next}` : '/'} loggedIn={!!user} />
+    <StoryViewer group={g} views={views} start={start} nextHref={next ? `/momentos/${next}` : '/'} loggedIn={!!user} myHighlights={mine} />
   );
 }
