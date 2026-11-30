@@ -222,6 +222,7 @@ export function Composer(props: ComposerProps) {
             </p>
           )}
 
+          {kind === 'trabalho' && !edit && <p className="text-sm text-stone-700" data-testid="points-hint">Mostrar um trabalho com foto ou vídeo vale 10 pontos (até 2 por dia). Marque o cliente: quando ele confirma, são mais 30. <a className="underline" href="/pontos">Como funcionam os pontos</a></p>}
           {kind === 'trabalho' && bookings.length > 0 && (
             <div className="rounded-2xl border border-line bg-surface p-3" data-testid="proof-picker">
               <label htmlFor="p-booking" className="label">Foi um pedido feito pelo Próximo?</label>

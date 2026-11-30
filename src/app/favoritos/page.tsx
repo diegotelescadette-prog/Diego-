@@ -7,6 +7,7 @@ import { getPilotCity, getUser, photoUrl } from '@/lib/data';
 import { generalMessage } from '@/lib/whatsapp';
 import { createClient } from '@/lib/supabase/server';
 import type { ProviderCardData } from '@/lib/types';
+import { getPoints } from '@/lib/points';
 
 export const metadata: Metadata = { title: 'Salvos' };
 export const dynamic = 'force-dynamic';
@@ -57,6 +58,7 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
       available_today: (avail ?? []).some((a) => a.provider_id === p.id),
     }));
   }
+  const points = await getPoints(cards.map((c) => c.id));
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-extrabold">Salvos</h1>
@@ -68,7 +70,7 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
         </div>
       ) : (
         <ul className="mt-4 grid gap-3">{cards.map((c) => (
-          <ProviderCard key={c.id} p={c} photo={photoUrl(c.photo_path)}
+          <ProviderCard key={c.id} p={c} photo={photoUrl(c.photo_path)} points={points.get(c.id)}
             contact={{ loggedIn: true, returnTo: '/favoritos', message: generalMessage(c.main_service ?? 'um serviço', city.name, c.area_label === 'Atendimento online') }} />
         ))}</ul>
       )}

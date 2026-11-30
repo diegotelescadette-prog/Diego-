@@ -342,3 +342,14 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Área Contas: "Baixar planilha" (CSV que abre no Excel em português) com a mesma busca e filtro da tela: nome, nome público, e-mail, cadastro, último acesso, e-mail confirmado, prestador, admin e banimento. Telefone e documentos ficam de fora. Só o dono baixa (outra conta recebe 403), e cada download fica no histórico como "Baixou planilha de contas", com quantas contas e qual filtro.
 - Texto que começa com =, +, - ou @ entra na planilha com apóstrofo, para o Excel não tratar como fórmula.
 - Atualização do banco `2026-12-06-admin-numeros.sql` aplica sem erro depois de `2026-12-05-versiculo-notificacoes.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 29 (30/11/2026): pontos do prestador
+
+- Unidade 40/40, integração 93/93, e2e 174/174 (computador e celular).
+- Pagamento fica entre cliente e prestador (decisão do Diego): o app não cobra e segue orientando a pagar só depois do serviço feito.
+- Pontos calculados do que já existe, sem nada novo para gravar: publicação de trabalho com foto ou vídeo (10, até 2 por dia), cliente marcado confirma (30, mais 10 com nota 5), pedido concluído (20), avaliação 4 ou 5 (10), indicação (15), reação de outra pessoa (1, até 10 por publicação), verificação aprovada (50), denúncia procedente (menos 50). O total nunca fica negativo.
+- Níveis: Iniciante, Ativo (100), Destaque (300) e Referência (700).
+- Aparece no perfil (com link para "Como funcionam os pontos"), nos cards da busca e dos salvos, e no painel do prestador ("Seus pontos", com o detalhe por regra e quanto falta para o próximo nível). Ao mostrar um trabalho, o formulário avisa quanto vale.
+- Busca: dentro do mesmo grupo (atende hoje ou não), quem tem mais pontos aparece antes.
+- Segurança: o detalhe só a própria pessoa vê; o total só de perfis visíveis. Reação do próprio prestador não conta. Achado no teste: o Supabase libera funções novas para contas logadas por padrão; o detalhe interno agora é fechado explicitamente.
+- Atualização do banco `2026-12-07-pontos.sql` aplica sem erro depois de `2026-12-06-admin-numeros.sql`, e pode ser aplicada de novo sem erro.

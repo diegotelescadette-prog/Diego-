@@ -11,6 +11,8 @@ import { getUser } from '@/lib/data';
 import { siteUrl } from '@/lib/site';
 import { STATUS_LABEL } from '@/lib/types';
 import { createClient } from '@/lib/supabase/server';
+import { getMyPoints } from '@/lib/points';
+import { levelOf, pointsText, ruleLabel } from '@/lib/points-shared';
 import { VERIFICATION_LABEL, VERIFICATION_STYLE, verificationNext, type VerificationStatus } from '@/lib/verification';
 
 export const metadata: Metadata = { title: 'Painel do prestador' };
@@ -138,6 +140,38 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
           </>
         )}
       </section>
+      <MyPoints />
     </div>
+  );
+}
+
+/** Seus pontos: total, nível, quanto falta para o próximo e de onde vieram. */
+async function MyPoints() {
+  const { rows, total } = await getMyPoints();
+  const lv = levelOf(total);
+  const earned = rows.filter((r) => r.qty > 0);
+  return (
+    <section className="card p-5" aria-labelledby="pontos" data-testid="my-points">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="pontos" className="text-xl font-bold">Seus pontos</h2>
+        <span className="tag bg-brand-50 text-brand-900" data-testid="my-level">{lv.name}</span>
+      </div>
+      <p className="mt-1 text-3xl font-extrabold tabular-nums" data-testid="my-points-total">{pointsText(total)}</p>
+      <p className="text-sm text-stone-700">{lv.next ? `Faltam ${pointsText(lv.next.missing)} para o nível ${lv.next.name}.` : 'Você chegou ao nível mais alto.'} Quem tem mais pontos aparece antes na busca, entre os que atendem no mesmo dia.</p>
+      {earned.length > 0 && (
+        <ul className="mt-3 space-y-1 text-sm" data-testid="my-points-rows">
+          {earned.map((r) => (
+            <li key={r.rule} className="flex justify-between gap-3 border-t border-stone-100 pt-1">
+              <span>{ruleLabel(r.rule)} <span className="text-stone-500">({r.qty})</span></span>
+              <span className={`font-semibold tabular-nums ${r.points < 0 ? 'text-red-800' : ''}`}>{r.points > 0 ? '+' : ''}{r.points}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <Link className="btn-primary" href="/publicar?tipo=trabalho">Mostrar um trabalho</Link>
+        <Link className="btn-outline" href="/pontos">Como ganhar pontos</Link>
+      </div>
+    </section>
   );
 }

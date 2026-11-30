@@ -6,6 +6,7 @@ import { getAllServices, getCatalog, getCities, getNeighborhoods, getPilotCity, 
 import { generalMessage } from '@/lib/whatsapp';
 import { createClient } from '@/lib/supabase/server';
 import type { ProviderCardData } from '@/lib/types';
+import { getPoints } from '@/lib/points';
 import { track } from '@/lib/usage';
 
 export const metadata: Metadata = { title: 'Buscar profissional' };
@@ -48,6 +49,7 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
   ]);
   const results = (data ?? []) as (ProviderCardData & { total_count: number })[];
   const total = results[0]?.total_count ?? 0;
+  const points = await getPoints(results.map((r) => r.id));
   if (!error && page === 1 && (q || service || category)) {
     const only = (matched.data ?? []).length === 1 ? (matched.data as { service_id: number }[])[0].service_id : null;
     await track('busca', { serviceId: service?.id ?? only, categoryId: category?.id ?? null, cityId: city?.id ?? null, results: total });
@@ -186,7 +188,7 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
               <p className="mb-3 hidden font-semibold text-stone-800 lg:block">{countText}</p>
               <ul className="grid gap-3 xl:grid-cols-2">
                 {results.map((p) => (
-                  <ProviderCard key={p.id} p={p} photo={photoUrl(p.photo_path)} query={ctxStr}
+                  <ProviderCard key={p.id} p={p} photo={photoUrl(p.photo_path)} query={ctxStr} points={points.get(p.id)}
                     contact={{ loggedIn: !!user, message: messageFor(p), returnTo }} />
                 ))}
               </ul>

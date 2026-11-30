@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 import { CategoryIcon, Glyph, PIN_PATH, WhatsAppIcon } from './CategoryIcon';
 import { areaText } from '@/lib/whatsapp';
 import type { ProviderCardData } from '@/lib/types';
+import { levelOf, pointsText } from '@/lib/points-shared';
 
 /** Contato da busca geral: rota autenticada; o número só sai do servidor no clique. */
 async function openGeneral(providerId: string, message: string): Promise<string | null> {
@@ -24,7 +25,7 @@ export interface CardContact { loggedIn: boolean; message: string; returnTo: str
 
 /** Card da busca geral. Com `contact`, tocar no card abre o WhatsApp
  *  (na primeira vez pede login e volta direto para a conversa). */
-export function ProviderCard({ p, photo, query = '', contact }: { p: ProviderCardData; photo: string | null; query?: string; contact?: CardContact }) {
+export function ProviderCard({ p, photo, query = '', contact, points }: { p: ProviderCardData; photo: string | null; query?: string; contact?: CardContact; points?: number }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -51,6 +52,7 @@ export function ProviderCard({ p, photo, query = '', contact }: { p: ProviderCar
         <span className="block text-lg font-bold leading-tight">{p.display_name}</span>
         {p.main_service && <span className="mt-0.5 flex items-center gap-1.5 font-semibold text-stone-800"><CategoryIcon slug={p.main_category} size="sm" />{p.main_service}</span>}
         {p.area_label && <span className="mt-0.5 flex items-center gap-1 text-sm text-stone-600"><Glyph d={PIN_PATH} size={14} />{areaText(p.area_label)}</span>}
+        {points !== undefined && points > 0 && <span className="mt-0.5 block text-sm font-semibold text-brand-700" data-testid="card-points">{pointsText(points)} · {levelOf(points).name}</span>}
         {p.available_today && <span className="mt-1 block"><span className="badge-hoje">● Atende hoje</span></span>}
         {contact && <span className="pc-wa-label" aria-hidden="true"><WhatsAppIcon size={18} />{busy ? 'Abrindo…' : 'Chamar no WhatsApp'}</span>}
       </span>
