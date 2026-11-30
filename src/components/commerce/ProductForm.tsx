@@ -1,4 +1,5 @@
 'use client';
+import { shrinkImage } from '@/lib/shrink-image';
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -42,7 +43,7 @@ export function ProductForm({ defaults }: { defaults: ProductDefaults }) {
         if (ph.path) continue;
         setStep(`Enviando foto ${i + 1} de ${working.length}…`);
         const fd = new FormData();
-        fd.append('file', ph.file!); fd.append('kind', 'product');
+        fd.append('file', await shrinkImage(ph.file!)); fd.append('kind', 'product');
         const res = await fetch('/api/upload', { method: 'POST', body: fd });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || !out.path) throw new Error(out.error ?? 'Não deu para enviar a foto.');

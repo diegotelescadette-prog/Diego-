@@ -54,7 +54,7 @@ export default async function Produto({ params, searchParams }: { params: Promis
               <ul className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 md:mx-0 md:grid md:overflow-visible md:px-0" data-testid="product-photos">
                 {p.photos.map((ph, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <li key={ph.path} className={`shrink-0 snap-center ${p.photos.length > 1 ? 'w-[85%]' : 'w-full'} md:w-full`}><img src={ph.url} alt={`${p.title}, foto ${i + 1}`} className="aspect-square w-full rounded-2xl object-cover" /></li>
+                  <li key={ph.path} className={`shrink-0 snap-center ${p.photos.length > 1 ? 'w-[85%]' : 'w-full'} md:w-full`}><img src={ph.url} loading={i ? 'lazy' : undefined} decoding="async" alt={`${p.title}, foto ${i + 1}`} className="aspect-square w-full rounded-2xl object-cover" /></li>
                 ))}
               </ul>
               {p.photos.length > 1 && <p className="text-sm text-stone-600 md:hidden">{p.photos.length} fotos. Arraste para o lado para ver todas.</p>}

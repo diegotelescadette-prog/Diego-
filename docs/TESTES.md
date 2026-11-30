@@ -376,3 +376,21 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Minha conta, "Meus dados": "Baixar meus dados" gera um arquivo JSON com tudo o que o app guarda sobre a própria conta (cadastro, perfil profissional, publicações, comentários, reações, mensagens que a pessoa enviou, conexões, pedidos, avaliações, currículo, candidaturas, vagas, loja, encontros, eventos, denúncias que fez, avisos e preferências). Partes vazias ficam de fora.
 - Só a própria conta (sem login não baixa). CPF cifrado, links secretos e chaves técnicas não saem no arquivo. Mensagens de outras pessoas não entram. Limite de 5 downloads por hora.
 - O aviso de privacidade cita o "Baixar meus dados" em Seus direitos. Sem mudança no banco.
+
+## Rodada 33 (30/11/2026): fotos mais leves
+
+- Unidade 40/40, integração 96/96, e2e 186/186 (computador e celular), junto com a rodada 34.
+- Toda foto escolhida no app (perfil, trabalhos, publicações, momentos, produtos, logo da loja e mensagens) é reduzida no próprio celular antes de enviar: até 1600 px, JPEG 85%. Uma foto de câmera de 4 MB sobe com cerca de 300 KB. Se o celular não conseguir reduzir, envia a original, como antes.
+- No servidor, as fotos ficam com até 1440 px (perfil 480 px) em WebP 76%, cerca de 35% menores, ainda sem EXIF nem localização.
+- Fotos que ficam fora da tela (mensagens, capa do produto ligado, fotos 2 em diante do produto, admin) só carregam quando chegam perto da tela.
+- Teste: uma foto de 4000x3000 com vários MB chega ao servidor com menos da metade do tamanho e é publicada. Sem mudança no banco.
+
+## Rodada 34 (30/11/2026): aviso de erro
+
+- Testada junto com a rodada 33.
+- Erro no servidor (página, ação ou rota) e erro na tela de alguém (página "Algo deu errado") ficam registrados, agrupados por tipo: o mesmo erro com números ou ids diferentes conta como um só, com quantas vezes, onde e quando foi a última.
+- O dono recebe um aviso no sino quando surge um erro novo ("Erro novo no app") e quando um erro resolvido volta ("Um erro voltou a acontecer"). Repetições do mesmo erro não geram novos avisos.
+- Admin, aba "Erros do app": abertos e todos, com "Marcar como resolvido" (fica no histórico).
+- Privacidade: não guarda quem estava usando; e-mails no texto do erro são apagados; texto cortado em 300 caracteres. Conta comum não lê nem grava direto; a rota do app aceita no máximo 20 por hora por aparelho.
+- Na rodada completa de testes, nenhum erro real foi registrado.
+- Atualização do banco `2026-12-09-avisos-de-erro.sql` aplica sem erro depois de `2026-12-08-busca-erro-digitacao.sql`, e pode ser aplicada de novo sem erro.

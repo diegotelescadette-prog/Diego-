@@ -162,7 +162,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       {post.product && (
         <Link href={`/comercio/produto/${post.product.id}`} className="post-product mx-4 mt-3 flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-brand-300" data-testid="post-product">
           {post.product.cover
-            ? <img src={post.product.cover} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+            ? <img src={post.product.cover} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
             : <span className="h-16 w-16 shrink-0 rounded-lg bg-stone-100" aria-hidden="true" />}
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-semibold text-stone-900">{post.product.title}</span>

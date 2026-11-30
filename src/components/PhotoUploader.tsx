@@ -1,10 +1,11 @@
 'use client';
+import { shrinkImage } from '@/lib/shrink-image';
 import { useRef, useState } from 'react';
 import { deleteWorkPhoto } from '@/app/painel/actions';
 
 async function send(file: File, kind: 'profile' | 'work') {
   const fd = new FormData();
-  fd.set('file', file);
+  fd.set('file', await shrinkImage(file));
   fd.set('kind', kind);
   const res = await fetch('/api/upload', { method: 'POST', body: fd });
   const body = await res.json().catch(() => ({}));
