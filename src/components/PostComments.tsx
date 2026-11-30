@@ -3,7 +3,7 @@ import { Glyph } from './CategoryIcon';
 import { APP_NAME } from '@/config/brand';
 import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
-import { addComment, deleteComment, editComment, findProviders, hideComment, reportPost, type Result } from '@/app/comunidade/actions';
+import { addComment, deleteComment, editComment, findProviders, hideComment, reportPost, toggleCommentLike, type Result } from '@/app/comunidade/actions';
 import { POST_LIMITS, POST_REPORT_REASON, timeAgo, type CommentView } from '@/lib/posts-shared';
 
 type Ctx = { postId: string; viewerId: string | null; isPostAuthor: boolean; needsName: boolean; defaultName: string; recommend: boolean };
@@ -82,6 +82,13 @@ function CommentItem({ c, replies, ctx }: { c: CommentView; replies: CommentView
   const [text, setText] = useState(c.body);
   const [err, setErr] = useState<string | null>(null);
   const mine = ctx.viewerId === c.authorId;
+  const [like, setLike] = useState({ on: !!c.liked, n: c.likes ?? 0 });
+  function toggleLike() {
+    const prev = like;
+    const next = { on: !prev.on, n: Math.max(0, prev.n + (prev.on ? -1 : 1)) };
+    setLike(next);
+    start(async () => { const r = await toggleCommentLike(c.id, next.on); if (!r.ok) { setLike(prev); if (r.message) setErr(r.message); } });
+  }
   return (
     <li className="flex gap-2" data-testid="comment">
       <span aria-hidden="true" className="mt-1 grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">{c.name[0]?.toUpperCase()}</span>
@@ -109,6 +116,12 @@ function CommentItem({ c, replies, ctx }: { c: CommentView; replies: CommentView
         <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs font-semibold text-stone-500">
           <time dateTime={c.createdAt}>{timeAgo(c.createdAt)}</time>
           {c.editedAt && <span>editado</span>}
+          {ctx.viewerId && c.status === 'visivel' && (
+            <button type="button" className={like.on ? 'text-brand-700' : undefined} aria-pressed={like.on} onClick={toggleLike} data-testid="comment-like">
+              {like.on ? 'Curtido' : 'Curtir'}
+            </button>
+          )}
+          {like.n > 0 && <span data-testid="comment-likes" aria-label={like.n === 1 ? '1 curtida' : `${like.n} curtidas`}>♥ {like.n}</span>}
           {ctx.viewerId && !c.parentId && c.status === 'visivel' && <button type="button" onClick={() => setReplying(!replying)}>Responder</button>}
           {mine && !editing && <button type="button" onClick={() => setEditing(true)}>Editar</button>}
           {mine && <button type="button" disabled={pending} onClick={() => start(async () => { await deleteComment(c.id, ctx.postId); })}>Apagar</button>}
@@ -119,6 +132,7 @@ function CommentItem({ c, replies, ctx }: { c: CommentView; replies: CommentView
           )}
           {ctx.viewerId && !mine && <button type="button" onClick={() => setReporting(!reporting)}>Denunciar</button>}
         </p>
+        {err && !editing && <p role="alert" className="field-error px-2">{err}</p>}
         {reporting && <div className="mt-2"><ReportBox postId={ctx.postId} commentId={c.id} /></div>}
         {replies.length > 0 && <ul className="mt-3 space-y-3">{replies.map((r) => <CommentItem key={r.id} c={r} replies={[]} ctx={ctx} />)}</ul>}
         {replying && <div className="mt-2"><CommentForm ctx={ctx} parentId={c.id} onDone={() => setReplying(false)} /></div>}

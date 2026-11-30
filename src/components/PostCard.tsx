@@ -11,10 +11,43 @@ const BOOKMARK = 'M6 3h12v18l-6-4-6 4z';
 const SHARE = 'M7 17L17 7M9 7h8v8';
 import { PostGallery } from './PostGallery';
 import { useWhatsApp } from './useWhatsApp';
-import { deletePost, setReaction, toggleFound, toggleSave } from '@/app/comunidade/actions';
-import { fullDate, KIND_LABEL, REACTIONS, reactionSummary, timeAgo, type PostView, type ReactionKind } from '@/lib/posts-shared';
+import { deletePost, setReaction, sharePost, toggleFound, toggleSave } from '@/app/comunidade/actions';
+import { fullDate, KIND_LABEL, POST_LIMITS, REACTIONS, reactionSummary, timeAgo, type Audience, type PostView, type ReactionKind } from '@/lib/posts-shared';
 import { badgeTexts } from '@/lib/verification';
 import { priceText } from '@/lib/commerce-shared';
+
+/** O original dentro de um compartilhamento: autor, texto e a primeira foto ou o vídeo, com link para a publicação. */
+function SharedOriginal({ post }: { post: PostView | null }) {
+  if (!post) {
+    return (
+      <p className="mx-4 mt-3 rounded-xl border border-dashed border-line p-4 text-sm text-stone-600" data-testid="shared-unavailable">
+        Esta publicação não está mais disponível. Ela pode ter sido apagada ou o autor mudou quem pode ver.
+      </p>
+    );
+  }
+  const href = `/comunidade/${post.id}`;
+  const photo = post.media.find((m) => m.kind === 'foto');
+  const video = post.media.find((m) => m.kind === 'video');
+  return (
+    <div className="shared-post mx-4 mt-3 overflow-hidden rounded-xl border border-line" data-testid="shared-post" data-shared-id={post.id}>
+      <div className="flex items-center gap-2 px-3 pt-3">
+        <Avatar src={post.author.avatar} name={post.author.name} size={32} round />
+        <p className="min-w-0 text-sm leading-tight">
+          <span className="block truncate font-bold text-stone-900">{post.author.name}</span>
+          <span className="block truncate text-stone-600"><time dateTime={post.createdAt} title={fullDate(post.createdAt)}>{timeAgo(post.createdAt)}</time> · {KIND_LABEL[post.kind]}{(post.service ?? post.category) ? ` · ${post.service ?? post.category}` : ''}</span>
+        </p>
+      </div>
+      {post.body && <p className="post-body clamp px-3 pt-2 text-[15px]">{post.body}</p>}
+      {video ? (
+        // eslint-disable-next-line jsx-a11y/media-has-caption
+        <video src={video.url} controls playsInline preload="metadata" className="mt-2 max-h-[50vh] w-full bg-black" aria-label={`Vídeo de ${post.author.name}`} />
+      ) : photo ? (
+        <img src={photo.url} alt={`Foto de ${post.author.name}`} loading="lazy" decoding="async" className="mt-2 max-h-[50vh] w-full object-cover" />
+      ) : null}
+      <Link href={href} className="block px-3 py-2 text-sm font-semibold text-brand-700 hover:underline">Ver a publicação de {post.author.name.split(' ')[0]}</Link>
+    </div>
+  );
+}
 
 const KIND_CLASS = { dia_a_dia: 'kind-dia', trabalho: 'kind-trabalho', divulgacao: 'kind-divulgacao', pedido: 'kind-pedido' } as const;
 
@@ -38,6 +71,15 @@ export function PostCard({ post, viewerId, message, detail = false }: {
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [shareText, setShareText] = useState('');
+  const [shareAudience, setShareAudience] = useState<Audience>('publico');
+  const [shareErr, setShareErr] = useState<string | null>(null);
+  const [shares, setShares] = useState(post.shares ?? 0);
+  const isShare = !!post.sharedOf;
+  // Compartilhar um compartilhamento leva o original.
+  const shareTarget = isShare ? post.shared : post;
+  const canShareHere = !!shareTarget && !!shareTarget.shareable && shareTarget.author.id !== viewerId;
   const [pending, start] = useTransition();
   const photos = post.media.filter((m) => m.kind === 'foto');
   const video = post.media.find((m) => m.kind === 'video');
@@ -83,6 +125,20 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       if ((e as Error)?.name !== 'AbortError') setNote(`Copie o link: ${url}`);
     }
   }
+  function shareHere() {
+    if (!viewerId) return needLogin('compartilhar');
+    if (!shareTarget) return;
+    setShareErr(null);
+    start(async () => {
+      const r = await sharePost({ postId: shareTarget.id, body: shareText, audience: shareAudience });
+      if (r.login) return needLogin('compartilhar');
+      if (!r.ok) { setShareErr(r.message ?? 'Não foi possível compartilhar.'); return; }
+      setSharing(false); setShareText('');
+      if (!r.message && !isShare) setShares((n) => n + 1);
+      setNote(r.message ?? 'Compartilhado no seu feed.');
+      router.refresh();
+    });
+  }
   function remove() {
     start(async () => {
       const r = await deletePost(post.id);
@@ -99,6 +155,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
         <div className="min-w-0 flex-1">
           <h3 id={`pt-${post.id}`} className="truncate font-bold leading-tight">
             {profile ? <Link href={profile} className="hover:underline">{post.author.name}</Link> : post.author.name}
+            {isShare && <span className="font-normal text-stone-600"> compartilhou</span>}
           </h3>
           <p className="truncate text-sm text-stone-600">
             <Link href={page} className="hover:underline"><time dateTime={post.createdAt} title={fullDate(post.createdAt)}>{timeAgo(post.createdAt)}</time></Link>
@@ -140,7 +197,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
         <p className="mt-1 px-4"><a href="/pontos" className="inline-flex rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-900" data-testid="post-level">Nível {post.author.level}</a></p>
       )}
 
-      <p className="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm">
+      {!isShare && <p className="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm">
         <span className={`kind-tag ${KIND_CLASS[post.kind]}`}>{KIND_LABEL[post.kind]}</span>
         {post.proof && (
           <span className="proof-tag" data-testid="proof" title="Serviço contratado e concluído pelo Próximo">
@@ -151,7 +208,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
         {post.neighborhood && post.kind !== 'pedido' && <span className="text-stone-600">· Bairro {post.neighborhood}</span>}
         {post.price && <span className="price-tag">{post.price}</span>}
         {post.kind === 'pedido' && found && <span className="found-tag" data-testid="found">✓ Indicação encontrada</span>}
-      </p>
+      </p>}
 
       {post.body && <p className={`post-body px-4 pt-2${detail ? '' : ' clamp'}`}>{post.body}</p>}
       {!detail && post.body.length > 300 && <Link href={page} className="px-4 text-sm font-semibold text-brand-700 hover:underline">Ver mais</Link>}
@@ -161,6 +218,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
         <video src={video.url} controls playsInline preload="metadata" className="mt-3 max-h-[70vh] w-full bg-black" aria-label={`Vídeo de ${post.author.name}`} />
       )}
       {photos.length > 0 && <PostGallery photos={photos} author={post.author.name} all={detail} />}
+      {isShare && <SharedOriginal post={post.shared ?? null} />}
 
       {post.product && (
         <Link href={`/comercio/produto/${post.product.id}`} className="post-product mx-4 mt-3 flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-brand-300" data-testid="post-product">
@@ -202,7 +260,10 @@ export function PostCard({ post, viewerId, message, detail = false }: {
 
       <div className="flex items-center justify-between px-4 pt-3 text-sm text-stone-600">
         <span data-testid="useful-count">{reactionSummary(react.counts)}</span>
-        {post.comments > 0 && <Link href={`${page}#comentarios`} className="hover:underline">{post.comments === 1 ? '1 comentário' : `${post.comments} comentários`}</Link>}
+        <span className="flex gap-3">
+          {post.comments > 0 && <Link href={`${page}#comentarios`} className="hover:underline">{post.comments === 1 ? '1 comentário' : `${post.comments} comentários`}</Link>}
+          {shares > 0 && <span data-testid="share-count">{shares === 1 ? '1 compartilhamento' : `${shares} compartilhamentos`}</span>}
+        </span>
       </div>
       <div className="post-row">
         <button type="button" className={`post-act${react.mine ? ' on' : ''}`} aria-pressed={!!react.mine} data-testid="react-main"
@@ -213,13 +274,43 @@ export function PostCard({ post, viewerId, message, detail = false }: {
         </button>
         <Link href={`${page}#comentar`} className="post-act"><Glyph d={BUBBLE} size={18} /> {post.kind === 'pedido' ? 'Indicar' : 'Comentar'}</Link>
         <button type="button" className={`post-act${saved ? ' on' : ''}`} aria-pressed={saved} onClick={save}><Glyph d={BOOKMARK} size={18} /> {saved ? 'Salvo' : 'Salvar'}</button>
-        <button type="button" className="post-act" onClick={share} aria-label="Compartilhar publicação"><Glyph d={SHARE} size={18} /> <span className="hidden sm:inline">Compartilhar</span></button>
+        <button type="button" className={`post-act${sharing ? ' on' : ''}`} aria-expanded={sharing} data-testid="share-open"
+          onClick={() => { setSharing(!sharing); setShareErr(null); }} aria-label="Compartilhar publicação"><Glyph d={SHARE} size={18} /> <span className="hidden sm:inline">Compartilhar</span></button>
       </div>
       {picker && (
         <div className="react-pick" role="group" aria-label="Reações" data-testid="react-pick">
           {REACTIONS.map((r) => (
             <button key={r.key} type="button" className="react-opt" aria-pressed={react.mine === r.key} onClick={() => choose(r.key)} disabled={pending}>{r.label}</button>
           ))}
+        </div>
+      )}
+      {sharing && (
+        <div className="share-box mx-4 mb-3 space-y-2 rounded-xl border border-line p-3" data-testid="share-box">
+          {canShareHere && viewerId && (
+            <>
+              <label htmlFor={`sh-${post.id}`} className="label text-sm">Compartilhar no seu feed do Próximo</label>
+              <textarea id={`sh-${post.id}`} className="input" rows={2} maxLength={POST_LIMITS.body} value={shareText} onChange={(e) => setShareText(e.target.value)}
+                placeholder="Diga algo sobre isso (opcional)" data-testid="share-text" />
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor={`sha-${post.id}`} className="sr-only">Quem vê</label>
+                <select id={`sha-${post.id}`} className="input w-auto! min-h-11" value={shareAudience} onChange={(e) => setShareAudience(e.target.value as Audience)} data-testid="share-audience">
+                  <option value="publico">Público</option>
+                  <option value="conexoes">Só conexões</option>
+                </select>
+                <button type="button" className="btn-primary min-h-11 px-4" onClick={shareHere} disabled={pending} data-testid="share-here">
+                  {pending ? 'Compartilhando…' : 'Compartilhar agora'}
+                </button>
+              </div>
+            </>
+          )}
+          {canShareHere && !viewerId && (
+            <button type="button" className="btn-primary min-h-11 w-full px-4" onClick={shareHere} data-testid="share-here">Entrar para compartilhar no Próximo</button>
+          )}
+          {shareTarget && !shareTarget.shareable && (
+            <p className="text-sm text-stone-600" data-testid="share-only-link">Esta publicação não é pública, então só dá para enviar o link para quem já pode ver.</p>
+          )}
+          {shareErr && <p role="alert" className="field-error">{shareErr}</p>}
+          <button type="button" className="btn-outline min-h-11 w-full px-4" onClick={() => { setSharing(false); void share(); }} data-testid="share-link">Copiar ou enviar o link</button>
         </div>
       )}
       {pro && !mine && post.kind !== 'dia_a_dia' && (

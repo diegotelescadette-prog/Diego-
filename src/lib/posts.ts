@@ -61,25 +61,31 @@ export async function getPhotos(ids: string[]): Promise<Map<string, string | nul
 }
 
 /** Linhas do banco viram publicações prontas para a tela (links assinados, selos, pontos, cliente e produto em lote). */
-async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: Map<string, string | null>): Promise<PostView[]> {
+async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: Map<string, string | null>, nested = false): Promise<PostView[]> {
   const supabase = await createClient();
   const urls = await signPaths(rows.flatMap((r) => (r.media ?? []).map((m) => m.path)));
-  const audiences = new Map<string, Audience>();
-  const missing = rows.filter((r) => !r.audience).map((r) => r.id);
-  if (missing.length) {
-    const { data: au } = await supabase.from('posts').select('id, audience').in('id', missing);
-    for (const a of (au ?? []) as { id: string; audience: Audience }[]) audiences.set(a.id, a.audience);
+  const ids = rows.map((r) => r.id);
+  // Público, comunidade e compartilhamento de cada publicação (a RLS já deixou só as que quem vê pode ver).
+  const meta = new Map<string, { audience: Audience; community: string | null; shared: string | null }>();
+  if (ids.length) {
+    const { data: au } = await supabase.from('posts').select('id, audience, community_id, shared_post_id').in('id', ids);
+    for (const a of (au ?? []) as { id: string; audience: Audience; community_id: string | null; shared_post_id: string | null }[]) {
+      meta.set(a.id, { audience: a.audience, community: a.community_id, shared: a.shared_post_id });
+    }
   }
   const proIds = [...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))];
-  const [badges, reviews, products, points, pics] = await Promise.all([
+  const sharedIds = nested ? [] : [...new Set(rows.flatMap((r) => (meta.get(r.id)?.shared ? [meta.get(r.id)!.shared!] : [])))];
+  const [badges, reviews, products, points, pics, shares, originals] = await Promise.all([
     getBadges(proIds),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
-    getPostProducts(rows.map((r) => r.id)),
+    getPostProducts(ids),
     getPoints(proIds),
     photos ? Promise.resolve(photos) : getPhotos(rows.map((r) => r.author_id)),
+    getShareCounts(ids),
+    getOriginals(sharedIds),
   ]);
   return rows.map((r) => ({
-    id: r.id, audience: r.audience ?? audiences.get(r.id) ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
+    id: r.id, audience: r.audience ?? meta.get(r.id)?.audience ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
     author: {
       id: r.author_id, isProvider: r.is_provider, slug: r.slug, name: r.display_name ?? 'Membro da comunidade',
       avatar: pics.get(r.author_id) ?? (r.is_provider ? photoUrl(r.photo_path) : null), area: r.area_label, availableToday: r.available_today,
@@ -95,7 +101,41 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
     proof: r.proof ? { doneAt: r.proof.done_at, rating: r.proof.rating === null ? null : Number(r.proof.rating) } : null,
     clientReview: reviews.get(r.id) ?? null,
     product: products.get(r.id) ?? null,
+    shares: shares.get(r.id) ?? 0,
+    shareable: (r.audience ?? meta.get(r.id)?.audience ?? 'publico') === 'publico' && !meta.get(r.id)?.community,
+    sharedOf: meta.get(r.id)?.shared ?? null,
+    shared: meta.get(r.id)?.shared ? originals.get(meta.get(r.id)!.shared!) ?? null : null,
   }));
+}
+
+/** Quantas vezes cada publicação foi compartilhada no Próximo. */
+async function getShareCounts(ids: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!ids.length) return out;
+  const { data } = await (await createClient()).rpc('share_counts', { p_posts: ids });
+  for (const r of (data ?? []) as { post_id: string; shares: number }[]) out.set(r.post_id, Number(r.shares));
+  return out;
+}
+
+/**
+ * Originais dos compartilhamentos, lidos de novo com os direitos de quem vê: se o original foi apagado,
+ * ficou só para conexões ou o autor está bloqueado (nos dois sentidos), ele não vem e a tela mostra "não está mais disponível".
+ */
+async function getOriginals(ids: string[]): Promise<Map<string, PostView>> {
+  const out = new Map<string, PostView>();
+  if (!ids.length) return out;
+  const supabase = await createClient();
+  const [lists, { data: peers }] = await Promise.all([
+    Promise.all(ids.slice(0, 50).map(async (id) => {
+      const { data } = await supabase.rpc('feed_posts', { p_post: id, p_limit: 1 });
+      return (data ?? []) as Row[];
+    })),
+    supabase.rpc('my_block_peers'),
+  ]);
+  const hidden = new Set((peers ?? []) as string[]);
+  const rows = lists.flat().filter((r) => !hidden.has(r.author_id));
+  for (const v of await toViews(rows, undefined, true)) if (v.audience === 'publico') out.set(v.id, v);
+  return out;
 }
 
 /** Publicações visíveis para quem está vendo (RLS + regras do feed). Usada no perfil, na página do post, nos salvos e nas comunidades. */
@@ -174,8 +214,9 @@ export async function getComments(postId: string): Promise<CommentView[]> {
     .select('id, parent_id, author_id, author_name, body, created_at, edited_at, status, provider_id')
     .eq('post_id', postId).neq('status', 'removido').order('created_at').limit(500);
   // Comentários de quem você bloqueou (ou que bloqueou você) não aparecem.
-  const { data: peers } = await supabase.rpc('my_block_peers');
+  const [{ data: peers }, { data: likeRows }] = await Promise.all([supabase.rpc('my_block_peers'), supabase.rpc('comment_likes', { p_post: postId })]);
   const hidden = new Set(((peers ?? []) as string[]));
+  const likes = new Map(((likeRows ?? []) as { comment_id: number; likes: number; mine: boolean }[]).map((l) => [Number(l.comment_id), l]));
   const rows = (data ?? []).filter((c) => !c.author_id || !hidden.has(c.author_id));
   const ids = [...new Set(rows.map((c) => c.provider_id).filter(Boolean))] as string[];
   const providers = new Map<string, { slug: string; name: string; service: string | null }>();
@@ -188,6 +229,7 @@ export async function getComments(postId: string): Promise<CommentView[]> {
   return rows.map((c) => ({
     id: c.id, parentId: c.parent_id, authorId: c.author_id, name: c.author_name, body: c.body, createdAt: c.created_at, editedAt: c.edited_at,
     status: c.status as CommentView['status'], provider: c.provider_id ? providers.get(c.provider_id) ?? null : null,
+    likes: Number(likes.get(c.id)?.likes ?? 0), liked: !!likes.get(c.id)?.mine,
   }));
 }
 
