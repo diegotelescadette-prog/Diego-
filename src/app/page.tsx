@@ -20,6 +20,8 @@ import { Avatar } from '@/components/Avatar';
 import { getNetworkRecommended } from '@/lib/recommendations';
 import { networkLabel } from '@/lib/recommendations-shared';
 import { VERSE_CREDIT, verseDay, verseFor } from '@/lib/verses';
+import { getWeeklyHighlights } from '@/lib/points';
+import { levelOf, pointsText } from '@/lib/points-shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,8 +70,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const user = await getUser();
   // Sem conta: a página de entrada, que explica cada área e convida a entrar ou criar a conta.
   if (!user) return <Entrada vaga={(await searchParams).vaga ?? ''} timezone={city.timezone || 'America/Campo_Grande'} />;
-  const [name, upcoming, stories, posts, week, picks] = await Promise.all([
-    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }), getEvents({ days: 7, limit: 3 }), getNetworkRecommended(6),
+  const [name, upcoming, stories, posts, week, picks, stars] = await Promise.all([
+    firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }), getEvents({ days: 7, limit: 3 }), getNetworkRecommended(6), getWeeklyHighlights(6),
   ]);
   const { data: vpref } = await (await createClient()).from('notification_prefs').select('verse').eq('user_id', user.id).maybeSingle();
   const verse = vpref?.verse === false ? null : verseFor(verseDay());
@@ -150,6 +152,31 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {stars.length > 0 && (
+        <section aria-labelledby="dest-t" className="space-y-2" data-testid="home-destaques">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="dest-t" className="text-xl text-stone-900">Destaques da semana</h2>
+            <Link href="/pontos" className="text-sm font-semibold text-brand-700 hover:underline">Como funcionam os pontos</Link>
+          </div>
+          <p className="text-sm text-stone-600">Quem mais mostrou trabalho, foi indicado e bem avaliado nos últimos 7 dias.</p>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            {stars.map((r, i) => (
+              <li key={r.id}>
+                <Link href={`/p/${r.slug}`} className="card flex min-h-16 items-center gap-3 p-3 hover:border-brand-300" data-testid="home-destaque">
+                  <span className="w-6 shrink-0 text-center text-lg font-extrabold text-brand-700" aria-label={`${i + 1}º lugar`}>{i + 1}</span>
+                  <Avatar src={r.photo} name={r.name} size={48} />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-stone-900">{r.name}</span>
+                    {r.service && <span className="block text-sm text-stone-600">{r.service}</span>}
+                    <span className="block text-sm font-semibold text-brand-700" data-testid="destaque-pontos">+{pointsText(r.week)} na semana · {levelOf(r.total).name}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 
