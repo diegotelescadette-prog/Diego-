@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Glyph } from '@/components/CategoryIcon';
-import { getIsAdmin, getUser } from '@/lib/data';
+import { getIsAdmin, getUser, photoUrl } from '@/lib/data';
+import { MemberPhotoUploader } from '@/components/PhotoUploader';
 import { createClient } from '@/lib/supabase/server';
 import { NAV_ICONS, profileLinks } from '@/lib/nav';
 import { setTheme } from '@/app/tema/actions';
@@ -19,7 +20,7 @@ export default async function Perfil() {
   const [isAdmin, { data: prof }, { data: nm }, jar] = await Promise.all([
     getIsAdmin(),
     sb.from('provider_profiles').select('id, display_name').eq('id', user.id).maybeSingle(),
-    sb.from('member_names').select('name').eq('user_id', user.id).maybeSingle(),
+    sb.from('member_names').select('name, photo_path').eq('user_id', user.id).maybeSingle(),
     cookies(),
   ]);
   const name = (prof?.display_name ?? nm?.name ?? '').trim();
@@ -27,9 +28,10 @@ export default async function Perfil() {
   const links = profileLinks({ loggedIn: true, hasProfile: !!prof, isAdmin });
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <header>
+      <header className="space-y-3">
         <h1 className="text-3xl text-stone-900">{name || 'Seu perfil'}</h1>
         <p className="text-stone-600">{user.email}</p>
+        {nm && <MemberPhotoUploader initialUrl={photoUrl(nm.photo_path)} name={name} />}
       </header>
       <nav aria-label="Seu espaço" className="card p-2" data-testid="perfil-links">
         <ul className="divide-y divide-line">

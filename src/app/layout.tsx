@@ -53,10 +53,10 @@ async function whoAmI(userId: string | undefined) {
   if (!userId) return { hasProfile: false, name: null, photo: null };
   const supabase = await createClient();
   const [{ data: prof }, { data: nm }] = await Promise.all([
-    supabase.from('provider_profiles').select('id, display_name, photo_path').eq('id', userId).maybeSingle(),
-    supabase.from('member_names').select('name').eq('user_id', userId).maybeSingle(),
+    supabase.from('provider_profiles').select('id, display_name, photo_path, status').eq('id', userId).maybeSingle(),
+    supabase.from('member_names').select('name, photo_path').eq('user_id', userId).maybeSingle(),
   ]);
-  return { hasProfile: !!prof, name: (nm?.name ?? prof?.display_name ?? '').trim() || null, photo: photoUrl(prof?.photo_path) };
+  return { hasProfile: !!prof, name: (nm?.name ?? prof?.display_name ?? '').trim() || null, photo: photoUrl((prof?.status === 'published' && prof.photo_path) || nm?.photo_path || prof?.photo_path) };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -12,11 +12,12 @@ export async function deleteAccount(_: DelState, form: FormData): Promise<DelSta
   if (!user) redirect('/entrar');
   if (String(form.get('confirm') ?? '').trim().toUpperCase() !== 'EXCLUIR') return { message: 'Digite EXCLUIR para confirmar.' };
   const admin = createAdminClient();
-  const [{ data: photos }, { data: prof }] = await Promise.all([
+  const [{ data: photos }, { data: prof }, { data: member }] = await Promise.all([
     admin.from('provider_work_photos').select('path').eq('provider_id', user.id),
     admin.from('provider_profiles').select('photo_path').eq('id', user.id).maybeSingle(),
+    admin.from('member_names').select('photo_path').eq('user_id', user.id).maybeSingle(),
   ]);
-  const paths = [...(photos ?? []).map((p) => p.path), ...(prof?.photo_path ? [prof.photo_path] : [])];
+  const paths = [...(photos ?? []).map((p) => p.path), ...(prof?.photo_path ? [prof.photo_path] : []), ...(member?.photo_path ? [member.photo_path] : [])];
   if (paths.length) await admin.storage.from('profile-photos').remove(paths);
   // Currículos: os que a pessoa enviou e os recebidos nas vagas que ela publicou.
   const [{ data: sent }, { data: myJobs }, { data: bank }] = await Promise.all([

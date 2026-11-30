@@ -415,6 +415,20 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 .compose-prompt { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--color-paper); border: 1px solid var(--color-line); color: var(--color-stone-600); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 44px; }
 /* Entre 768 e 1023 px a barra do topo mostra só os ícones (o nome fica para leitores de tela). */
 @media (min-width: 768px) and (max-width: 1023px) { .top-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* V5: abas do feed (Para você · Seguindo · Recentes). */
+.feed-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-line); }
+.feed-mode { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--color-stone-700); }
+.feed-mode:hover { background: var(--color-brand-50); }
+.feed-mode[aria-current="page"] { background: #1c1a17; color: #fff; }
+:root[data-theme="dark"] .feed-mode[aria-current="page"] { background: #ff9a4d; color: #1c1a17; }
+/* V5: folha com as formas de publicar (abre do campo do feed). No celular sobe de baixo; no computador fica no centro. */
+.sheet { margin: auto auto 0; width: 100%; max-width: 560px; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--color-surface); color: var(--color-stone-900); }
+.sheet::backdrop { background: rgb(20 18 14 / 0.5); }
+@media (min-width: 640px) { .sheet { margin: auto; border-radius: 24px; } }
+.sheet-body { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
+.sheet-grid { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sheet-option { display: flex; flex-direction: column; gap: 8px; min-height: 88px; padding: 12px; border-radius: 16px; border: 1px solid var(--color-line); background: var(--color-paper); }
+.sheet-option:hover { border-color: var(--color-brand-300); }
 /* V5: busca no topo (computador) e foto de quem está usando. */
 .top-search { display: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-stone-500); width: 13rem; }
 .top-search:focus-within { border-color: var(--color-brand-400); box-shadow: 0 0 0 3px var(--color-brand-50); }

@@ -1,14 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { InstallApp } from '@/components/InstallApp';
-import { Glyph } from '@/components/CategoryIcon';
 import { StoriesBar } from '@/components/StoriesBar';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { AgendaCard } from '@/components/AgendaCard';
-import { Avatar } from '@/components/Avatar';
+import { ComposeSheet } from '@/components/ComposeSheet';
+import { createOptions } from '@/lib/create-options';
 import { Entrada } from '@/components/Entrada';
 import { getStories } from '@/lib/stories';
-import { NAV_ICONS } from '@/lib/nav';
 import { getAgenda } from '@/lib/agenda';
 import { getPilotCity, getUser, photoUrl } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
@@ -21,15 +20,16 @@ function greeting(h: number) {
   return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
 }
 
-/** Nome público e foto de quem está vendo (a foto, por enquanto, só de quem tem perfil de prestador). */
+/** Nome público, foto (do perfil profissional ou da conta) e se tem perfil de prestador. */
 async function me(userId: string) {
   const supabase = await createClient();
   const [{ data: nm }, { data: prof }] = await Promise.all([
-    supabase.from('member_names').select('name').eq('user_id', userId).maybeSingle(),
-    supabase.from('provider_profiles').select('display_name, photo_path').eq('id', userId).maybeSingle(),
+    supabase.from('member_names').select('name, photo_path').eq('user_id', userId).maybeSingle(),
+    supabase.from('provider_profiles').select('display_name, photo_path, status').eq('id', userId).maybeSingle(),
   ]);
   const name = (nm?.name ?? prof?.display_name ?? '').trim();
-  return { name, first: name ? name.split(/\s+/)[0] : null, photo: photoUrl(prof?.photo_path) };
+  const photo = photoUrl((prof?.status === 'published' && prof.photo_path) || nm?.photo_path || prof?.photo_path);
+  return { name, first: name ? name.split(/\s+/)[0] : null, photo, isProvider: !!prof };
 }
 
 /**
@@ -80,11 +80,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             <StoriesBar groups={stories} loggedIn />
           </section>
 
-          <Link href="/criar" className="compose-box" data-testid="home-compose">
-            <Avatar src={who.photo} name={who.name || 'Você'} size={44} round />
-            <span className="compose-prompt">O que você quer compartilhar hoje?</span>
-            <span className="hidden sm:inline-flex" aria-hidden="true"><span className="ic ic-sm mod-comunidade"><Glyph d={NAV_ICONS.photo} size={18} /></span></span>
-          </Link>
+          <ComposeSheet name={who.name} photo={who.photo} options={createOptions({ isProvider: who.isProvider })} />
 
           {next && (
             <section aria-labelledby="enc-t" data-testid="next-meeting">

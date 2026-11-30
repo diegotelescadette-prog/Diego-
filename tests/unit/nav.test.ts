@@ -78,14 +78,14 @@ test('item ativo: exato, prefixo e seção do admin', () => {
 
 test('filtros do feed: leitura segura, URL que mantém a seleção e cursor estável', async () => {
   const { readFilters, feedHref, decodeCursor, encodeCursor } = await import('../../src/lib/posts-shared.ts');
-  assert.deepEqual(readFilters({ tipo: 'pedido', categoria: 'eletrica-e-climatizacao', bairro: '12' }), { kind: 'pedido', category: 'eletrica-e-climatizacao', neighborhood: 12, following: false });
-  assert.deepEqual(readFilters({ tipo: 'x', categoria: '<script>', bairro: '-1' }), { kind: null, category: null, neighborhood: null, following: false });
+  assert.deepEqual(readFilters({ tipo: 'pedido', categoria: 'eletrica-e-climatizacao', bairro: '12' }), { mode: 'para_voce', kind: 'pedido', category: 'eletrica-e-climatizacao', neighborhood: 12, following: false });
+  assert.deepEqual(readFilters({ tipo: 'x', categoria: '<script>', bairro: '-1' }), { mode: 'para_voce', kind: null, category: null, neighborhood: null, following: false });
   const f = readFilters({ tipo: 'trabalho', bairro: '3' });
   assert.equal(feedHref(f), '/?tipo=trabalho&bairro=3');
   assert.equal(feedHref(f, { pages: 2 }), '/?tipo=trabalho&bairro=3&pagina=2');
   assert.equal(feedHref(f, { kind: null, neighborhood: null }), '/');
   assert.equal(readFilters({ seguindo: '1' }).following, true);
-  assert.equal(feedHref(readFilters({ seguindo: '1' })), '/?seguindo=1');
+  assert.equal(feedHref(readFilters({ seguindo: '1' })), '/?aba=seguindo');
   const c = encodeCursor({ createdAt: '2026-11-25T19:00:00.123456+00:00', id: '5cdbd068-4211-4ce4-8c9b-d0a9c883cf93' });
   assert.deepEqual(decodeCursor(c), { before: '2026-11-25T19:00:00.123456+00:00', beforeId: '5cdbd068-4211-4ce4-8c9b-d0a9c883cf93' });
   assert.equal(decodeCursor('lixo'), null);
@@ -98,4 +98,32 @@ test('reações: resumo com total e o tipo mais usado', async () => {
   assert.equal(reactionSummary({ valeu: 2, inspirou: 5 }), '7 reações · mais: Inspirou');
   assert.equal(isReaction('to_junto'), true);
   assert.equal(isReaction('util'), false);
+});
+
+test('V5: abas do feed na URL (Para você é o padrão; ?seguindo=1 antigo abre Seguindo) e cursor de cada aba', async () => {
+  const { readFilters, feedHref, nextCursor, hasFilters } = await import('../../src/lib/posts-shared.ts');
+  assert.equal(readFilters({}).mode, 'para_voce');
+  assert.equal(readFilters({ aba: 'recentes' }).mode, 'recentes');
+  assert.equal(readFilters({ aba: 'seguindo' }).mode, 'seguindo');
+  assert.equal(readFilters({ seguindo: '1' }).mode, 'seguindo');
+  assert.equal(readFilters({ aba: '<x>' }).mode, 'para_voce');
+  const f = readFilters({ aba: 'recentes', tipo: 'pedido' });
+  assert.equal(feedHref(f), '/?aba=recentes&tipo=pedido');
+  assert.equal(feedHref(f, { mode: 'para_voce' }), '/?tipo=pedido');
+  assert.equal(hasFilters(readFilters({ aba: 'seguindo' })), false, 'trocar de aba não é filtro');
+  assert.equal(nextCursor('para_voce', [{ id: 'a', createdAt: 'x' }, { id: 'b', createdAt: 'y' }], 12), 'o14');
+  assert.equal(nextCursor('recentes', [{ id: '7f9c2b1e-0000-4000-8000-000000000000', createdAt: '2026-11-30T10:00:00.123456+00:00' }], 0), '2026-11-30T10:00:00.123456+00:00_7f9c2b1e-0000-4000-8000-000000000000');
+});
+
+test('V5: Criar oferece todas as formas de publicar, conforme a conta', async () => {
+  const { createOptions } = await import('../../src/lib/create-options.ts');
+  const member = createOptions({ isProvider: false });
+  const pro = createOptions({ isProvider: true });
+  assert.deepEqual(member.filter((o) => o.group === 'feed').map((o) => o.title),
+    ['Publicar texto', 'Publicar foto ou carrossel', 'Publicar vídeo', 'Mostrar trabalho realizado', 'Pedir indicação', 'Divulgar negócio', 'Publicar novidade da loja', 'Compartilhar oportunidade']);
+  assert.equal(member.find((o) => o.key === 'trabalho')!.href, '/sou-prestador');
+  assert.equal(pro.find((o) => o.key === 'trabalho')!.href, '/publicar?tipo=trabalho');
+  assert.equal(pro.find((o) => o.key === 'negocio')!.href, '/publicar?tipo=divulgacao');
+  assert.equal(new Set(member.map((o) => o.key)).size, member.length);
+  for (const k of ['momento', 'encontro', 'evento', 'vaga', 'produto']) assert.ok(member.some((o) => o.key === k), k);
 });

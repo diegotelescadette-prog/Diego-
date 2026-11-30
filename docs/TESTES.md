@@ -424,3 +424,14 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Perfil: "Minha agenda" é o primeiro atalho; `/agenda` continua no mesmo endereço.
 - Correção: depois de "Complete seu cadastro", telas pré-carregadas antes do cadastro não levam de volta ao formulário.
 - Sem mudança no banco.
+
+## Rodada 38 (30/11/2026): V5, Fase 1, entrega 2: feed novo
+
+- Unidade 42/42, integração 103/103 (4 novos em `feed-v5.test.ts`), e2e 208/208 (computador e celular; 4 cenários novos em `v5-feed.spec.ts`).
+- Abas Para você (padrão), Seguindo e Recentes; `?seguindo=1` antigo abre Seguindo; o filtro por tipo, categoria e bairro mantém a aba.
+- Recentes em ordem de chegada; Seguindo traz quem a pessoa segue e as conexões, nunca as próprias publicações; Para você ordena pela pontuação (recência, ligação, bairro, interação de outras pessoas com teto, foto, texto, trabalho comprovado, menos denúncias abertas). Pontos do prestador não entram.
+- "Só conexões" segue valendo nos três modos. Bloqueio: publicações e o último comentário de quem foi bloqueado (nos dois sentidos) somem do feed; os comentários também somem na página do post.
+- Carregamento contínuo: 12 por vez, sem repetir, até "Você está em dia"; Para você pagina por posição (até 200). Sem conta, nada disso abre (feed_v5 e public_photos fechados para anon).
+- Foto da conta: qualquer pessoa põe a foto em Perfil; só na própria pasta e no padrão `uid/member-uuid.webp`; aparece no topo e nas publicações. Excluir a conta apaga a foto.
+- "O que você quer compartilhar hoje?" abre a folha com 8 formas de publicar no feed e mais Momento, Encontro e Evento; o (+) Criar mostra as mesmas opções.
+- Atualização do banco `2026-12-11-feed-v5.sql` aplica sem erro depois de `2026-12-10-destaques-niveis.sql`, e pode ser aplicada de novo sem erro.

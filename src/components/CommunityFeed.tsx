@@ -1,56 +1,58 @@
 import Link from 'next/link';
 import { PostCard } from '@/components/PostCard';
+import { FeedMore } from '@/components/FeedMore';
 import { getCatalog, getNeighborhoods } from '@/lib/data';
-import { getPosts } from '@/lib/posts';
-import { encodeCursor, feedHref, hasFilters, KIND_LABEL, POST_KINDS, readFilters, type PostView } from '@/lib/posts-shared';
+import { getFeed } from '@/lib/posts';
+import { FEED_MODES, FEED_PAGE, feedHref, feedQuery, hasFilters, KIND_LABEL, nextCursor, POST_KINDS, readFilters, type PostView } from '@/lib/posts-shared';
 import { generalMessage } from '@/lib/whatsapp';
 
-const PAGE = 12;
 const MAX_PAGES = 8;
 
 type City = { id: number; slug: string; name: string };
 
 /**
- * O feed da comunidade (V5: o coração da Início): abas, filtros por categoria e bairro, publicações e "Carregar mais".
- * Os filtros ficam na URL da Início (`/?tipo=...`), e voltar de uma publicação devolve a lista e a posição.
+ * O feed da Início (V5): abas Para você · Seguindo · Recentes, tipos de publicação, filtro por categoria e bairro,
+ * as publicações e o carregamento contínuo (mais publicações aparecem ao chegar no fim; o link "Carregar mais"
+ * funciona mesmo sem JavaScript, com ?pagina=N). Voltar de uma publicação devolve a lista e a posição.
  */
 export async function CommunityFeed({ sp, city, userId }: {
-  sp: Record<string, string | string[] | undefined>; city: City; userId: string | null;
+  sp: Record<string, string | string[] | undefined>; city: City; userId: string;
 }) {
   const f = readFilters(sp);
   const pages = Math.min(MAX_PAGES, Math.max(1, Number(Array.isArray(sp.pagina) ? sp.pagina[0] : sp.pagina) || 1));
-  const user = userId ? { id: userId } : null;
   const filtered = hasFilters(f);
+  const base = { mode: f.mode, citySlug: city.slug, kind: f.kind, category: f.category, neighborhood: f.neighborhood };
 
-  // "Carregar mais" mantém tudo na mesma URL (?pagina=N): voltar de uma publicação devolve a lista e a posição.
   async function loadPosts(): Promise<{ posts: PostView[]; more: boolean }> {
     const out: PostView[] = [];
-    let cursor: PostView | null = null;
     for (let i = 0; i < pages; i++) {
-      const page: PostView[] = await getPosts({
-        citySlug: city.slug, kind: f.kind, category: f.category, neighborhood: f.neighborhood, following: f.following && !!user, limit: PAGE + (i === pages - 1 ? 1 : 0),
-        ...(cursor ? { before: cursor.createdAt, beforeId: cursor.id } : {}),
+      const last = out[out.length - 1];
+      const page = await getFeed({
+        ...base, limit: FEED_PAGE + 1,
+        ...(f.mode === 'para_voce' ? { offset: out.length } : last ? { before: last.createdAt, beforeId: last.id } : {}),
       });
-      const more = i === pages - 1 && page.length > PAGE;
-      out.push(...page.slice(0, PAGE));
-      if (page.length < PAGE || more) return { posts: out, more };
-      cursor = page[PAGE - 1];
+      out.push(...page.slice(0, FEED_PAGE));
+      if (page.length <= FEED_PAGE) return { posts: out, more: false };
     }
-    return { posts: out, more: false };
+    return { posts: out, more: out.length < 200 || f.mode !== 'para_voce' };
   }
 
   const [catalog, hoods, { posts, more }] = await Promise.all([getCatalog(), getNeighborhoods(city.id), loadPosts()]);
   const catName = catalog.find((c) => c.slug === f.category)?.name;
   const hoodName = hoods.find((n) => n.id === f.neighborhood)?.name;
+  const place = hoodName ?? city.name;
   const publishHref = (tipo: string) => `/publicar?tipo=${tipo}${f.category ? `&categoria=${f.category}` : ''}`;
-  const gated = (href: string) => (user ? href : `/entrar?motivo=publicar&next=${encodeURIComponent(href)}`);
 
   return (
     <div className="space-y-4" data-testid="home-posts">
+      <nav aria-label="Como ver o feed" className="feed-modes" data-testid="feed-modes">
+        {FEED_MODES.map((m) => (
+          <Link key={m.key} href={feedHref(f, { mode: m.key })} scroll={false} className="feed-mode"
+            aria-current={f.mode === m.key ? 'page' : undefined} data-testid={`modo-${m.key}`}>{m.label}</Link>
+        ))}
+      </nav>
       <nav aria-label="Tipo de publicação" className="chips-row" data-testid="feed-tabs">
         <Link href={feedHref(f, { kind: null })} className="qchip" aria-current={!f.kind ? 'page' : undefined} scroll={false}>Todos</Link>
-        <Link href={user ? feedHref(f, { following: !f.following }) : `/entrar?motivo=seguir&next=${encodeURIComponent('/?seguindo=1')}`}
-          className="qchip" aria-current={f.following ? 'page' : undefined} aria-pressed={f.following} scroll={false} data-testid="tab-following">Quem eu sigo</Link>
         {POST_KINDS.map((k) => (
           <Link key={k.key} href={feedHref(f, { kind: k.key })} className="qchip" aria-current={f.kind === k.key ? 'page' : undefined} scroll={false}>{k.plural}</Link>
         ))}
@@ -59,6 +61,7 @@ export async function CommunityFeed({ sp, city, userId }: {
         <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Filtrar por categoria e bairro</summary>
         <form method="get" action="/" className="grid gap-2 border-t border-line p-3 sm:grid-cols-[1fr_1fr_auto]" aria-label="Filtrar publicações">
           {f.kind && <input type="hidden" name="tipo" value={f.kind} />}
+          {f.mode !== 'para_voce' && <input type="hidden" name="aba" value={FEED_MODES.find((m) => m.key === f.mode)!.param!} />}
           <div>
             <label htmlFor="f-cat" className="label text-sm">Categoria</label>
             <select id="f-cat" name="categoria" className="input" defaultValue={f.category ?? ''}>
@@ -81,45 +84,41 @@ export async function CommunityFeed({ sp, city, userId }: {
           <span className="font-semibold text-stone-700">Filtros:</span>
           {f.kind && <Link href={feedHref(f, { kind: null })} className="filter-chip" aria-label={`Tirar filtro ${KIND_LABEL[f.kind]}`}>{KIND_LABEL[f.kind]} ✕</Link>}
           {catName && <Link href={feedHref(f, { category: null })} className="filter-chip" aria-label={`Tirar filtro ${catName}`}>{catName} ✕</Link>}
-          {f.following && <Link href={feedHref(f, { following: false })} className="filter-chip" aria-label="Tirar filtro Quem eu sigo">Quem eu sigo ✕</Link>}
           {hoodName && <Link href={feedHref(f, { neighborhood: null })} className="filter-chip" aria-label={`Tirar filtro ${hoodName}`}>{hoodName} ✕</Link>}
-          <Link href="/" className="font-semibold text-brand-700 underline">Limpar filtros</Link>
+          <Link href={feedHref(f, { kind: null, category: null, neighborhood: null })} className="font-semibold text-brand-700 underline">Limpar filtros</Link>
         </div>
       )}
 
       <section aria-labelledby="feed-titulo" className="space-y-4" id="feed">
-        <h2 id="feed-titulo" className="sr-only">Publicações da comunidade</h2>
+        <h2 id="feed-titulo" className="sr-only">Publicações</h2>
         {posts.map((p) => (
-          <PostCard key={p.id} post={p} viewerId={user?.id ?? null} message={generalMessage(p.service ?? p.category ?? 'um serviço', hoodName ?? city.name, false)} />
+          <PostCard key={p.id} post={p} viewerId={userId} message={generalMessage(p.service ?? p.category ?? 'um serviço', place, false)} />
         ))}
-        {more && (
-          <Link href={feedHref(f, { pages: pages + 1 })} scroll={false} className="btn-outline w-full" data-testid="load-more"
-            data-cursor={posts.length ? encodeCursor(posts[posts.length - 1]) : undefined}>Carregar mais</Link>
+        {posts.length > 0 && (
+          <FeedMore query={feedQuery(f)} cursor={more ? nextCursor(f.mode, posts, 0) : null} place={place} viewerId={userId}
+            fallbackHref={feedHref(f, { pages: pages + 1 })} />
         )}
-        {posts.length > 0 && !more && (
-          <p className="feed-end" data-testid="feed-end">Você está em dia. Vai lá viver o seu dia.</p>
-        )}
-        {!posts.length && f.following && (
+        {!posts.length && f.mode === 'seguindo' && !filtered && (
           <div className="post p-5 text-stone-700" data-testid="feed-empty-following">
-            <p className="font-bold text-stone-900">Você ainda não segue ninguém por aqui</p>
-            <p className="mt-1">Abra o perfil de um profissional e toque em Seguir. Os trabalhos dele aparecem nesta aba.</p>
-            <Link href={feedHref(f, { following: false })} className="btn-primary mt-3 min-h-11 px-4">Ver toda a comunidade</Link>
+            <p className="font-bold text-stone-900">Ninguém para acompanhar por aqui ainda</p>
+            <p className="mt-1">Aqui aparecem as publicações de quem você segue e das suas conexões. Abra o perfil de um profissional e toque em Seguir, ou conecte-se com quem você conhece.</p>
+            <Link href={feedHref(f, { mode: 'para_voce' })} className="btn-primary mt-3 min-h-11 px-4">Ver Para você</Link>
           </div>
         )}
-        {!posts.length && filtered && !f.following && (
+        {!posts.length && filtered && (
           <div className="post p-5 text-stone-700" data-testid="feed-empty-filter">
             <p>Nenhuma publicação com esses filtros ainda.</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/" className="btn-primary min-h-11 px-4">Tirar os filtros</Link>
-              <Link href={gated(publishHref('pedido'))} className="btn-outline min-h-11 px-4">Pedir uma indicação</Link>
+              <Link href={feedHref(f, { kind: null, category: null, neighborhood: null })} className="btn-primary min-h-11 px-4">Tirar os filtros</Link>
+              <Link href={publishHref('pedido')} className="btn-outline min-h-11 px-4">Pedir uma indicação</Link>
             </div>
           </div>
         )}
-        {!posts.length && !filtered && (
+        {!posts.length && !filtered && f.mode !== 'seguindo' && (
           <div className="post p-5 text-stone-700" data-testid="feed-empty">
             <p className="text-lg font-bold text-stone-900">A comunidade está começando</p>
             <p className="mt-1">Seja a primeira pessoa a mostrar um trabalho ou pedir uma indicação em {city.name}.</p>
-            <Link href={gated('/publicar')} className="btn-primary mt-3 min-h-11 px-4">Criar publicação</Link>
+            <Link href="/criar" className="btn-primary mt-3 min-h-11 px-4">Criar publicação</Link>
           </div>
         )}
       </section>
