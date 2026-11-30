@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao' | 'versiculo' | 'erro_app' | 'nivel' | 'mostrar_trabalho'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao' | 'versiculo' | 'erro_app' | 'nivel' | 'mostrar_trabalho' | 'curtida_comentario' | 'compartilhou'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
@@ -19,6 +19,8 @@ function line(n: Row, actor: string): { text: string; href: string } {
   switch (n.kind) {
     case 'reacao': return { text: `${actor} reagiu com “${isReaction(n.data.reacao) ? REACTIONS.find((r) => r.key === n.data.reacao)!.label : 'Valeu'}” à sua publicação.`, href: post };
     case 'comentario': return { text: `${actor} comentou na sua publicação.`, href: `${post}#comentarios` };
+    case 'curtida_comentario': return { text: `${actor} curtiu seu comentário.`, href: `${post}#comentarios` };
+    case 'compartilhou': return { text: `${actor} compartilhou sua publicação.`, href: uuid(n.data.share) ? `/comunidade/${n.data.share}` : post };
     case 'resposta': return { text: `${actor} respondeu ao seu comentário.`, href: `${post}#comentarios` };
     case 'seguiu': return { text: `${actor} começou a seguir você.`, href: '/painel' };
     case 'marcado': return { text: `${actor} marcou você num trabalho. Confirme e avalie o serviço.`, href: /^[0-9a-f]{32}$/.test(n.data.token ?? '') ? `/avaliar/${n.data.token}` : post };

@@ -435,3 +435,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Foto da conta: qualquer pessoa põe a foto em Perfil; só na própria pasta e no padrão `uid/member-uuid.webp`; aparece no topo e nas publicações. Excluir a conta apaga a foto.
 - "O que você quer compartilhar hoje?" abre a folha com 8 formas de publicar no feed e mais Momento, Encontro e Evento; o (+) Criar mostra as mesmas opções.
 - Atualização do banco `2026-12-11-feed-v5.sql` aplica sem erro depois de `2026-12-10-destaques-niveis.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 39 (30/11/2026): V5, Fase 1, entrega 3: curtir comentário e compartilhar no Próximo
+
+- Unidade 42/42, integração 106/106 (3 novos em `interacoes-v5.test.ts`), e2e 214/214 (computador e celular; 3 cenários novos em `v5-interacoes.spec.ts`).
+- Curtir comentário: uma vez por pessoa, só em comentário visível de publicação que a pessoa pode ver; tirar e curtir de novo não repete o aviso; bloqueio impede; limite de 120 por hora; sem pontos. Sem conta, `comment_likes` não abre.
+- Compartilhar no Próximo: só publicações públicas e fora de comunidades, nunca a própria, nunca de quem está bloqueado (nos dois sentidos); uma vez por pessoa; compartilhar um compartilhamento aponta para o original; sai como Dia a dia (Público ou Só conexões), conta no limite de publicações; 20 por hora; o original não pode ser trocado depois.
+- O original é lido de novo com os direitos de quem vê: se for apagado ou ficar só para conexões, o compartilhamento mostra "Esta publicação não está mais disponível" sem o conteúdo. Publicação só para conexões oferece apenas o link.
+- Contagem de compartilhamentos no card (`share_counts`, só números); aviso "compartilhou sua publicação" e "curtiu seu comentário" no sino.
+- Atualização do banco `2026-12-12-interacoes.sql` aplica sem erro depois de `2026-12-11-feed-v5.sql`, e pode ser aplicada de novo sem erro.

@@ -268,6 +268,62 @@ export async function addComment(_: Result | undefined, form: FormData): Promise
   return { ok: true };
 }
 
+/** Curte ou tira a curtida de um comentário (sem pontos; o autor do comentário recebe um aviso uma vez só). */
+export async function toggleCommentLike(commentId: number, on: boolean): Promise<Result> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true };
+  if (!Number.isInteger(commentId) || commentId <= 0) return { message: 'Comentário inválido.' };
+  if (!on) {
+    await supabase.from('post_comment_likes').delete().eq('comment_id', commentId).eq('user_id', user.id);
+    return { ok: true };
+  }
+  const { error } = await supabase.from('post_comment_likes').insert({ comment_id: commentId, user_id: user.id });
+  if (error && error.code !== '23505') {
+    return { message: error.code === '54000' ? 'Muitas curtidas em pouco tempo. Aguarde um pouco.' : 'Não foi possível curtir.' };
+  }
+  return { ok: true };
+}
+
+const ShareInput = z.object({
+  postId: z.string().uuid(),
+  body: z.string().max(POST_LIMITS.body),
+  audience: z.enum(['publico', 'conexoes']),
+});
+
+/**
+ * Compartilha uma publicação no próprio feed, com um texto opcional. Só públicas e fora de comunidades;
+ * o original é mostrado com os direitos de quem vê, então o compartilhamento nunca abre o que é restrito.
+ */
+export async function sharePost(raw: { postId: string; body: string; audience: 'publico' | 'conexoes' }): Promise<Result> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true, message: 'Entre para compartilhar.' };
+  const parsed = ShareInput.safeParse(raw);
+  if (!parsed.success) return { message: 'Confira o texto e tente de novo.' };
+  const body = parsed.data.body.trim();
+  const promise = forbiddenPromise(body);
+  if (promise) return { message: promise };
+  const { data: existing } = await supabase.from('posts').select('id').eq('author_id', user.id).eq('shared_post_id', parsed.data.postId)
+    .eq('status', 'publicado').maybeSingle();
+  if (existing) return { ok: true, id: existing.id, message: 'Você já compartilhou esta publicação.' };
+  const { data: post, error } = await supabase.from('posts').insert({
+    author_id: user.id, kind: 'dia_a_dia', body, audience: parsed.data.audience, shared_post_id: parsed.data.postId,
+  }).select('id').single();
+  if (error || !post) {
+    if (error?.code === '54000') return { message: error.message.includes('compartilhamentos') ? 'Muitos compartilhamentos em pouco tempo. Aguarde um pouco.' : 'Limite de 10 publicações por dia.' };
+    if (error?.code === '23505') return { ok: true, message: 'Você já compartilhou esta publicação.' };
+    if (error?.code === '23514' && error.message) {
+      if (error.message.includes('nome público')) return { message: 'Informe seu nome público no seu perfil para compartilhar.' };
+      return { message: error.message.replace(/\.$/, '') + '.' };
+    }
+    return { message: 'Não foi possível compartilhar. Tente novamente.' };
+  }
+  refresh(post.id);
+  revalidatePath(`/comunidade/${parsed.data.postId}`);
+  return { ok: true, id: post.id };
+}
+
 /** O autor do comentário corrige o texto. */
 export async function editComment(commentId: number, postId: string, body: string): Promise<Result> {
   const supabase = await createClient();

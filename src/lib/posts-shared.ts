@@ -42,11 +42,19 @@ export interface PostView {
   clientReview: ClientReview | null;
   product?: PostProduct | null;
   lastComment: { name: string; body: string } | null;
+  /** Quantas vezes foi compartilhada no Próximo. */
+  shares?: number;
+  /** Pode ser compartilhada no Próximo (pública e fora de comunidade). */
+  shareable?: boolean;
+  /** Compartilhamento: id do original e o original como quem vê pode ver (null = não está mais disponível). */
+  sharedOf?: string | null;
+  shared?: PostView | null;
 }
 export interface CommentView {
   id: number; parentId: number | null; authorId: string; name: string; body: string; createdAt: string; editedAt: string | null;
   status: 'visivel' | 'oculto' | 'removido';
   provider: { slug: string; name: string; service: string | null } | null;
+  likes?: number; liked?: boolean;
 }
 
 export const POST_KINDS: { key: PostKind; label: string; plural: string; cta: string; hint: string }[] = [
