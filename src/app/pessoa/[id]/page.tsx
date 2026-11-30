@@ -5,6 +5,8 @@ import { Avatar } from '@/components/Avatar';
 import { PostCard } from '@/components/PostCard';
 import { ConnectButtons } from '@/components/social/ConnectButtons';
 import { getPilotCity, getUser } from '@/lib/data';
+import { HighlightsBar } from '@/components/HighlightsBar';
+import { getHighlights } from '@/lib/stories';
 import { getPosts } from '@/lib/posts';
 import { getMemberCard } from '@/lib/social';
 import { generalMessage } from '@/lib/whatsapp';
@@ -20,7 +22,8 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
   if (!user) redirect(`/entrar?next=${encodeURIComponent(`/pessoa/${id}`)}`);
   const card = await getMemberCard(id);
   if (!card) notFound();
-  const [posts, city] = await Promise.all([card.state === 'bloqueado' ? Promise.resolve([]) : getPosts({ author: id, limit: 20 }), getPilotCity()]);
+  const [posts, city, highlights] = await Promise.all([card.state === 'bloqueado' ? Promise.resolve([]) : getPosts({ author: id, limit: 20 }), getPilotCity(),
+    card.state === 'bloqueado' ? Promise.resolve([]) : getHighlights(id)]);
   const since = new Date(card.since).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Campo_Grande' });
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -48,6 +51,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
           <p className="text-sm text-stone-600">Mensagens ficam liberadas depois que vocês se conectam.</p>
         )}
       </header>
+      <HighlightsBar ownerId={card.id} highlights={highlights} />
       {posts.length > 0 && (
         <section aria-labelledby="pp-t" className="space-y-3">
           <h2 id="pp-t" className="text-xl">Publicações</h2>

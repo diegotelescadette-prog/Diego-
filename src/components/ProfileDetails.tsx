@@ -19,8 +19,8 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  * Perfil no estilo rede profissional: capa, foto, título com os serviços, selos, números, ações e abas.
  * Sem `tabHref` (prévia do painel), mostra todas as seções em sequência.
  */
-export function ProfileDetails({ p, actions, stats, tab, tabHref, publications }: {
-  p: ProfileView; actions?: React.ReactNode; stats?: ProfileStats;
+export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, highlights }: {
+  p: ProfileView; actions?: React.ReactNode; stats?: ProfileStats; highlights?: React.ReactNode;
   tab?: ProfileTab; tabHref?: (t: ProfileTab) => string; publications?: React.ReactNode;
 }) {
   const others = p.services.filter((s) => s.id !== p.main_service?.id);
@@ -107,6 +107,7 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications }
         )}
         {actions && <div className="pf-actions">{actions}</div>}
       </div>
+      {highlights}
 
       {tabs.length > 0 && (
         <nav aria-label="Seções do perfil" className="pf-tabs">

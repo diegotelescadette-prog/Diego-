@@ -17,6 +17,8 @@ import { createClient } from '@/lib/supabase/server';
 import { generalMessage } from '@/lib/whatsapp';
 import { PostCard } from '@/components/PostCard';
 import { getPosts } from '@/lib/posts';
+import { HighlightsBar } from '@/components/HighlightsBar';
+import { getHighlights } from '@/lib/stories';
 import { STATUS_LABEL } from '@/lib/types';
 import { getRecommendations } from '@/lib/recommendations';
 import { RecommendBlock } from '@/components/recommendations/RecommendBlock';
@@ -66,6 +68,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   const card = user && !isOwner ? await getMemberCard(p.id) : null;
   const rec = user && p.status === 'published' ? await getRecommendations(p.id) : null;
   const posts = p.status === 'published' ? await getPosts({ author: p.id, limit: 20 }) : [];
+  const highlights = user && (p.status === 'published' || isOwner) ? await getHighlights(p.id) : [];
   // Número de pessoas que salvaram: só a contagem, lida pelo servidor (a lista de favoritos é privada).
   const saved = p.status === 'published'
     ? (await createAdminClient().from('favorites').select('provider_id', { count: 'exact', head: true }).eq('provider_id', p.id)).count ?? 0
@@ -134,7 +137,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
       {isOwner && p.status === 'published' && (
         <p className="rounded-xl bg-brand-50 p-3 text-brand-900">É assim que os clientes veem seu perfil. <Link className="underline" href="/painel">Voltar ao painel</Link></p>
       )}
-      <ProfileDetails p={p} actions={actions} stats={p.status === 'published' ? stats : undefined} tab={tab} tabHref={tabHref}
+      <ProfileDetails p={p} highlights={highlights.length ? <HighlightsBar ownerId={p.id} highlights={highlights} /> : null} actions={actions} stats={p.status === 'published' ? stats : undefined} tab={tab} tabHref={tabHref}
         publications={posts.length > 0 ? (
           <div className="space-y-4">
             <h2 className="sr-only">Publicações</h2>
