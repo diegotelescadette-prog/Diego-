@@ -30,3 +30,24 @@ test('dono vê as contas, bane com motivo e desfaz; outra conta não abre', asyn
   await enter(o, '/admin/contas', 'cliente');
   await expect(o.getByTestId('acesso-restrito')).toBeVisible();
 });
+
+test('admin vê os números de cada área; dono baixa a planilha de contas e o download fica no histórico', async ({ page, browser }) => {
+  await enter(page, '/admin', 'admin');
+  const nums = page.getByTestId('numeros');
+  await expect(nums.getByRole('heading', { name: 'Números de cada área' })).toBeVisible();
+  await expect(nums.getByTestId('num-Contas novas').getByTestId('num-total')).not.toHaveText('0');
+  await page.goto('/admin/contas?f=novas_7');
+  await expect(page.getByTestId('contas-planilha')).toHaveAttribute('href', '/admin/contas/planilha?f=novas_7');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.goto('/admin/contas').then(() => page.getByTestId('contas-planilha').click())]);
+  expect(dl.suggestedFilename()).toMatch(/^contas-\d{4}-\d{2}-\d{2}\.csv$/);
+  const text = await (await import('node:fs/promises')).readFile((await dl.path())!, 'utf8');
+  expect(text.split('\r\n')[0]).toBe('﻿Nome;Nome público;E-mail;Cadastro;Último acesso;E-mail confirmado;Prestador;Admin;Banida até;Motivo do banimento');
+  expect(text).toContain('lojista@demo.resolveaqui.test');
+  await page.goto('/admin?aba=historico');
+  await expect(page.getByText('Baixou planilha de contas').first()).toBeVisible();
+
+  const o = await (await browser.newContext()).newPage();
+  await enter(o, '/admin', 'cliente');
+  const r = await o.request.get('/admin/contas/planilha');
+  expect(r.status()).toBe(403);
+});

@@ -38,9 +38,12 @@ export default async function Contas({ searchParams }: { searchParams: Promise<{
     <div className="mx-auto max-w-4xl space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-extrabold">Contas</h1>
-        <Link href="/admin?aba=historico" className="text-sm font-semibold text-brand-700 hover:underline">Ver histórico</Link>
+        <p className="flex flex-wrap gap-3 text-sm font-semibold">
+          <a href={`/admin/contas/planilha${href({}).replace('/admin/contas', '')}`} className="text-brand-700 hover:underline" data-testid="contas-planilha" download>Baixar planilha</a>
+          <Link href="/admin?aba=historico" className="text-brand-700 hover:underline">Ver histórico</Link>
+        </p>
       </div>
-      <p className="text-sm text-stone-600">Só a sua conta abre esta área. Telefone e documentos não aparecem aqui.</p>
+      <p className="text-sm text-stone-600">Só a sua conta abre esta área. Telefone e documentos não aparecem aqui. A planilha segue a busca e o filtro escolhidos, e cada download fica no histórico.</p>
       {sp.msg && <p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-900" data-testid="contas-msg">{sp.msg}</p>}
       <form method="get" action="/admin/contas" role="search" className="flex flex-wrap gap-2">
         <label htmlFor="cq" className="sr-only">Buscar por nome ou e-mail</label>
