@@ -18,7 +18,7 @@ test('área pelo caminho e barra principal em todas as telas', () => {
 });
 
 test('barra principal: cinco itens, sem repetição, Perfil leva ao login para visitante', () => {
-  assert.deepEqual(mainItems(visitor).map((i) => i.label), ['Início', 'Comunidade', 'Criar', 'Agenda', 'Perfil']);
+  assert.deepEqual(mainItems(visitor).map((i) => i.label), ['Início', 'Rede', 'Criar', 'Descobrir', 'Perfil']);
   assert.equal(mainItems(visitor).at(-1)!.href, '/entrar');
   assert.equal(mainItems(provider).at(-1)!.href, '/perfil');
   assert.equal(new Set(mainItems(provider).map((i) => i.href)).size, 5);
@@ -30,6 +30,7 @@ test('Perfil reúne os atalhos; painel e administração conforme a conta', () =
   assert.ok(!ids(client).includes('perfil-admin'));
   assert.equal(profileLinks(client).find((i) => i.testid === 'perfil-painel')!.href, '/sou-prestador');
   assert.equal(profileLinks(provider).find((i) => i.testid === 'perfil-painel')!.href, '/painel');
+  assert.equal(profileLinks(client)[0].href, '/agenda'); // a Agenda fica no topo do Perfil
   assert.ok(ids(adm).includes('perfil-admin'));
   assert.equal(new Set(profileLinks(adm).map((i) => i.href)).size, profileLinks(adm).length);
 });
@@ -47,12 +48,18 @@ test('abas por área: prestador e admin só para quem tem permissão; sem atalho
 test('item ativo: exato, prefixo e seção do admin', () => {
   const main = mainItems(provider);
   assert.equal(activeHref(main, '/'), '/');
-  assert.equal(activeHref(main, '/hoje'), '/');
-  assert.equal(activeHref(main, '/agendar/trocar-chuveiro'), '/');
-  assert.equal(activeHref(main, '/p/carlos-demo'), '/');
-  assert.equal(activeHref(main, '/comunidade/abc'), '/comunidade');
+  assert.equal(activeHref(main, '/hoje'), '/descobrir');
+  assert.equal(activeHref(main, '/agendar/trocar-chuveiro'), '/descobrir');
+  assert.equal(activeHref(main, '/p/carlos-demo'), '/descobrir');
+  assert.equal(activeHref(main, '/vagas/abc'), '/descobrir');
+  assert.equal(activeHref(main, '/comunidade/abc'), '/');
+  assert.equal(activeHref(main, '/momentos/abc'), '/');
   assert.equal(activeHref(main, '/publicar'), '/criar');
-  assert.equal(activeHref(main, '/pedidos/abc'), '/agenda');
+  assert.equal(activeHref(main, '/conexoes'), '/rede');
+  assert.equal(activeHref(main, '/mensagens/abc'), '/rede');
+  assert.equal(activeHref(main, '/comunidades/vila'), '/rede');
+  assert.equal(activeHref(main, '/pedidos/abc'), '/perfil');
+  assert.equal(activeHref(main, '/agenda'), '/perfil');
   assert.equal(activeHref(main, '/perfil'), '/perfil');
   const pro = navItems('prestador', provider);
   assert.equal(activeHref(pro, '/painel'), '/painel');
@@ -74,11 +81,11 @@ test('filtros do feed: leitura segura, URL que mantém a seleção e cursor est�
   assert.deepEqual(readFilters({ tipo: 'pedido', categoria: 'eletrica-e-climatizacao', bairro: '12' }), { kind: 'pedido', category: 'eletrica-e-climatizacao', neighborhood: 12, following: false });
   assert.deepEqual(readFilters({ tipo: 'x', categoria: '<script>', bairro: '-1' }), { kind: null, category: null, neighborhood: null, following: false });
   const f = readFilters({ tipo: 'trabalho', bairro: '3' });
-  assert.equal(feedHref(f), '/comunidade?tipo=trabalho&bairro=3');
-  assert.equal(feedHref(f, { pages: 2 }), '/comunidade?tipo=trabalho&bairro=3&pagina=2');
-  assert.equal(feedHref(f, { kind: null, neighborhood: null }), '/comunidade');
+  assert.equal(feedHref(f), '/?tipo=trabalho&bairro=3');
+  assert.equal(feedHref(f, { pages: 2 }), '/?tipo=trabalho&bairro=3&pagina=2');
+  assert.equal(feedHref(f, { kind: null, neighborhood: null }), '/');
   assert.equal(readFilters({ seguindo: '1' }).following, true);
-  assert.equal(feedHref(readFilters({ seguindo: '1' })), '/comunidade?seguindo=1');
+  assert.equal(feedHref(readFilters({ seguindo: '1' })), '/?seguindo=1');
   const c = encodeCursor({ createdAt: '2026-11-25T19:00:00.123456+00:00', id: '5cdbd068-4211-4ce4-8c9b-d0a9c883cf93' });
   assert.deepEqual(decodeCursor(c), { before: '2026-11-25T19:00:00.123456+00:00', beforeId: '5cdbd068-4211-4ce4-8c9b-d0a9c883cf93' });
   assert.equal(decodeCursor('lixo'), null);

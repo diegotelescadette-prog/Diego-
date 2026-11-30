@@ -8,7 +8,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
 import { AutoTheme } from '@/components/AutoTheme';
-import { getIsAdmin, getUser } from '@/lib/data';
+import { getIsAdmin, getUser, photoUrl } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { APP_NAME, PILOT_TAGLINE } from '@/config/brand';
 
@@ -48,16 +48,20 @@ async function unreadMessages(userId: string | undefined) {
   return Number(data ?? 0);
 }
 
-async function hasOwnProfile(userId: string | undefined) {
-  if (!userId) return false;
+/** Perfil de prestador (se tem), nome público e foto de quem está usando, para o topo. */
+async function whoAmI(userId: string | undefined) {
+  if (!userId) return { hasProfile: false, name: null, photo: null };
   const supabase = await createClient();
-  const { data } = await supabase.from('provider_profiles').select('id').eq('id', userId).maybeSingle();
-  return !!data;
+  const [{ data: prof }, { data: nm }] = await Promise.all([
+    supabase.from('provider_profiles').select('id, display_name, photo_path').eq('id', userId).maybeSingle(),
+    supabase.from('member_names').select('name').eq('user_id', userId).maybeSingle(),
+  ]);
+  return { hasProfile: !!prof, name: (nm?.name ?? prof?.display_name ?? '').trim() || null, photo: photoUrl(prof?.photo_path) };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  const [isAdmin, hasProfile, unread, unreadMsgs, jar] = await Promise.all([getIsAdmin(), hasOwnProfile(user?.id), unreadCount(user?.id), unreadMessages(user?.id), cookies()]);
+  const [isAdmin, me, unread, unreadMsgs, jar] = await Promise.all([getIsAdmin(), whoAmI(user?.id), unreadCount(user?.id), unreadMessages(user?.id), cookies()]);
   const tema = jar.get('tema')?.value === 'escuro' ? 'escuro' : jar.get('tema')?.value === 'claro' ? 'claro' : 'auto';
   const footer = (
     <footer className="border-t border-line bg-paper">
@@ -82,7 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="flex min-h-dvh flex-col">
         {tema === 'auto' && <AutoTheme />}
-        <AppShell viewer={{ loggedIn: !!user, hasProfile, isAdmin, email: user?.email ?? null, unread, unreadMsgs }} footer={footer}>
+        <AppShell viewer={{ loggedIn: !!user, hasProfile: me.hasProfile, isAdmin, email: user?.email ?? null, unread, unreadMsgs, name: me.name, photo: me.photo }} footer={footer}>
           {children}
         </AppShell>
       </body>

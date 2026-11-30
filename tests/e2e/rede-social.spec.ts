@@ -98,7 +98,7 @@ test('momentos: publica uma foto, aparece na faixa e quem vê tira o anel de nov
   await page.goto('/entrar');
   await login(page, demoEmail('cliente'));
   await expect(page).not.toHaveURL(/entrar/);
-  await page.goto('/comunidade');
+  await page.goto('/');
   await page.getByTestId('story-mine').click();
   await expect(page).toHaveURL(/\/momentos\/novo/);
   await page.getByTestId('story-photo').setInputFiles([{ name: 'momento.png', mimeType: 'image/png', buffer: await photo() }]);
@@ -113,13 +113,13 @@ test('momentos: publica uma foto, aparece na faixa e quem vê tira o anel de nov
   await other.goto('/entrar');
   await login(other, demoEmail('prestador-carlos'));
   await expect(other).not.toHaveURL(/entrar/);
-  await other.goto('/comunidade');
+  await other.goto('/');
   const ring = other.getByTestId('story-author').filter({ hasText: 'Ana' });
   await expect(ring).toHaveAttribute('aria-label', /novos/);
   await ring.click();
   await expect(other.getByTestId('story-viewer')).toContainText('Café antes de começar');
   await other.waitForLoadState('networkidle');
-  await other.goto('/comunidade');
+  await other.goto('/');
   await expect(other.getByTestId('story-author').filter({ hasText: 'Ana' })).not.toHaveAttribute('aria-label', /novos/);
   await ctx.close();
 

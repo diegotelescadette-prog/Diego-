@@ -26,7 +26,7 @@ test('indicar um profissional com recado, trocar e retirar', async ({ page }) =>
 });
 
 test('quem tem conexão que indicou vê na Início e no perfil', async ({ page }) => {
-  await enter(page, '/', 'contratante');
+  await enter(page, '/descobrir', 'contratante');
   const sec = page.getByTestId('home-indicados');
   await expect(sec.getByRole('heading', { name: 'Indicados pela sua rede' })).toBeVisible();
   await expect(sec.getByTestId('home-indicado')).toHaveCount(2);

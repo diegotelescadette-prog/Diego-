@@ -6,13 +6,13 @@ test.beforeAll(async () => { await reseed(); });
 test.afterAll(async () => { await reseed(); });
 
 test('navegação: destaca o item em uso, navega com teclado, Criar e Perfil reúnem os atalhos', async ({ page, isMobile }) => {
-  await page.goto('/entrar?next=/comunidade');
+  await page.goto('/entrar?next=/rede');
   await login(page, demoEmail('prestador-carlos'));
-  await expect(page).toHaveURL(/\/comunidade$/);
+  await expect(page).toHaveURL(/\/rede$/);
   const nav = page.getByRole('navigation', { name: isMobile ? 'Navegação rápida' : 'Principal' });
-  await expect(nav.getByRole('link', { name: 'Comunidade' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Rede' })).toHaveAttribute('aria-current', 'page');
   if (!isMobile) {
-    await nav.getByRole('link', { name: 'Comunidade' }).focus();
+    await nav.getByRole('link', { name: 'Rede' }).focus();
     await page.keyboard.press('Tab');
     await expect(nav.getByRole('link', { name: 'Criar' })).toBeFocused();
     await page.keyboard.press('Enter');
@@ -25,7 +25,7 @@ test('navegação: destaca o item em uso, navega com teclado, Criar e Perfil re�
   await nav.getByRole('link', { name: 'Perfil' }).click();
   await expect(page).toHaveURL(/\/perfil$/);
   const links = page.getByTestId('perfil-links');
-  for (const t of ['Minha conta', 'Meus pedidos', 'Meu currículo', 'Minhas candidaturas', 'Minhas vagas', 'Meu painel de prestador', 'Minha loja', 'Favoritos e salvos']) {
+  for (const t of ['Minha agenda', 'Minha conta', 'Meus pedidos', 'Meu currículo', 'Minhas candidaturas', 'Minhas vagas', 'Meu painel de prestador', 'Minha loja', 'Favoritos e salvos']) {
     await expect(links.getByRole('link', { name: new RegExp(t) })).toBeVisible();
   }
   await expect(links.getByRole('link', { name: /Administração/ })).toHaveCount(0);

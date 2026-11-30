@@ -21,6 +21,25 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   await expect(foto).toHaveAttribute('alt', /Céu|Pôr do sol/);
   await expect.poll(() => foto.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   await expect(page.getByTestId('foto-credito')).toHaveAttribute('href', /commons\.wikimedia\.org/);
+  // V5: a Início é o feed. Campo "O que você quer compartilhar hoje?" leva ao Criar, com todas as opções
+  const feed = page.getByTestId('home-feed');
+  await expect(page.getByTestId('home-compose')).toHaveAttribute('href', '/criar');
+  await expect(page.getByTestId('home-compose')).toContainText('O que você quer compartilhar hoje?');
+  await expect(page.getByTestId('stories-bar')).toBeVisible();
+  expect(await feed.getByTestId('post').count()).toBeGreaterThanOrEqual(2);
+  await expect(feed.getByTestId('feed-tabs')).toBeVisible();
+  await expect(feed.getByTestId('client-review').first()).toContainText('5 de 5');
+  await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
+  // os seis botões e a busca de serviços saíram da Início e foram para o Descobrir
+  await expect(page.getByTestId('home-grid')).toHaveCount(0);
+  await expect(page.getByTestId('next-meeting')).toHaveCount(0);
+  // topo: busca, mensagens, notificações e a foto de quem está usando
+  await expect(page.getByTestId('top-me')).toHaveAttribute('href', '/perfil');
+  await expect(page.getByTestId('inbox-link')).toBeVisible();
+  await expect(page.getByTestId('bell')).toBeVisible();
+
+  await page.goto('/descobrir');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Descobrir Campo Grande');
   // grade de seis botões, igual para todas as contas: 2 colunas no celular, 3 no computador
   const tiles = page.getByTestId('home-grid').getByRole('link');
   await expect(tiles).toHaveText([/Preciso de um serviço/, /Ofereço meus serviços/, /Procuro emprego/, /Ofereço uma vaga/, /Comércio/, /Comunidade/]);
@@ -29,24 +48,16 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   expect(new Set(tops).size).toBe(isMobile ? 3 : 2);
   for (const t of await tiles.all()) expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByTestId('cta-hoje')).toHaveText(/Preciso para hoje/);
-  // a busca de serviços fica logo abaixo do topo, e embaixo vem o feed da comunidade, como numa rede social
   await expect(page.getByTestId('home-search').getByLabel('Buscar serviço ou profissional')).toBeVisible();
-  await expect(page.getByTestId('most-requested')).toHaveCount(0);
-  const feed = page.getByTestId('home-feed');
-  await expect(feed.getByTestId('home-compose')).toHaveAttribute('href', '/publicar?tipo=dia_a_dia');
-  expect(await feed.getByTestId('post').count()).toBeGreaterThanOrEqual(2);
-  expect(await feed.getByTestId('post').count()).toBeLessThanOrEqual(10);
-  await expect(feed.getByRole('link', { name: 'Ver tudo' })).toHaveAttribute('href', '/comunidade');
-  await expect(feed.getByTestId('client-review').first()).toContainText('5 de 5');
-  await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
-  // sem compromisso marcado não há agenda; seções sem dados não aparecem
-  await expect(page.getByTestId('next-meeting')).toHaveCount(0);
+  await expect(page.getByTestId('descobrir-vaga').first()).toBeVisible();
+  // seções sem dados não aparecem
   for (const empty of ['Indicados pela sua rede', 'Palestras esta semana', 'Ninguém confirmou ainda hoje', 'Nenhuma vaga aberta agora']) {
     await expect(page.getByText(empty)).toHaveCount(0);
   }
   // sem menu lateral: a mesma navegação na barra inferior (celular) e na superior (computador), sem repetição
   const nav = page.getByRole('navigation', { name: isMobile ? 'Navegação rápida' : 'Principal' });
-  await expect(nav.getByRole('link')).toHaveText(['Início', 'Comunidade', 'Criar', 'Agenda', 'Perfil']);
+  await expect(nav.getByRole('link')).toHaveText(['Início', 'Rede', 'Criar', 'Descobrir', 'Perfil']);
+  await expect(nav.getByRole('link', { name: 'Descobrir' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('aside')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Menu/ })).toHaveCount(0);
   const hrefs = await nav.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')));

@@ -48,6 +48,7 @@ export async function createStory(raw: z.infer<typeof Input>): Promise<StoryResu
     await supabase.from('stories').delete().in('id', old.map((o) => o.id));
   }
   revalidatePath('/comunidade');
+  revalidatePath('/');
   return { ok: true };
 }
 
@@ -63,6 +64,7 @@ export async function deleteStory(storyId: string): Promise<StoryResult> {
   await supabase.from('stories').delete().eq('id', id.data).eq('author_id', user.id);
   await supabase.storage.from('post-media').remove([s.path]);
   revalidatePath('/comunidade');
+  revalidatePath('/');
   return { ok: true };
 }
 
@@ -106,4 +108,5 @@ export async function adminStoryAction(form: FormData) {
   }
   revalidatePath('/admin');
   revalidatePath('/comunidade');
+  revalidatePath('/');
 }

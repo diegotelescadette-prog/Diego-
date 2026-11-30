@@ -7,8 +7,8 @@ test.beforeAll(async () => { await reseed(); });
 
 test('Preciso para hoje: do início ao WhatsApp', async ({ page }) => {
   const wa = await captureWhatsApp(page);
-  await enter(page, '/');
-  await page.getByTestId('cta-hoje').click(); // botão de destaque no topo da tela inicial
+  await enter(page, '/descobrir');
+  await page.getByTestId('cta-hoje').click(); // botão de destaque no Descobrir
   await expect(page).toHaveURL(/\/hoje$/);
   await expect(page.getByRole('heading', { name: 'Preciso para hoje' })).toBeVisible();
   await expect(page.getByText('Campo Grande–MS').first()).toBeVisible();
@@ -110,9 +110,9 @@ test('clique com disponibilidade vencida: avisa, atualiza e mantém serviço e b
 
 test('busca geral: sinônimo, filtro de bairro, contato pelo perfil e favoritos', async ({ page, isMobile }) => {
   const wa = await captureWhatsApp(page);
-  await enter(page, '/', 'cliente');
-  // busca do cabeçalho (computador) ou do topo da comunidade (celular)
-  await page.locator('input[name="q"]:visible').fill('limpar piscina');
+  await enter(page, isMobile ? '/descobrir' : '/', 'cliente');
+  // busca do topo (computador) ou do Descobrir (celular)
+  await page.locator('input[name="q"]:visible').first().fill('limpar piscina');
   await page.keyboard.press('Enter');
   await expect(page.getByText('“limpar piscina” inclui: Piscineiro')).toBeVisible();
   // filtro de bairro (Carandá Bosque) cruza a área declarada; endereço de referência é no Centro
