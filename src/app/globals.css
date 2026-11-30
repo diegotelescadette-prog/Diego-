@@ -402,6 +402,8 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 .dawn > .dawn-photo { object-fit: cover; z-index: -2; }
 .dawn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(20 18 14 / 0.64) 0%, rgb(20 18 14 / 0.36) 45%, rgb(20 18 14 / 0.06) 100%); }
 .dawn > .dawn-text { position: relative; max-width: 30rem; text-shadow: 0 1px 8px rgb(0 0 0 / 0.45); }
+/* Versículo do dia sobre a foto: caixa escura translúcida para o texto branco ficar legível em qualquer céu. */
+.dawn .dawn-verse { margin-top: 10px; max-width: 34rem; border-radius: 16px; padding: 12px 14px; background: rgb(20 18 14 / 0.62); backdrop-filter: blur(2px); text-shadow: none; }
 .dawn > .dawn-credit { position: absolute; right: 12px; bottom: 8px; font-size: 11px; color: #fff; opacity: 0.85; text-decoration: underline; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 @media (min-width: 640px) { .dawn { min-height: 240px; padding: 32px 32px 80px; } }
 

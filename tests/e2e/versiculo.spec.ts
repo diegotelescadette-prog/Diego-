@@ -10,7 +10,8 @@ test('versículo do dia na Início e no sino; desligar em Minha conta tira os do
   const card = page.getByTestId('home-versiculo');
   await expect(card.getByRole('heading', { name: 'Versículo do dia' })).toBeVisible();
   await expect(card.getByTestId('verse-ref')).toHaveText(/^[1-3]? ?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+ \d+:\d+(-\d+)?$/);
-  await expect(card).toContainText('Bíblia Livre');
+  await expect(page.getByTestId('home-dawn').getByTestId('home-versiculo')).toBeVisible();
+  await expect(page.getByTestId('verse-credit')).toContainText('Bíblia Livre');
   await page.goto('/notificacoes');
   await expect(page.getByTestId('notifications')).toContainText('Versículo do dia:');
 
@@ -21,6 +22,7 @@ test('versículo do dia na Início e no sino; desligar em Minha conta tira os do
   await expect(page.getByTestId('verse-pref')).toHaveText('desligado');
   await page.goto('/');
   await expect(page.getByTestId('home-versiculo')).toHaveCount(0);
+  await expect(page.getByTestId('home-dawn')).toContainText('Gente de confiança, perto de você.');
 
   // o envio diário só roda com a chave do agendador
   expect((await request.get('/api/cron/versiculo')).status()).toBe(401);

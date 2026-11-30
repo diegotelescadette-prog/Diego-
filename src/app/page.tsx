@@ -84,21 +84,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <Image src={sky.src} alt={sky.alt} fill priority sizes="(min-width: 1024px) 896px, 100vw" className="dawn-photo" style={{ objectPosition: sky.pos }} />
         <div className="dawn-text">
           <h1 className="text-[32px] leading-tight text-white sm:text-[42px]">{greeting(hour)}{name ? `, ${name}` : ''}.</h1>
-          <p className="mt-1 inline-block rounded-lg bg-[#1c1a17] px-2 py-0.5 text-[17px] font-semibold text-white">Gente de confiança, perto de você.</p>
+          {verse ? (
+            <section id="versiculo" aria-labelledby="ver-t" className="dawn-verse" data-testid="home-versiculo">
+              <h2 id="ver-t" className="text-xs font-bold uppercase tracking-wide text-[#ffc62b]">Versículo do dia</h2>
+              <blockquote className="serif mt-1 text-[19px] leading-snug text-white sm:text-[22px]">“{verse.text}”</blockquote>
+              <p className="mt-1 text-sm font-semibold text-white" data-testid="verse-ref">{verse.ref}</p>
+            </section>
+          ) : (
+            <p className="mt-1 inline-block rounded-lg bg-[#1c1a17] px-2 py-0.5 text-[17px] font-semibold text-white">Gente de confiança, perto de você.</p>
+          )}
         </div>
         <a className="dawn-credit" href={sky.href} target="_blank" rel="noopener noreferrer" data-testid="foto-credito">Foto: {sky.credit}</a>
       </header>
+      {verse && <p className="-mt-6 px-1 text-xs text-stone-500" data-testid="verse-credit">Versículo: {VERSE_CREDIT}. <Link href="/conta#avisos" className="underline">Desligar o versículo</Link></p>}
 
       {user && <InstallApp dismissible />}
 
-      {verse && (
-        <section id="versiculo" aria-labelledby="ver-t" className="card space-y-1 p-4" data-testid="home-versiculo">
-          <h2 id="ver-t" className="text-sm font-semibold text-brand-700">Versículo do dia</h2>
-          <blockquote className="serif text-lg leading-snug text-stone-900">“{verse.text}”</blockquote>
-          <p className="text-sm font-semibold text-stone-700" data-testid="verse-ref">{verse.ref}</p>
-          <p className="text-xs text-stone-500">{VERSE_CREDIT}. <Link href="/conta#avisos" className="underline">Desligar</Link></p>
-        </section>
-      )}
 
       <form action="/buscar" method="get" role="search" data-testid="home-search" aria-label="Buscar serviço">
         <div className="home-search">

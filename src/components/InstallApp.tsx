@@ -41,7 +41,7 @@ export function InstallApp({ dismissible = false }: { dismissible?: boolean }) {
   return (
     <section className="card flex flex-wrap items-center gap-3 p-4" aria-labelledby="instalar-t" data-testid="install-app">
       <img src="/icons/icon-192.png" alt="" width={48} height={48} className="rounded-xl" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-48">
         <h2 id="instalar-t" className="font-bold">{mode === 'done' ? 'App instalado' : 'Instale o app no celular'}</h2>
         <p className="text-sm text-stone-700">
           {mode === 'done' ? 'Procure o ícone na tela inicial.'
@@ -50,7 +50,7 @@ export function InstallApp({ dismissible = false }: { dismissible?: boolean }) {
         </p>
       </div>
       {mode !== 'done' && (
-        <div className="flex gap-2">
+        <div className="flex w-full justify-end gap-2 sm:w-auto">
           {mode === 'prompt' && <button type="button" className="btn-primary min-h-11 px-4" onClick={install} data-testid="install-btn">Instalar</button>}
           {dismissible && <button type="button" className="btn-ghost min-h-11 px-3" onClick={dismiss}>Agora não</button>}
         </div>
