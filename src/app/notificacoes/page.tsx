@@ -10,15 +10,16 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao' | 'versiculo' | 'erro_app' | 'nivel' | 'mostrar_trabalho' | 'curtida_comentario' | 'compartilhou'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao' | 'versiculo' | 'erro_app' | 'nivel' | 'mostrar_trabalho' | 'curtida_comentario' | 'compartilhou' | 'reacao_momento'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
-function line(n: Row, actor: string): { text: string; href: string } {
+function line(n: Row, actor: string, me: string): { text: string; href: string } {
   const post = n.post_id ? `/comunidade/${n.post_id}` : '/notificacoes';
   switch (n.kind) {
     case 'reacao': return { text: `${actor} reagiu com “${isReaction(n.data.reacao) ? REACTIONS.find((r) => r.key === n.data.reacao)!.label : 'Valeu'}” à sua publicação.`, href: post };
     case 'comentario': return { text: `${actor} comentou na sua publicação.`, href: `${post}#comentarios` };
+    case 'reacao_momento': return { text: `${actor} reagiu com “${isReaction(n.data.reacao) ? REACTIONS.find((r) => r.key === n.data.reacao)!.label : 'Valeu'}” ao seu momento.`, href: `/momentos/${me}` };
     case 'curtida_comentario': return { text: `${actor} curtiu seu comentário.`, href: `${post}#comentarios` };
     case 'compartilhou': return { text: `${actor} compartilhou sua publicação.`, href: uuid(n.data.share) ? `/comunidade/${n.data.share}` : post };
     case 'resposta': return { text: `${actor} respondeu ao seu comentário.`, href: `${post}#comentarios` };
@@ -85,7 +86,7 @@ export default async function Notificacoes() {
       {rows.length > 0 ? (
         <ul className="card divide-y divide-line p-2" data-testid="notifications">
           {rows.map((n) => {
-            const t = line(n, (n.actor_id && names.get(n.actor_id)) || 'Alguém');
+            const t = line(n, (n.actor_id && names.get(n.actor_id)) || 'Alguém', user.id);
             return (
               <li key={n.id}>
                 <Link href={t.href} className={`flex items-start gap-3 rounded-xl px-3 py-3 hover:bg-paper${n.read_at ? '' : ' notif-unread'}`} data-testid="notification">

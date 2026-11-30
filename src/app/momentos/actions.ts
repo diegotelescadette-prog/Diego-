@@ -5,6 +5,9 @@ import { createClient } from '@/lib/supabase/server';
 import { hitLimit } from '@/lib/rate-limit';
 import { forbiddenPromise } from '@/lib/verification';
 import { STORY_LIMITS } from '@/lib/stories-shared';
+import { isReaction, type ReactionKind } from '@/lib/posts-shared';
+import { photoUrl } from '@/lib/data';
+import { socialError } from '@/lib/social';
 
 export type StoryResult = { ok?: boolean; message?: string; login?: boolean };
 
@@ -13,6 +16,9 @@ const Input = z.object({
   path: z.string().max(200),
   caption: z.string().max(STORY_LIMITS.caption),
   publicName: z.string().max(60).optional(),
+  audience: z.enum(['publico', 'conexoes']).optional(),
+  overlayText: z.string().max(STORY_LIMITS.overlay).optional(),
+  overlayStyle: z.enum(['claro', 'escuro', 'marca']).optional(),
 });
 
 /** Publica um momento (o arquivo já foi enviado para a pasta da conta). Apaga, de passagem, os arquivos dos seus momentos vencidos. */
@@ -24,7 +30,8 @@ export async function createStory(raw: z.infer<typeof Input>): Promise<StoryResu
   if (!parsed.success || !parsed.data.path.startsWith(`${user.id}/`)) return { message: 'Confira o arquivo e tente de novo.' };
   const p = parsed.data;
   const caption = p.caption.trim();
-  const promise = forbiddenPromise(caption);
+  const overlay = (p.overlayText ?? '').trim();
+  const promise = forbiddenPromise(`${caption} ${overlay}`);
   if (promise) return { message: promise };
   if (p.publicName !== undefined) {
     const n = p.publicName.trim();
@@ -34,7 +41,10 @@ export async function createStory(raw: z.infer<typeof Input>): Promise<StoryResu
   }
   if (!(await hitLimit('story', user.id, 20, 86400))) return { message: 'Muitos momentos hoje. Tente amanhã.' };
 
-  const { error } = await supabase.from('stories').insert({ author_id: user.id, kind: p.kind, path: p.path, caption });
+  const { error } = await supabase.from('stories').insert({
+    author_id: user.id, kind: p.kind, path: p.path, caption,
+    audience: p.audience ?? 'publico', overlay_text: overlay, overlay_style: p.overlayStyle ?? 'claro',
+  });
   if (error) {
     if (error.code === '54000') return { message: 'Limite de 15 momentos por dia.' };
     if (error.code === '23514') return { message: error.message.includes('carinho') ? error.message : 'Informe seu nome público para publicar.' };
@@ -109,4 +119,65 @@ export async function adminStoryAction(form: FormData) {
   revalidatePath('/admin');
   revalidatePath('/comunidade');
   revalidatePath('/');
+}
+
+/** Reage a um momento de outra pessoa (as mesmas 4 reações das publicações); `null` tira a reação. */
+export async function reactStory(storyId: string, reaction: ReactionKind | null): Promise<StoryResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true };
+  const id = z.string().uuid().safeParse(storyId);
+  if (!id.success || (reaction !== null && !isReaction(reaction))) return { message: 'Reação inválida.' };
+  if (reaction === null) {
+    await supabase.from('story_reactions').delete().eq('story_id', id.data).eq('user_id', user.id);
+    return { ok: true };
+  }
+  const { error } = await supabase.from('story_reactions').insert({ story_id: id.data, user_id: user.id, reaction });
+  if (error?.code === '23505') {
+    const { error: e2 } = await supabase.from('story_reactions').update({ reaction }).eq('story_id', id.data).eq('user_id', user.id);
+    if (e2) return { message: 'Não foi possível reagir.' };
+  } else if (error) {
+    return { message: error.code === '54000' ? 'Muitas reações em pouco tempo. Aguarde um pouco.' : 'Este momento não está mais disponível.' };
+  }
+  return { ok: true };
+}
+
+/**
+ * Responde ao momento por mensagem privada (abre ou reaproveita a conversa com o autor).
+ * Segue as regras das mensagens: bloqueio impede, e só dá para mandar a quem você pode escrever.
+ */
+export async function replyStory(storyId: string, text: string): Promise<StoryResult & { conversation?: string }> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true };
+  const id = z.string().uuid().safeParse(storyId);
+  const body = String(text ?? '').trim();
+  if (!id.success) return { message: 'Momento inválido.' };
+  if (!body) return { message: 'Escreva a resposta.' };
+  if (body.length > STORY_LIMITS.reply) return { message: `Use até ${STORY_LIMITS.reply} caracteres.` };
+  const { data: story } = await supabase.from('stories').select('author_id, caption, overlay_text').eq('id', id.data).maybeSingle();
+  if (!story) return { message: 'Este momento não está mais disponível.' };
+  if (story.author_id === user.id) return { message: 'Este momento é seu.' };
+  const { data: conv, error } = await supabase.rpc('start_conversation', { p_user: story.author_id });
+  if (error || !conv) return { message: 'Você ainda não pode mandar mensagem para esta pessoa. Conecte-se com ela primeiro.' };
+  const about = (story.overlay_text || story.caption || '').trim();
+  const { error: e2 } = await supabase.rpc('send_message', {
+    p_conv: conv, p_body: `Respondeu ao seu momento${about ? ` “${about.slice(0, 60)}”` : ''}:\n${body}`,
+    p_media_kind: null, p_media_path: null, p_media_seconds: null,
+  });
+  if (e2) return { message: socialError(e2.message) };
+  revalidatePath('/mensagens');
+  return { ok: true, message: 'Resposta enviada por mensagem.', conversation: conv as string };
+}
+
+export type StoryViewer = { id: string; name: string; photo: string | null; seenAt: string; reaction: ReactionKind | null };
+
+/** Quem viu o momento e como reagiu. Só o autor recebe a lista. */
+export async function storyViewers(storyId: string): Promise<StoryViewer[]> {
+  const id = z.string().uuid().safeParse(storyId);
+  if (!id.success) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('story_viewers', { p_story: id.data });
+  return ((data ?? []) as { user_id: string; name: string | null; photo_path: string | null; seen_at: string; reaction: string | null }[])
+    .map((v) => ({ id: v.user_id, name: v.name ?? 'Membro da comunidade', photo: photoUrl(v.photo_path), seenAt: v.seen_at, reaction: isReaction(v.reaction) ? v.reaction : null }));
 }
