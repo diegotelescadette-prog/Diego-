@@ -1,4 +1,4 @@
-import { APP_NAME } from '@/config/brand';
+import { APP_NAME, CONTACT_EMAIL } from '@/config/brand';
 export const metadata = { title: 'Aviso de privacidade' };
 
 export default function Privacidade() {
@@ -36,6 +36,12 @@ export default function Privacidade() {
         <h2 className="text-lg font-bold">Seus direitos</h2>
         <p>Você pode editar seus dados no painel, retirar candidaturas em <a className="underline" href="/minhas-candidaturas">Minhas candidaturas</a> e excluir sua conta e todos os dados (inclusive currículos enviados e recebidos) em <a className="underline" href="/conta">Minha conta</a>.</p>
       </section>
+      {CONTACT_EMAIL && (
+        <section>
+          <h2 className="text-lg font-bold">Contato</h2>
+          <p>Dúvidas sobre seus dados ou pedidos sobre privacidade: <a className="underline" href={`mailto:${CONTACT_EMAIL}`} data-testid="privacy-contact">{CONTACT_EMAIL}</a>.</p>
+        </section>
+      )}
       <p className="text-sm text-stone-600">{APP_NAME} · Piloto Campo Grande–MS</p>
     </article>
   );

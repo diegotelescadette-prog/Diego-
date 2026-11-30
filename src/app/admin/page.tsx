@@ -51,14 +51,17 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
   const sp = await searchParams;
   const aba = adminSection(sp.aba);
   const sb = await createClient();
-  const [cities, pilot] = await Promise.all([getCities(), getPilotCity()]);
+  const [cities, pilot, { data: owner }] = await Promise.all([getCities(), getPilotCity(), sb.rpc('is_owner')]);
   // Cidade selecionada: Campo Grande por padrão; "todas" desliga o filtro.
   const city = sp.cidade === 'todas' ? null : cities.find((c) => c.slug === (sp.cidade ?? pilot.slug)) ?? pilot;
   const label = ADMIN_SECTIONS.find((x) => x.key === aba)!.label;
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{label}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-extrabold">{label}</h1>
+        {owner && <Link href="/admin/contas" className="btn-outline min-h-11 px-4" data-testid="admin-contas">Contas (só você)</Link>}
+      </div>
       {sp.msg && <p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-900">{sp.msg}</p>}
       {aba === 'visao' && <Visao sb={sb} city={city} cities={cities} />}
       {aba === 'catalogo' && <Catalogo sb={sb} />}
@@ -584,6 +587,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 }
 
 const ACTION_LABEL: Record<string, string> = {
+  conta_banida: 'Baniu conta', banimento_desfeito: 'Desfez banimento',
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
   remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', ajuda_encontro_resolvida: 'Atendeu pedido de ajuda em encontro', falta_anulada: 'Anulou aviso de falta', local_publico_criado: 'Adicionou local público', local_publico_alterado: 'Alterou local público', aprovar_evento: 'Aprovou evento', recusar_evento: 'Pediu ajuste em evento', remover_evento: 'Retirou evento do ar', manter_evento: 'Manteve evento denunciado', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',

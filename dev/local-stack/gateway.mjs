@@ -61,7 +61,7 @@ function serveFile(req, res, file) {
   res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': size, 'cache-control': 'private, max-age=60' });
   return fs.createReadStream(file).pipe(res);
 }
-const mimeOf = (f) => ({ '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm' })[path.extname(f).toLowerCase()] ?? 'image/webp';
+const mimeOf = (f) => ({ '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.aac': 'audio/aac' })[path.extname(f).toLowerCase()] ?? 'image/webp';
 
 async function storage(req, res) {
   const url = new URL(req.url, 'http://x');
@@ -110,8 +110,9 @@ async function storage(req, res) {
     if (m[1] === 'profile-photos' && !ct.startsWith('image/webp')) return json(415, { error: 'invalid_mime_type' });
     if (m[1] === 'curriculos' && !ct.startsWith('application/pdf')) return json(415, { error: 'invalid_mime_type' });
     if (m[1] === 'post-media' && !/^(image\/webp|video\/(mp4|quicktime|webm))/.test(ct)) return json(415, { error: 'invalid_mime_type' });
+    if (m[1] === 'message-media' && !/^(image\/webp|audio\/(webm|ogg|mp4|mpeg|aac))/.test(ct)) return json(415, { error: 'invalid_mime_type' });
     const body = await readBody(req);
-    if (body.length > ({ curriculos: 4, 'post-media': 50 }[m[1]] ?? 2) * 1024 * 1024) return json(413, { error: 'Payload too large' });
+    if (body.length > ({ curriculos: 4, 'post-media': 50, 'message-media': 3 }[m[1]] ?? 2) * 1024 * 1024) return json(413, { error: 'Payload too large' });
     const file = path.join(STORAGE_DIR, m[1], name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, body);

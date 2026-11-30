@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export type ConnState = 'eu' | 'nenhuma' | 'enviada' | 'recebida' | 'conectados' | 'bloqueado';
 export interface MemberCard {
@@ -7,8 +8,14 @@ export interface MemberCard {
   state: ConnState; provider_slug: string | null; can_message: boolean; absences?: number;
 }
 export interface ConnectionRow { user_id: string; name: string; neighborhood: string | null; status: 'pendente' | 'aceita'; incoming: boolean; since: string; provider_slug: string | null }
-export interface InboxRow { conversation_id: string; other_id: string; other_name: string; last_body: string; last_at: string; last_mine: boolean; unread: number; blocked: boolean }
-export interface MessageRow { id: number; sender_id: string; body: string; alert: 'dinheiro' | null; removed: boolean; created_at: string; mine: boolean }
+export interface InboxRow { conversation_id: string; other_id: string | null; other_name: string; last_body: string; last_at: string; last_mine: boolean; unread: number; blocked: boolean;
+  is_group: boolean; members: number; last_sender: string | null }
+export interface MessageRow {
+  id: number; sender_id: string; body: string; alert: 'dinheiro' | null; removed: boolean; created_at: string; mine: boolean;
+  sender_name: string; media_kind: 'foto' | 'audio' | null; media_path: string | null; media_seconds: number | null; media_url?: string | null;
+  system: string | null;
+}
+export interface ConversationInfo { id: string; is_group: boolean; title: string | null; admin: boolean; members: { id: string; name: string; me: boolean; admin: boolean }[] }
 export interface CommunityRow {
   id: string; slug: string; name: string; kind: 'bairro' | 'profissao' | 'interesse'; about: string | null; open: boolean;
   members: number; posts_week: number; my_status: 'ativo' | 'pendente' | null; my_role: 'membro' | 'moderador' | null;
@@ -34,7 +41,7 @@ export async function getConnections(): Promise<ConnectionRow[]> {
 
 export async function getInbox(): Promise<InboxRow[]> {
   const { data } = await (await createClient()).rpc('inbox');
-  return ((data ?? []) as InboxRow[]).map((r) => ({ ...r, unread: Number(r.unread) }));
+  return ((data ?? []) as InboxRow[]).map((r) => ({ ...r, unread: Number(r.unread), members: Number(r.members) }));
 }
 
 export async function getUnreadMessages(): Promise<number> {
@@ -48,15 +55,16 @@ export async function getConversation(id: string) {
   const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return null;
-  const { data: members } = await sb.from('conversation_members').select('user_id').eq('conversation_id', id);
-  if (!members?.length) return null;
-  const otherId = members.find((m) => m.user_id !== user.id)?.user_id ?? null;
+  const { data: inf } = await sb.rpc('conversation_info', { p_conv: id });
+  const info = inf as ConversationInfo | null;
+  if (!info) return null;
+  const otherId = info.is_group ? null : info.members.find((m) => !m.me)?.id ?? null;
   const [{ data: msgs }, other] = await Promise.all([
     sb.rpc('conversation_messages', { p_conv: id, p_after: 0 }),
     otherId ? getMemberCard(otherId) : Promise.resolve(null),
   ]);
   await sb.rpc('mark_conversation_read', { p_conv: id });
-  return { id, otherId, other, messages: (msgs ?? []) as MessageRow[] };
+  return { id, info, otherId, other, messages: await withMediaUrls((msgs ?? []) as MessageRow[]) };
 }
 
 export async function getCommunities(q?: string): Promise<CommunityRow[]> {
@@ -74,13 +82,29 @@ export async function getCommunity(slug: string): Promise<CommunityPage | null> 
 export function socialError(m: string | undefined): string {
   const t = m ?? '';
   if (t.includes('blocked_word')) return 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Próximo.';
+  if (t.includes('too_many_members')) return 'O grupo pode ter até 31 pessoas.';
   if (t.includes('too_many')) return 'Muitas tentativas em pouco tempo. Espere um pouco e tente de novo.';
   if (t.includes('blocked')) return 'Não é possível conversar com esta pessoa.';
   if (t.includes('too_long')) return 'Texto muito longo.';
   if (t.includes('empty')) return 'Escreva a mensagem.';
+  if (t.includes('too_few')) return 'Escolha pelo menos duas conexões para o grupo.';
+  if (t.includes('invalid_title')) return 'O nome do grupo precisa ter de 2 a 60 letras.';
+  if (t.includes('invalid_media')) return 'Não foi possível anexar o arquivo. Tente de novo.';
   if (t.includes('last_moderator')) return 'Antes de sair, escolha outra pessoa para moderar o grupo.';
   if (t.includes('invalid_name')) return 'O nome do grupo precisa ter de 3 a 60 letras.';
   if (t.includes('not_allowed') || t.includes('42501')) return 'Você não tem permissão para isso.';
   if (t.includes('not_found')) return 'Não encontramos o que você procurou.';
   return 'Não deu certo agora. Tente de novo.';
+}
+
+/** Links temporários (6 h) para as fotos e áudios das mensagens que a consulta já liberou (só para quem está na conversa). */
+export async function withMediaUrls(rows: MessageRow[]): Promise<MessageRow[]> {
+  const paths = rows.flatMap((r) => (r.media_path ? [r.media_path] : []));
+  if (!paths.length) return rows;
+  const urls = new Map<string, string>();
+  try {
+    const { data } = await createAdminClient().storage.from('message-media').createSignedUrls(paths, 6 * 3600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) urls.set(d.path, d.signedUrl);
+  } catch { /* sem chave do servidor: a mensagem aparece sem o arquivo */ }
+  return rows.map((r) => ({ ...r, media_url: r.media_path ? urls.get(r.media_path) ?? null : null }));
 }

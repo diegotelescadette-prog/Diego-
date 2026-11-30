@@ -24,11 +24,11 @@ test('conectar pela página da pessoa e aceitar pelo aviso', async ({ page, brow
   await b.getByRole('link', { name: /quer se conectar com você/ }).click();
   await expect(b).toHaveURL(/\/conexoes$/);
   await b.getByTestId('connection-request').getByRole('button', { name: 'Aceitar' }).click();
-  await expect(b.getByTestId('connection')).toContainText('Léo Leitor (demo)');
+  await expect(b.getByTestId('connection').filter({ hasText: 'Léo Leitor (demo)' })).toBeVisible();
 
   await page.reload();
   await expect(page.getByTestId('conectados')).toBeVisible();
-  await expect(page.getByTestId('person-connections')).toHaveText('1 conexão');
+  await expect(page.getByTestId('person-connections')).toHaveText('2 conexões');
   await expect(page.getByTestId('btn-mensagem')).toBeVisible();
 });
 

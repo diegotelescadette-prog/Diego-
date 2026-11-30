@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { photoUrl } from '@/lib/data';
 import { signProductPaths } from '@/lib/commerce';
-import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type PostView, type ReactionKind } from '@/lib/posts-shared';
+import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type Audience, type PostView, type ReactionKind } from '@/lib/posts-shared';
 
 /** Validade dos links das fotos e vídeos. O bucket é privado: só publicações visíveis recebem link. */
 const SIGNED_SECONDS = 6 * 3600;
@@ -61,13 +61,18 @@ export async function getPosts(q: PostQuery = {}): Promise<PostView[]> {
   if (error) return [];
   const rows = (data ?? []) as Row[];
   const urls = await signPaths(rows.flatMap((r) => (r.media ?? []).map((m) => m.path)));
+  const audiences = new Map<string, Audience>();
+  if (rows.length) {
+    const { data: au } = await supabase.from('posts').select('id, audience').in('id', rows.map((r) => r.id));
+    for (const a of (au ?? []) as { id: string; audience: Audience }[]) audiences.set(a.id, a.audience);
+  }
   const [badges, reviews, products] = await Promise.all([
     getBadges([...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))]),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
     getPostProducts(rows.map((r) => r.id)),
   ]);
   return rows.map((r) => ({
-    id: r.id, kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
+    id: r.id, audience: audiences.get(r.id) ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
     author: {
       id: r.author_id, isProvider: r.is_provider, slug: r.slug, name: r.display_name ?? 'Membro da comunidade',
       avatar: r.is_provider ? photoUrl(r.photo_path) : null, area: r.area_label, availableToday: r.available_today,
@@ -116,7 +121,7 @@ async function getClientReviews(ids: string[]): Promise<Map<string, ClientReview
 export async function getOwnPost(id: string, userId: string) {
   const supabase = await createClient();
   const { data } = await supabase.from('posts')
-    .select('id, kind, body, service_id, category_id, neighborhood_id, price_label, status, author_id')
+    .select('id, kind, body, service_id, category_id, neighborhood_id, price_label, status, author_id, audience, community_id')
     .eq('id', id).eq('author_id', userId).maybeSingle();
   return data;
 }
