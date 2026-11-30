@@ -413,3 +413,14 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Perfil do prestador (para quem não é o dono): "Antes de contratar" com 3 dicas (combinar por escrito, pagar só depois, desconfiar de Pix adiantado) e o atalho "Denunciar este perfil", que abre o formulário de denúncia já aberto.
 - Segurança: a tabela de níveis é interna; os pontos por período só o servidor calcula; visitante sem conta não chama nada disso.
 - Atualização do banco `2026-12-10-destaques-niveis.sql` aplica sem erro depois de `2026-12-09-avisos-de-erro.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 37 (30/11/2026): V5, Fase 1, entrega 1: navegação social
+
+- Unidade 40/40, integração 99/99, e2e 200/200 (computador e celular; 4 cenários novos em `v5-navegacao.spec.ts`).
+- Barra (celular embaixo, computador em cima): Início · Rede · Criar · Descobrir · Perfil, sem repetição; entre 768 e 1023 px só os ícones (o nome fica para leitores de tela). Topo: busca, Mensagens, Notificações e a foto de quem está usando.
+- Início: o feed é o centro (céu com o versículo numa faixa mais baixa, Momentos, "O que você quer compartilhar hoje?", próximo encontro e o feed com abas e filtros). Com filtro, só o feed aparece. `/comunidade` (com ou sem filtros) leva à Início com os mesmos filtros.
+- Rede: pedidos de conexão, conexões, quem você segue, suas comunidades e as conversas; nenhum telefone aparece.
+- Descobrir: os seis botões, "Preciso para hoje", busca de serviços, indicados pela rede, destaques da semana, palestras, vagas novas e comunidades; seção sem conteúdo não aparece.
+- Perfil: "Minha agenda" é o primeiro atalho; `/agenda` continua no mesmo endereço.
+- Correção: depois de "Complete seu cadastro", telas pré-carregadas antes do cadastro não levam de volta ao formulário.
+- Sem mudança no banco.
