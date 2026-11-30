@@ -30,8 +30,14 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   await expect(feed.getByTestId('feed-tabs')).toBeVisible();
   await expect(feed.getByTestId('client-review').first()).toContainText('5 de 5');
   await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
-  // os seis botões e a busca de serviços saíram da Início e foram para o Descobrir
-  await expect(page.getByTestId('home-grid')).toHaveCount(0);
+  // as seis áreas (serviços, emprego e currículo, vagas, comércio, comunidade) continuam no topo da Início, acima do feed
+  await expect(page.getByTestId('home-grid').getByRole('link')).toHaveCount(6);
+  await expect(page.getByTestId('home-emprego')).toHaveAttribute('href', '/vagas');
+  // bloco Trabalho: vagas novas, meu currículo e anunciar vaga, logo na Início
+  const trab = page.getByTestId('home-trabalho');
+  await expect(trab.getByTestId('home-vaga').first()).toBeVisible();
+  await expect(trab.getByTestId('home-trabalho-curriculo')).toHaveAttribute('href', '/curriculo');
+  await expect(trab.getByTestId('home-trabalho-anunciar')).toHaveAttribute('href', '/vagas/nova');
   await expect(page.getByTestId('next-meeting')).toHaveCount(0);
   // topo: busca, mensagens, notificações e a foto de quem está usando
   await expect(page.getByTestId('top-me')).toHaveAttribute('href', '/perfil');
