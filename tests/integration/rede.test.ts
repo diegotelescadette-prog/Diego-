@@ -30,7 +30,8 @@ test('conectar: pedido, aceite, contagem e cartão público sem telefone', async
   const card = (await cliente.rpc('member_card', { p_user: eId })).data as Record<string, unknown>;
   assert.equal(card.connections, 1);
   assert.equal(card.state, 'nenhuma');
-  assert.ok(!JSON.stringify(card).match(/\d{10,11}/), 'nunca o telefone');
+  // o id (UUID) pode ter, por acaso, uma sequência longa de dígitos: fica fora da busca pelo telefone
+  assert.ok(!JSON.stringify({ ...card, id: null }).match(/\d{10,11}/), 'nunca o telefone');
   assert.ok(!('full_name' in card));
   assert.ok((await anon().rpc('member_card', { p_user: eId })).error);
   // pedido cruzado vira conexão na hora

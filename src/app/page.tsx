@@ -18,6 +18,7 @@ import { Entrada } from '@/components/Entrada';
 import { Avatar } from '@/components/Avatar';
 import { getNetworkRecommended } from '@/lib/recommendations';
 import { networkLabel } from '@/lib/recommendations-shared';
+import { VERSE_CREDIT, verseDay, verseFor } from '@/lib/verses';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,6 +70,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const [name, upcoming, stories, posts, week, picks] = await Promise.all([
     firstName(user.id), getAgenda(user.id, 1), getStories(), getPosts({ citySlug: city.slug, limit: FEED + 1 }), getEvents({ days: 7, limit: 3 }), getNetworkRecommended(6),
   ]);
+  const { data: vpref } = await (await createClient()).from('notification_prefs').select('verse').eq('user_id', user.id).maybeSingle();
+  const verse = vpref?.verse === false ? null : verseFor(verseDay());
   const next = upcoming[0];
   const hour = hourIn(city.timezone || 'America/Campo_Grande');
   const period = skyPeriod(hour);
@@ -84,6 +87,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </div>
         <a className="dawn-credit" href={sky.href} target="_blank" rel="noopener noreferrer" data-testid="foto-credito">Foto: {sky.credit}</a>
       </header>
+
+      {verse && (
+        <section id="versiculo" aria-labelledby="ver-t" className="card space-y-1 p-4" data-testid="home-versiculo">
+          <h2 id="ver-t" className="text-sm font-semibold text-brand-700">Versículo do dia</h2>
+          <blockquote className="serif text-lg leading-snug text-stone-900">“{verse.text}”</blockquote>
+          <p className="text-sm font-semibold text-stone-700" data-testid="verse-ref">{verse.ref}</p>
+          <p className="text-xs text-stone-500">{VERSE_CREDIT}. <Link href="/conta#avisos" className="underline">Desligar</Link></p>
+        </section>
+      )}
 
       <form action="/buscar" method="get" role="search" data-testid="home-search" aria-label="Buscar serviço">
         <div className="home-search">
