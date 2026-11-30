@@ -311,3 +311,15 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Início: "Indicados pela sua rede" aparece só quando alguma conexão indicou alguém, com o mais indicado primeiro (até 6).
 - A tabela de indicações não é lida direto; tudo passa pelas funções do banco.
 - Atualização do banco `2026-12-03-indicacoes.sql` aplica sem erro depois de `2026-12-02-eventos.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 26 (30/11/2026): quem vê cada publicação, área Contas (só o dono) e mensagens em grupo com foto e áudio
+
+- Unidade 37/37, integração 90/90, e2e 168/168 (computador e celular).
+- Publicar: "Quem pode ver" com Público (padrão) ou Só conexões. A regra vale no banco: quem não é conexão não vê a publicação, nem as fotos e os comentários dela. A publicação mostra "Só conexões". Na comunidade continua "Só comunidade". Dá para trocar ao editar. As publicações antigas ficam como Público.
+- Área Contas (`/admin/contas`): só a conta registrada como dono abre (outros administradores veem "Acesso restrito"). Mostra nome, e-mail do cadastro, data do cadastro, último acesso e marcas (Dono, Admin, Prestador, e-mail não confirmado, Banida), com busca e filtros (novas, sem acesso há 30 dias, banidas). Telefone e documentos não aparecem.
+- Banir: motivo obrigatório e prazo (7 dias, 30 dias ou sem prazo). A pessoa sai na hora (as sessões abertas caem) e não consegue entrar até o fim do prazo. Desfazer libera a entrada. Banimento e desfazer ficam no histórico do admin. O dono não pode ser banido.
+- Mensagens em grupo: criar com nome e de 2 a 30 conexões; todos veem quem mandou cada mensagem; avisos no próprio grupo (criou, entrou, saiu, mudou o nome). Quem criou adiciona conexões, tira pessoas e muda o nome; qualquer um sai, e quem saiu não lê mais. Se quem criou sair, a administração passa para quem está há mais tempo.
+- Foto na mensagem (reprocessada, sem localização) com legenda opcional, e áudio gravado no app (até 2 minutos, com contador; dá para ouvir antes de enviar). Arquivos em área privada; só quem está na conversa recebe o link temporário. O servidor confere o formato real do áudio.
+- Achado no teste: a configuração de segurança do site bloqueava o microfone em todas as páginas; agora o microfone é liberado só para o próprio site.
+- Página de privacidade ganha a seção "Contato", que aparece quando o e-mail de contato é configurado na Vercel.
+- Atualização do banco `2026-12-04-privacidade-contas-grupos.sql` aplica sem erro depois de `2026-12-03-indicacoes.sql`, e pode ser aplicada de novo sem erro.

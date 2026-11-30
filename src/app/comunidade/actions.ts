@@ -22,6 +22,7 @@ const PostInput = z.object({
   publicName: z.string().max(60).optional(),
   bookingId: z.string().uuid().optional(),
   communityId: z.string().uuid().optional(),
+  audience: z.enum(['publico', 'conexoes']).optional(),
 });
 export type PostInputT = z.infer<typeof PostInput>;
 
@@ -90,7 +91,7 @@ export async function createPost(raw: PostInputT & { token: string }): Promise<R
     author_id: user.id, kind: p.kind, body, service_id: p.serviceId, category_id: p.serviceId ? null : p.categoryId,
     neighborhood_id: p.neighborhoodId, price_label: p.kind === 'divulgacao' ? (p.price?.trim() || null) : null, client_token: token.data,
     ...(p.kind === 'trabalho' && p.bookingId ? { booking_id: p.bookingId } : {}),
-    ...(p.communityId ? { community_id: p.communityId } : {}),
+    ...(p.communityId ? { community_id: p.communityId } : { audience: p.audience ?? 'publico' }),
   }).select('id').single();
   if (error || !post) {
     if (error?.code === '23505') {
@@ -133,6 +134,7 @@ export async function updatePost(postId: string, raw: PostInputT): Promise<Resul
   const { error } = await supabase.from('posts').update({
     body, service_id: p.serviceId, category_id: p.serviceId ? null : p.categoryId, neighborhood_id: p.neighborhoodId,
     price_label: cur.kind === 'divulgacao' ? (p.price?.trim() || null) : null,
+    ...(p.audience ? { audience: p.audience } : {}),
   }).eq('id', id.data).eq('author_id', user.id);
   if (error) return { message: friendly(error.code, error.message) };
 

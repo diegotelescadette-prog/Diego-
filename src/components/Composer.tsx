@@ -19,7 +19,7 @@ export interface ComposerProps {
   bookings?: { id: string; serviceId: number; label: string }[]; initialBooking?: string | null;
   /** Publicar dentro de uma comunidade (aparece só nela). */
   community?: { id: string; name: string; slug: string } | null;
-  edit?: { id: string; kind: PostKind; body: string; serviceId: number | null; categoryId: number | null; neighborhoodId: number | null; price: string | null;
+  edit?: { audience?: 'publico' | 'conexoes'; id: string; kind: PostKind; body: string; serviceId: number | null; categoryId: number | null; neighborhoodId: number | null; price: string | null;
     media: { kind: 'foto' | 'video'; path: string; url: string; label: MediaLabel }[] };
 }
 
@@ -64,6 +64,7 @@ export function Composer(props: ComposerProps) {
   const [hood, setHood] = useState<number | null>(edit?.neighborhoodId ?? null);
   const [price, setPrice] = useState(edit?.price ?? '');
   const [name, setName] = useState('');
+  const [audience, setAudience] = useState<'publico' | 'conexoes'>(edit?.audience ?? 'publico');
   const [items, setItems] = useState<Item[]>(edit?.media.map((m) => ({ key: m.path, kind: m.kind, preview: m.url, path: m.path, label: m.label, existing: true })) ?? []);
   const [step, setStep] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -161,7 +162,7 @@ export function Composer(props: ComposerProps) {
         media: working.map((m) => ({ kind: m.kind, path: m.path!, label: m.kind === 'foto' ? m.label : null })),
         ...((kind === 'pedido' || kind === 'dia_a_dia') && !props.publicName ? { publicName: name } : {}),
         ...(kind === 'trabalho' && booking && !edit ? { bookingId: booking } : {}),
-        ...(props.community && !edit ? { communityId: props.community.id } : {}),
+        ...(props.community && !edit ? { communityId: props.community.id } : !edit || edit.audience ? { audience } : {}),
       };
       const r = edit ? await updatePost(edit.id, input) : await createPost({ ...input, token: token.current });
       if (!r.ok || !r.id) throw new Error(r.message ?? 'Não foi possível publicar.');
@@ -297,6 +298,20 @@ export function Composer(props: ComposerProps) {
             </select>
             {providerKind && <p className="hint">Nos filtros, a publicação aparece pelos bairros onde você atende.</p>}
           </div>
+
+          {!props.community && (!edit || edit.audience) && (
+            <fieldset data-testid="composer-audience">
+              <legend className="label">Quem pode ver</legend>
+              <div className="flex flex-wrap gap-2">
+                {([['publico', 'Público', 'Todos que usam o app'], ['conexoes', 'Só conexões', 'Só quem está conectado com você']] as const).map(([v, l, h]) => (
+                  <label key={v} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 ring-1 ${audience === v ? 'bg-brand-50 ring-brand-700' : 'ring-line'}`}>
+                    <input type="radio" name="audience" value={v} checked={audience === v} onChange={() => setAudience(v)} className="h-5 w-5" />
+                    <span><span className="block font-semibold text-stone-900">{l}</span><span className="block text-sm text-stone-600">{h}</span></span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           {(kind === 'pedido' || kind === 'dia_a_dia') && !props.publicName && (
             <div>

@@ -104,6 +104,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
             <Link href={page} className="hover:underline"><time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time></Link>
             {post.editedAt && <> · editado</>}
             {post.author.area && <> · {post.author.area}</>}
+            {post.audience === 'conexoes' && <> · <span data-testid="post-audience">Só conexões</span></>}
           </p>
         </div>
         {post.author.availableToday && <span className="today-badge"><span className="dot" />Atende hoje</span>}

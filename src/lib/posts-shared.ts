@@ -28,7 +28,11 @@ export interface ClientReview { status: 'confirmado' | 'pendente'; name: string;
 export interface PostProduct { id: string; title: string; priceCents: number | null; available: boolean; shop: string; shopSlug: string; cover: string | null }
 
 export interface PostMedia { kind: 'foto' | 'video'; url: string; path: string; label: MediaLabel }
+export type Audience = 'publico' | 'conexoes';
+export const AUDIENCE_LABEL: Record<Audience, string> = { publico: 'Público', conexoes: 'Só conexões' };
+
 export interface PostView {
+  audience: Audience;
   id: string; kind: PostKind; body: string; createdAt: string; editedAt: string | null;
   author: { id: string; isProvider: boolean; slug: string | null; name: string; avatar: string | null; area: string | null; availableToday: boolean; badges?: Badges | null };
   service: string | null; serviceSlug: string | null; category: string | null; categorySlug: string | null;

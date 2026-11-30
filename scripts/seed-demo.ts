@@ -59,6 +59,8 @@ async function main() {
 
   const adminUser = await create(demo.admin.email);
   await must(sb.from('user_roles').insert({ user_id: adminUser.id, role: 'admin' }), 'papel admin');
+  // Na demonstração, o admin também é o dono (área Contas). Em produção o dono entra só pelo SQL.
+  await must(sb.from('app_owners').insert({ user_id: adminUser.id }), 'dono');
   for (const c of demo.clients) await create(c.email);
 
   const svcs = await must(sb.from('services').select('id, slug'), 'serviços');
@@ -296,6 +298,8 @@ async function main() {
   const { data: all } = await sb.auth.admin.listUsers({ perPage: 1000 });
   const idOf = (local: string) => all.users.find((u) => u.email === email(local))!.id;
   await must(sb.from('connections').insert({ requester_id: candidata.id, addressee_id: idOf('contratante'), status: 'aceita', answered_at: new Date().toISOString() }), 'conexão da Joana');
+  // Joana também conhece a Bia (lojista): com duas conexões ela pode criar um grupo.
+  await must(sb.from('connections').insert({ requester_id: idOf('lojista'), addressee_id: candidata.id, status: 'aceita', answered_at: new Date().toISOString() }), 'conexão Bia e Joana');
   await must(sb.from('recommendations').insert([
     { recommender_id: candidata.id, provider_id: idOf('prestador-carlos'), note: 'Resolveu o vazamento da minha cozinha no mesmo dia. Pontual e caprichoso.' },
     { recommender_id: candidata.id, provider_id: idOf('prestador-pantanal') },
