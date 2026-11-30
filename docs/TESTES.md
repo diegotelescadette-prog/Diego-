@@ -353,3 +353,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Busca: dentro do mesmo grupo (atende hoje ou não), quem tem mais pontos aparece antes.
 - Segurança: o detalhe só a própria pessoa vê; o total só de perfis visíveis. Reação do próprio prestador não conta. Achado no teste: o Supabase libera funções novas para contas logadas por padrão; o detalhe interno agora é fechado explicitamente.
 - Atualização do banco `2026-12-07-pontos.sql` aplica sem erro depois de `2026-12-06-admin-numeros.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 30 (30/11/2026): busca que entende erro de digitação
+
+- Unidade 40/40, integração 94/94, e2e 176/176 (computador e celular).
+- "eletrisista" acha Eletricista, "pedrero" acha Pedreiro, "fachina" acha Diarista e Faxineiro, "cabelereiro" acha Cabeleireiro. Também funciona com o erro no meio de uma frase.
+- Só entra quando a busca exata não acha nenhum serviço: quem digita certo vê exatamente o mesmo de antes. A tela avisa "Mostrando resultados para Eletricista (você digitou “eletrisista”)".
+- Regra: palavra com palavra (nomes de serviço e sinônimos), mesma letra inicial, até 1 letra diferente em palavras de 4 a 6 letras e até 2 nas maiores. Palavras curtas ou sem parecido não inventam resultado.
+- Atualização do banco `2026-12-08-busca-erro-digitacao.sql` aplica sem erro depois de `2026-12-07-pontos.sql`, e pode ser aplicada de novo sem erro.
