@@ -394,3 +394,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Privacidade: não guarda quem estava usando; e-mails no texto do erro são apagados; texto cortado em 300 caracteres. Conta comum não lê nem grava direto; a rota do app aceita no máximo 20 por hora por aparelho.
 - Na rodada completa de testes, nenhum erro real foi registrado.
 - Atualização do banco `2026-12-09-avisos-de-erro.sql` aplica sem erro depois de `2026-12-08-busca-erro-digitacao.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 35 (30/11/2026): versículo na foto de Campo Grande
+
+- Unidade 40/40, integração 96/96, e2e 186/186 (computador e celular).
+- Início: o versículo do dia fica sobre a foto de Campo Grande, no lugar de "Gente de confiança, perto de você", numa caixa escura translúcida (texto branco legível em qualquer céu). O cartão separado do versículo saiu.
+- O crédito da tradução (Bíblia Livre 2018, CC BY 3.0 BR) e o link "Desligar o versículo" ficam numa linha pequena logo abaixo da foto.
+- Com o versículo desligado em Minha conta, a foto volta a mostrar "Gente de confiança, perto de você".
+- Cartão "Instale o app no celular": no celular o texto usa a largura toda e o botão vai para baixo. Sem mudança no banco.

@@ -14,7 +14,8 @@ async function fillWhere(page: Page) {
 test('tela inicial: amanhecer, grade de seis botões, últimas publicações, sem seções vazias e sem links repetidos no menu', async ({ page, isMobile }) => {
   await enter(page, '/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^(Bom dia|Boa tarde|Boa noite), Léo\.$/);
-  await expect(page.getByText('Gente de confiança, perto de você.')).toBeVisible();
+  // com o versículo ligado, ele fica na foto no lugar da frase do app
+  await expect(page.getByTestId('home-dawn').getByTestId('home-versiculo')).toBeVisible();
   // foto real do céu conforme o horário, carregada e com o crédito da licença
   const foto = page.getByTestId('home-dawn').locator('img');
   await expect(foto).toHaveAttribute('alt', /Céu|Pôr do sol/);
