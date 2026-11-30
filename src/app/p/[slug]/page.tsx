@@ -17,6 +17,8 @@ import { generalMessage } from '@/lib/whatsapp';
 import { PostCard } from '@/components/PostCard';
 import { getPosts } from '@/lib/posts';
 import { STATUS_LABEL } from '@/lib/types';
+import { getRecommendations } from '@/lib/recommendations';
+import { RecommendBlock } from '@/components/recommendations/RecommendBlock';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,6 +63,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   const { data: followers } = p.status === 'published' ? await supabase.rpc('follower_count', { p_provider: p.id }) : { data: 0 };
   const isOwner = user?.id === p.id;
   const card = user && !isOwner ? await getMemberCard(p.id) : null;
+  const rec = user && p.status === 'published' ? await getRecommendations(p.id) : null;
   const posts = p.status === 'published' ? await getPosts({ author: p.id, limit: 20 }) : [];
   // Número de pessoas que salvaram: só a contagem, lida pelo servidor (a lista de favoritos é privada).
   const saved = p.status === 'published'
@@ -136,6 +139,9 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
             {posts.map((po) => <PostCard key={po.id} post={po} viewerId={user?.id ?? null} message={defaultMessage} />)}
           </div>
         ) : null} />
+      {rec && (
+        <RecommendBlock providerId={p.id} name={p.display_name ?? 'este profissional'} back={`/p/${p.slug}`} rec={rec} canRecommend={!isOwner} />
+      )}
       {p.channel && (
         <p className="rounded-xl bg-stone-50 p-3 text-sm text-stone-700" data-testid="credit-notice">
           Proposta, análise de crédito, CPF, renda e documentos do imóvel são tratados somente no canal oficial da instituição. O {APP_NAME} não recebe esses dados. Desconfie de promessa de aprovação garantida ou de pedido de pagamento antecipado, e denuncie.

@@ -291,6 +291,16 @@ async function main() {
     skills: ['Pacote Office', 'Atendimento ao público', 'Organização'],
     references_list: [],
   }), 'currículo no app');
+  // Indicações da rede: a Joana (candidata) indica dois profissionais e está conectada com a conta "contratante",
+  // que vê "Indicados pela sua rede" na Início.
+  const { data: all } = await sb.auth.admin.listUsers({ perPage: 1000 });
+  const idOf = (local: string) => all.users.find((u) => u.email === email(local))!.id;
+  await must(sb.from('connections').insert({ requester_id: candidata.id, addressee_id: idOf('contratante'), status: 'aceita', answered_at: new Date().toISOString() }), 'conexão da Joana');
+  await must(sb.from('recommendations').insert([
+    { recommender_id: candidata.id, provider_id: idOf('prestador-carlos'), note: 'Resolveu o vazamento da minha cozinha no mesmo dia. Pontual e caprichoso.' },
+    { recommender_id: candidata.id, provider_id: idOf('prestador-pantanal') },
+  ]), 'indicações');
+  console.log('✓ indicações da rede');
   console.log(`\nAdmin: ${email(demo.admin.email)} / ${demo.password}`);
   console.log(`Cliente: ${email(demo.clients[0].email)} / ${demo.password}`);
   console.log(`Prestadores: prestador-<chave>@${demo.emailDomain} / ${demo.password}`);
