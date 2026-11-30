@@ -48,5 +48,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Arquivos estáticos (fotos do céu, ícones) abrem sem conta: a página de entrada também usa.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|sw\\.js|api/cep|api/cron/|.*\\.(?:webp|png|jpg|jpeg|svg|ico|txt|xml)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|sw\\.js|manifest\\.webmanifest|api/cep|api/erro|api/cron/|.*\\.(?:webp|png|jpg|jpeg|svg|ico|txt|xml)$).*)'],
 };

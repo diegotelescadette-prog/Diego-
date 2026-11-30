@@ -45,10 +45,10 @@ export async function POST(req: Request) {
     if ((meta.width ?? 0) * (meta.height ?? 0) > 50_000_000) {
       return NextResponse.json({ error: 'Imagem com resolução muito alta' }, { status: 413 });
     }
-    const size = kind === 'profile' ? 600 : kind === 'post' || kind === 'product' ? 1600 : 1400;
+    const size = kind === 'profile' ? 480 : 1440;
     // .rotate() aplica a orientação; sem .withMetadata() o sharp descarta EXIF (inclui GPS).
     out = await sharp(input).rotate().resize({ width: size, height: size, fit: kind === 'profile' ? 'cover' : 'inside', withoutEnlargement: kind !== 'profile' })
-      .webp({ quality: 80 }).toBuffer();
+      .webp({ quality: 76 }).toBuffer();
   } catch {
     return NextResponse.json({ error: 'Arquivo de imagem inválido' }, { status: 415 });
   }

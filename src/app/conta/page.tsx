@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DeleteAccount } from './DeleteAccount';
 import { PushToggle } from './PushToggle';
+import { APP_NAME } from '@/config/brand';
+import { InstallApp } from '@/components/InstallApp';
 import { setVersePref } from './actions';
 import { SubmitButton } from '@/components/SubmitButton';
 import { getUser } from '@/lib/data';
@@ -50,6 +52,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
         </form>
         <PushToggle />
       </section>
+      <InstallApp />
       <section className="card p-5">
         <h2 className="text-lg font-bold">Perfil profissional</h2>
         {p ? (
@@ -60,6 +63,11 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
             <Link href="/painel/perfil" className="btn-primary mt-3">Ativar perfil profissional</Link>
           </>
         )}
+      </section>
+      <section className="card space-y-2 p-5" aria-labelledby="meus-dados-t">
+        <h2 id="meus-dados-t" className="text-lg font-bold">Meus dados</h2>
+        <p className="text-stone-700">Baixe um arquivo com tudo o que o {APP_NAME} guarda sobre a sua conta: cadastro, perfil, publicações, mensagens que você enviou, pedidos, candidaturas e preferências. É um direito seu pela LGPD.</p>
+        <a href="/conta/meus-dados" className="btn-outline min-h-11 px-4" download data-testid="meus-dados">Baixar meus dados</a>
       </section>
       <section className="card border-red-200 p-5">
         <h2 className="text-lg font-bold text-red-800">Excluir conta e dados</h2>

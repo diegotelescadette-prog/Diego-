@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       const meta = await sharp(input).metadata();
       if (!meta.format || !['jpeg', 'png', 'webp', 'heif'].includes(meta.format)) return NextResponse.json({ error: 'Envie uma foto JPG, PNG ou WebP' }, { status: 415 });
       if ((meta.width ?? 0) * (meta.height ?? 0) > 50_000_000) return NextResponse.json({ error: 'Foto com resolução muito alta' }, { status: 413 });
-      out = await sharp(input).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+      out = await sharp(input).rotate().resize({ width: 1440, height: 1440, fit: 'inside', withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
     } catch {
       return NextResponse.json({ error: 'Arquivo de imagem inválido' }, { status: 415 });
     }

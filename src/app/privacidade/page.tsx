@@ -34,7 +34,7 @@ export default function Privacidade() {
       </section>
       <section>
         <h2 className="text-lg font-bold">Seus direitos</h2>
-        <p>Você pode editar seus dados no painel, retirar candidaturas em <a className="underline" href="/minhas-candidaturas">Minhas candidaturas</a> e excluir sua conta e todos os dados (inclusive currículos enviados e recebidos) em <a className="underline" href="/conta">Minha conta</a>.</p>
+        <p>Você pode editar seus dados no painel, retirar candidaturas em <a className="underline" href="/minhas-candidaturas">Minhas candidaturas</a> e excluir sua conta e todos os dados (inclusive currículos enviados e recebidos) em <a className="underline" href="/conta">Minha conta</a>. Lá também dá para baixar uma cópia de tudo o que guardamos sobre você (“Baixar meus dados”).</p>
       </section>
       {CONTACT_EMAIL && (
         <section>

@@ -144,6 +144,7 @@ export const ADMIN_SECTIONS = [
   { key: 'encontros', label: 'Encontros e ajuda', icon: 'calendar' },
   { key: 'eventos', label: 'Eventos', icon: 'megaphone' },
   { key: 'palavras', label: 'Palavras bloqueadas', icon: 'shield' },
+  { key: 'erros', label: 'Erros do app', icon: 'bell' },
   { key: 'historico', label: 'Histórico', icon: 'history' },
   { key: 'config', label: 'Configurações', icon: 'gear' },
 ] as const satisfies readonly { key: string; label: string; icon: keyof typeof NAV_ICONS }[];

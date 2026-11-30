@@ -353,3 +353,44 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Busca: dentro do mesmo grupo (atende hoje ou não), quem tem mais pontos aparece antes.
 - Segurança: o detalhe só a própria pessoa vê; o total só de perfis visíveis. Reação do próprio prestador não conta. Achado no teste: o Supabase libera funções novas para contas logadas por padrão; o detalhe interno agora é fechado explicitamente.
 - Atualização do banco `2026-12-07-pontos.sql` aplica sem erro depois de `2026-12-06-admin-numeros.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 30 (30/11/2026): busca que entende erro de digitação
+
+- Unidade 40/40, integração 94/94, e2e 176/176 (computador e celular).
+- "eletrisista" acha Eletricista, "pedrero" acha Pedreiro, "fachina" acha Diarista e Faxineiro, "cabelereiro" acha Cabeleireiro. Também funciona com o erro no meio de uma frase.
+- Só entra quando a busca exata não acha nenhum serviço: quem digita certo vê exatamente o mesmo de antes. A tela avisa "Mostrando resultados para Eletricista (você digitou “eletrisista”)".
+- Regra: palavra com palavra (nomes de serviço e sinônimos), mesma letra inicial, até 1 letra diferente em palavras de 4 a 6 letras e até 2 nas maiores. Palavras curtas ou sem parecido não inventam resultado.
+- Atualização do banco `2026-12-08-busca-erro-digitacao.sql` aplica sem erro depois de `2026-12-07-pontos.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 31 (30/11/2026): instalar o app no celular
+
+- Unidade 40/40, integração 95/95, e2e 182/182 (computador e celular).
+- Manifesto do app (`/manifest.webmanifest`): nome, ícones (192, 512 e versão para Android com margem), abre em tela cheia, cor da marca. Ícone próprio para a Tela de Início do iPhone.
+- Android/Chrome: aparece "Instale o app no celular" com o botão Instalar, que abre o convite do próprio navegador. Depois de instalar, mostra "App instalado".
+- iPhone: explica o caminho (Compartilhar, "Adicionar à Tela de Início"), que também é o que libera a notificação do versículo.
+- Aparece na Início (com "Agora não", lembrado neste aparelho) e em Minha conta. Some quando o app já está instalado ou quando o navegador não oferece instalação. Sem mudança no banco.
+
+## Rodada 32 (30/11/2026): baixar meus dados (LGPD)
+
+- Testada junto com a rodada 31: unidade 40/40, integração 95/95, e2e 182/182.
+- Minha conta, "Meus dados": "Baixar meus dados" gera um arquivo JSON com tudo o que o app guarda sobre a própria conta (cadastro, perfil profissional, publicações, comentários, reações, mensagens que a pessoa enviou, conexões, pedidos, avaliações, currículo, candidaturas, vagas, loja, encontros, eventos, denúncias que fez, avisos e preferências). Partes vazias ficam de fora.
+- Só a própria conta (sem login não baixa). CPF cifrado, links secretos e chaves técnicas não saem no arquivo. Mensagens de outras pessoas não entram. Limite de 5 downloads por hora.
+- O aviso de privacidade cita o "Baixar meus dados" em Seus direitos. Sem mudança no banco.
+
+## Rodada 33 (30/11/2026): fotos mais leves
+
+- Unidade 40/40, integração 96/96, e2e 186/186 (computador e celular), junto com a rodada 34.
+- Toda foto escolhida no app (perfil, trabalhos, publicações, momentos, produtos, logo da loja e mensagens) é reduzida no próprio celular antes de enviar: até 1600 px, JPEG 85%. Uma foto de câmera de 4 MB sobe com cerca de 300 KB. Se o celular não conseguir reduzir, envia a original, como antes.
+- No servidor, as fotos ficam com até 1440 px (perfil 480 px) em WebP 76%, cerca de 35% menores, ainda sem EXIF nem localização.
+- Fotos que ficam fora da tela (mensagens, capa do produto ligado, fotos 2 em diante do produto, admin) só carregam quando chegam perto da tela.
+- Teste: uma foto de 4000x3000 com vários MB chega ao servidor com menos da metade do tamanho e é publicada. Sem mudança no banco.
+
+## Rodada 34 (30/11/2026): aviso de erro
+
+- Testada junto com a rodada 33.
+- Erro no servidor (página, ação ou rota) e erro na tela de alguém (página "Algo deu errado") ficam registrados, agrupados por tipo: o mesmo erro com números ou ids diferentes conta como um só, com quantas vezes, onde e quando foi a última.
+- O dono recebe um aviso no sino quando surge um erro novo ("Erro novo no app") e quando um erro resolvido volta ("Um erro voltou a acontecer"). Repetições do mesmo erro não geram novos avisos.
+- Admin, aba "Erros do app": abertos e todos, com "Marcar como resolvido" (fica no histórico).
+- Privacidade: não guarda quem estava usando; e-mails no texto do erro são apagados; texto cortado em 300 caracteres. Conta comum não lê nem grava direto; a rota do app aceita no máximo 20 por hora por aparelho.
+- Na rodada completa de testes, nenhum erro real foi registrado.
+- Atualização do banco `2026-12-09-avisos-de-erro.sql` aplica sem erro depois de `2026-12-08-busca-erro-digitacao.sql`, e pode ser aplicada de novo sem erro.

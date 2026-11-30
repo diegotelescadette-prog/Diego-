@@ -254,3 +254,10 @@ export async function adminEventAction(form: FormData) {
   }
   done('eventos', error ? 'Não foi possível concluir. Tente de novo.' : msg);
 }
+
+/** Erros do app: marcar como resolvido (se voltar a acontecer, reabre e avisa de novo). */
+export async function resolveAppError(form: FormData) {
+  const sb = await admin();
+  const { error } = await sb.rpc('admin_resolve_app_error', { p_id: Number(form.get('id')) });
+  done('erros', error ? 'Não foi possível marcar agora.' : 'Erro marcado como resolvido.');
+}

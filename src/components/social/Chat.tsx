@@ -1,4 +1,5 @@
 'use client';
+import { shrinkImage } from '@/lib/shrink-image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { pollMessages, reportMessage, sendMessage } from '@/app/mensagens/actions';
@@ -84,7 +85,8 @@ export function Chat({ conversation, initial, otherName, blocked, isGroup = fals
     if (!f) return;
     setErr(null); setBusy('Enviando a foto…');
     try {
-      const path = await upload(f, 'foto', f.name);
+      const small = await shrinkImage(f);
+      const path = await upload(small, 'foto', small.name);
       setAttach({ kind: 'foto', path, preview: URL.createObjectURL(f) });
     } catch (x) { setErr(x instanceof Error ? x.message : 'Não foi possível enviar a foto.'); }
     finally { setBusy(null); if (photo.current) photo.current.value = ''; }
@@ -144,7 +146,7 @@ export function Chat({ conversation, initial, otherName, blocked, isGroup = fals
                 : (
                   <>
                     {m.media_kind === 'foto' && (m.media_url
-                      ? <a href={m.media_url} target="_blank" rel="noopener noreferrer"><img src={m.media_url} alt={`Foto enviada por ${m.mine ? 'você' : m.sender_name}`} className="max-h-72 rounded-xl" data-testid="message-photo" /></a>
+                      ? <a href={m.media_url} target="_blank" rel="noopener noreferrer"><img src={m.media_url} alt={`Foto enviada por ${m.mine ? 'você' : m.sender_name}`} loading="lazy" decoding="async" className="max-h-72 rounded-xl" data-testid="message-photo" /></a>
                       : <p className="text-sm italic text-stone-600">Foto indisponível.</p>)}
                     {m.media_kind === 'audio' && (m.media_url
                       ? <span className="flex items-center gap-2"><audio controls preload="metadata" src={m.media_url} className="max-w-full" data-testid="message-audio" /><span className="text-xs text-stone-600">{durationLabel(m.media_seconds)}</span></span>

@@ -39,13 +39,14 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
   const service = services.find((s) => s.slug === sp.servico);
 
   const supabase = await createClient();
-  const [{ data, error }, matched] = await Promise.all([
+  const [{ data, error }, matched, corrected] = await Promise.all([
     supabase.rpc('search_providers', {
       p_q: q || null, p_service_slug: service?.slug ?? null, p_city_slug: city?.slug ?? null,
       p_neighborhood_slug: neighborhood?.slug ?? null, p_online: online, p_today: today, p_category_slug: category?.slug ?? null,
       p_limit: PAGE, p_offset: (page - 1) * PAGE,
     }),
     q ? supabase.rpc('query_service_ids', { p_q: q }) : Promise.resolve({ data: [] as { service_id: number }[] }),
+    q ? supabase.rpc('query_was_corrected', { p_q: q }) : Promise.resolve({ data: false }),
   ]);
   const results = (data ?? []) as (ProviderCardData & { total_count: number })[];
   const total = results[0]?.total_count ?? 0;
@@ -156,7 +157,9 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
             </div>
           )}
           {q && matchedNames.length > 0 && (
-            <p className="mb-3 text-sm text-stone-700">“{q}” inclui: {matchedNames.join(', ')}</p>
+            <p className="mb-3 text-sm text-stone-700" data-testid="matched-services">{corrected.data
+              ? <>Mostrando resultados para <strong>{matchedNames.join(', ')}</strong> (você digitou “{q}”).</>
+              : <>“{q}” inclui: {matchedNames.join(', ')}</>}</p>
           )}
           {online && (city || neighborhood) && (
             <p className="mb-3 text-sm text-stone-700">Atendimento online vale para qualquer cidade, por isso o local não restringe esses resultados.</p>

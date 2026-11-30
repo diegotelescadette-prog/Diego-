@@ -1,4 +1,5 @@
 'use client';
+import { shrinkImage } from '@/lib/shrink-image';
 
 import { useActionState, useState } from 'react';
 import { saveShop, type ShopState } from '@/app/minha-loja/actions';
@@ -21,7 +22,7 @@ export function ShopForm({ defaults, bairros, editing }: { defaults: ShopDefault
     if (!file) return;
     setUpErr(null); setBusy(true);
     const fd = new FormData();
-    fd.append('file', file); fd.append('kind', 'product');
+    fd.append('file', await shrinkImage(file)); fd.append('kind', 'product');
     const res = await fetch('/api/upload', { method: 'POST', body: fd }).catch(() => null);
     const out = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);

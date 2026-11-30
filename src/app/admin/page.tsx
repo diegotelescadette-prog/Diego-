@@ -13,6 +13,7 @@ import { adminStoryAction } from '@/app/momentos/actions';
 import { signPaths } from '@/lib/posts';
 import { KIND_LABEL, POST_REPORT_REASON, type PostKind } from '@/lib/posts-shared';
 import { VERIFICATION_LABEL, VERIFICATION_STYLE, type VerificationStatus } from '@/lib/verification';
+import { resolveAppError } from './actions';
 import { adminMessageAction, adminMeetingAction, adminEventAction, adminCommerceAction, blockedWordAction, saveCommerceLimits, saveVerificationRule } from './actions';
 import { REPORT_REASONS } from '@/lib/commerce-shared';
 
@@ -76,6 +77,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       {aba === 'encontros' && <Encontros sb={sb} />}
       {aba === 'eventos' && <Eventos sb={sb} />}
       {aba === 'palavras' && <Palavras sb={sb} />}
+      {aba === 'erros' && <Erros sb={sb} all={sp.status === 'todos'} />}
       {aba === 'historico' && <Historico sb={sb} />}
       {aba === 'config' && <Config />}
     </div>
@@ -618,7 +620,7 @@ async function Perfis({ sb, sp, city, cities }: { sb: SB; sp: SP; city: City | n
 }
 
 const ACTION_LABEL: Record<string, string> = {
-  conta_banida: 'Baniu conta', banimento_desfeito: 'Desfez banimento', exportou_contas: 'Baixou planilha de contas',
+  conta_banida: 'Baniu conta', banimento_desfeito: 'Desfez banimento', exportou_contas: 'Baixou planilha de contas', erro_resolvido: 'Marcou erro do app como resolvido',
   suspender_perfil: 'Suspendeu perfil', reativar_perfil: 'Reativou perfil', avaliar_denuncia: 'Avaliou denúncia',
   insert: 'Criou', update: 'Alterou', delete: 'Removeu',
   remover_vaga: 'Removeu vaga', remover_produto: 'Tirou produto do ar', remover_mensagem: 'Removeu mensagem', ajuda_encontro_resolvida: 'Atendeu pedido de ajuda em encontro', falta_anulada: 'Anulou aviso de falta', local_publico_criado: 'Adicionou local público', local_publico_alterado: 'Alterou local público', aprovar_evento: 'Aprovou evento', recusar_evento: 'Pediu ajuste em evento', remover_evento: 'Retirou evento do ar', manter_evento: 'Manteve evento denunciado', manter_mensagem: 'Manteve mensagem denunciada', ocultar_post_comunidade: 'Moderação do grupo ocultou publicação', manter_produto: 'Manteve produto denunciado', pausar_loja: 'Pausou loja', reativar_loja: 'Reativou loja', limites_comercio: 'Mudou limites do Comércio', encerrar_vaga: 'Encerrou vaga', avaliar_denuncia_vaga: 'Avaliou denúncia de vaga',
@@ -690,7 +692,7 @@ async function Publicacoes({ sb }: { sb: SB }) {
                 <p className="font-bold">#{r.id} · {POST_REPORT_REASON[r.reason] ?? r.reason} · Momento de {st.author_name ?? 'conta sem nome'}{st.status === 'removido' ? ' (já fora do ar)' : ''}</p>
                 {url && (st.kind === 'foto'
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={url} alt="Momento denunciado" className="mt-2 max-h-64 rounded-xl" />
+                  ? <img src={url} loading="lazy" decoding="async" alt="Momento denunciado" className="mt-2 max-h-64 rounded-xl" />
                   // eslint-disable-next-line jsx-a11y/media-has-caption
                   : <video src={url} controls className="mt-2 max-h-64 rounded-xl" />)}
                 {st.caption && <blockquote className="mt-2 rounded-xl bg-stone-50 p-3 text-stone-800">{st.caption}</blockquote>}
@@ -1126,6 +1128,41 @@ async function Config() {
       <label className="flex items-start gap-2"><input type="checkbox" name="necessity_confirmed" defaultChecked={cpf?.necessity_confirmed} className="mt-1 h-5 w-5" /> Confirmo que o CPF é necessário para essa finalidade e que não há alternativa menos invasiva.</label>
       <SubmitButton>Salvar</SubmitButton>
     </form>
+    </div>
+  );
+}
+
+type ErrRow = { id: number; source: string; message: string; last_path: string | null; digest: string | null; count: number; first_seen: string; last_seen: string; resolved_at: string | null };
+const when = (d: string) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Campo_Grande', dateStyle: 'short', timeStyle: 'short' }).format(new Date(d));
+
+/** Erros do app: agrupados por tipo, com quantas vezes e onde aconteceram. O dono recebe aviso no sino quando surge um novo. */
+async function Erros({ sb, all }: { sb: SB; all: boolean }) {
+  const { data, error } = await sb.rpc('admin_app_errors', { p_all: all });
+  const rows = (data ?? []) as ErrRow[];
+  return (
+    <div className="space-y-4" data-testid="erros">
+      <p className="max-w-3xl text-stone-700">Quando algo quebra no app, no servidor ou na tela de alguém, o erro aparece aqui, agrupado por tipo. Na primeira vez que um erro surge, e quando ele volta depois de resolvido, o dono recebe um aviso no sino. Não guardamos quem estava usando.</p>
+      <nav aria-label="Filtro" className="flex gap-2">
+        <Link href={adminHref('erros')} aria-current={!all ? 'page' : undefined} className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold ${!all ? 'bg-brand-700 text-white' : 'bg-surface text-stone-700 ring-1 ring-line'}`}>Abertos</Link>
+        <Link href={adminHref('erros', { status: 'todos' })} aria-current={all ? 'page' : undefined} className={`min-h-11 rounded-full px-4 py-2 text-sm font-semibold ${all ? 'bg-brand-700 text-white' : 'bg-surface text-stone-700 ring-1 ring-line'}`}>Todos</Link>
+      </nav>
+      {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">Não foi possível carregar os erros.</p>
+        : rows.length === 0 ? <p className="card p-5 text-stone-700" data-testid="erros-vazio">Nenhum erro {all ? 'registrado' : 'aberto'}. Tudo funcionando.</p> : (
+        <ul className="space-y-2">
+          {rows.map((r) => (
+            <li key={r.id} className="card space-y-1 p-4" data-testid="erro">
+              <p className="break-words font-semibold text-stone-900">{r.message}</p>
+              <p className="text-sm text-stone-600">{r.source === 'navegador' ? 'Na tela de alguém' : 'No servidor'}{r.last_path ? ` · ${r.last_path}` : ''} · {r.count === 1 ? '1 vez' : `${r.count} vezes`} · última em {when(r.last_seen)}{r.digest ? ` · código ${r.digest}` : ''}</p>
+              {r.resolved_at ? <p className="text-sm text-stone-600">Resolvido em {when(r.resolved_at)}</p> : (
+                <form action={resolveAppError}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <SubmitButton className="btn-outline mt-1 min-h-11 px-4">Marcar como resolvido</SubmitButton>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

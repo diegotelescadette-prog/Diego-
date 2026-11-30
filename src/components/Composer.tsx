@@ -1,4 +1,5 @@
 'use client';
+import { shrinkImage } from '@/lib/shrink-image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -21,18 +22,6 @@ export interface ComposerProps {
   community?: { id: string; name: string; slug: string } | null;
   edit?: { audience?: 'publico' | 'conexoes'; id: string; kind: PostKind; body: string; serviceId: number | null; categoryId: number | null; neighborhoodId: number | null; price: string | null;
     media: { kind: 'foto' | 'video'; path: string; url: string; label: MediaLabel }[] };
-}
-
-/** Reduz a foto no navegador antes de enviar (a rota ainda reprocessa e tira EXIF/GPS no servidor). */
-async function shrink(file: File): Promise<Blob> {
-  if (file.size < 2.5 * 1024 * 1024) return file;
-  const bmp = await createImageBitmap(file).catch(() => null);
-  if (!bmp) return file;
-  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((ok) => c.toBlob((b) => ok(b ?? file), 'image/jpeg', 0.86));
 }
 
 function videoSeconds(file: File): Promise<number> {
@@ -137,7 +126,7 @@ export function Composer(props: ComposerProps) {
         if (it.kind === 'foto') {
           setStep(`Enviando foto ${i + 1} de ${working.length}…`);
           const fd = new FormData();
-          fd.append('file', new File([await shrink(it.file!)], it.file!.name, { type: it.file!.type }));
+          fd.append('file', await shrinkImage(it.file!));
           fd.append('kind', 'post');
           const res = await fetch('/api/upload', { method: 'POST', body: fd });
           const out = await res.json().catch(() => ({}));

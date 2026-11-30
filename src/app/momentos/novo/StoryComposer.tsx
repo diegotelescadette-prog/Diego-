@@ -1,4 +1,5 @@
 'use client';
+import { shrinkImage } from '@/lib/shrink-image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { createStory } from '@/app/momentos/actions';
@@ -58,7 +59,7 @@ export function StoryComposer({ userId, publicName }: { userId: string; publicNa
       setBusy(picked.kind === 'foto' ? 'Enviando a foto…' : 'Enviando o vídeo…');
       if (picked.kind === 'foto') {
         const fd = new FormData();
-        fd.set('file', picked.file);
+        fd.set('file', picked.file.type.startsWith('image/') ? await shrinkImage(picked.file) : picked.file);
         fd.set('kind', 'post');
         const res = await fetch('/api/upload', { method: 'POST', body: fd });
         const j = await res.json().catch(() => ({}));
