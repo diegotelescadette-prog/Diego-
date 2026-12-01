@@ -30,14 +30,18 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   await expect(feed.getByTestId('feed-tabs')).toBeVisible();
   await expect(feed.getByTestId('client-review').first()).toContainText('5 de 5');
   await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
-  // as seis áreas (serviços, emprego e currículo, vagas, comércio, comunidade) continuam no topo da Início, acima do feed
-  await expect(page.getByTestId('home-grid').getByRole('link')).toHaveCount(6);
-  await expect(page.getByTestId('home-emprego')).toHaveAttribute('href', '/vagas');
-  // bloco Trabalho: vagas novas, meu currículo e anunciar vaga, logo na Início
-  const trab = page.getByTestId('home-trabalho');
-  await expect(trab.getByTestId('home-vaga').first()).toBeVisible();
-  await expect(trab.getByTestId('home-trabalho-curriculo')).toHaveAttribute('href', '/curriculo');
-  await expect(trab.getByTestId('home-trabalho-anunciar')).toHaveAttribute('href', '/vagas/nova');
+  // rede social com o trabalho em primeiro plano: faixa de atalhos logo abaixo dos Momentos, começando por Vagas e Meu currículo
+  const areas = page.getByTestId('home-areas').getByRole('link');
+  await expect(areas).toHaveText(['Vagas', 'Meu currículo', 'Anunciar vaga', 'Serviços', 'Para hoje', 'Sou prestador', 'Comércio', 'Comunidade']);
+  expect(await areas.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/vagas', '/curriculo', '/vagas/nova', '/servicos', '/hoje', '/sou-prestador', '/comercio', '/comunidade']);
+  const storiesBox = (await page.getByTestId('stories-bar').boundingBox())!;
+  expect((await page.getByTestId('home-areas').boundingBox())!.y).toBeGreaterThan(storiesBox.y);
+  // cartão de vagas no meio do feed, depois da terceira publicação, com Meu currículo e Anunciar vaga
+  const vagas = feed.getByTestId('feed-vagas');
+  await expect(vagas.getByTestId('feed-vaga').first()).toBeVisible();
+  await expect(vagas.getByTestId('feed-vagas-curriculo')).toHaveAttribute('href', '/curriculo');
+  await expect(vagas.getByTestId('feed-vagas-anunciar')).toHaveAttribute('href', '/vagas/nova');
+  expect(await page.locator('#feed > article').evaluateAll((els) => els.findIndex((e) => e.getAttribute('data-testid') === 'feed-vagas'))).toBe(3);
   await expect(page.getByTestId('next-meeting')).toHaveCount(0);
   // topo: busca, mensagens, notificações e a foto de quem está usando
   await expect(page.getByTestId('top-me')).toHaveAttribute('href', '/perfil');

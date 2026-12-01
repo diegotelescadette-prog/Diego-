@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fragment, type ReactNode } from 'react';
 import { PostCard } from '@/components/PostCard';
 import { FeedMore } from '@/components/FeedMore';
 import { getCatalog, getNeighborhoods } from '@/lib/data';
@@ -15,8 +16,10 @@ type City = { id: number; slug: string; name: string };
  * as publicações e o carregamento contínuo (mais publicações aparecem ao chegar no fim; o link "Carregar mais"
  * funciona mesmo sem JavaScript, com ?pagina=N). Voltar de uma publicação devolve a lista e a posição.
  */
-export async function CommunityFeed({ sp, city, userId }: {
+export async function CommunityFeed({ sp, city, userId, insert }: {
   sp: Record<string, string | string[] | undefined>; city: City; userId: string;
+  /** Cartão que entra no meio das publicações (as vagas), depois da terceira; só no feed sem filtros. */
+  insert?: ReactNode;
 }) {
   const f = readFilters(sp);
   const pages = Math.min(MAX_PAGES, Math.max(1, Number(Array.isArray(sp.pagina) ? sp.pagina[0] : sp.pagina) || 1));
@@ -91,9 +94,13 @@ export async function CommunityFeed({ sp, city, userId }: {
 
       <section aria-labelledby="feed-titulo" className="space-y-4" id="feed">
         <h2 id="feed-titulo" className="sr-only">Publicações</h2>
-        {posts.map((p) => (
-          <PostCard key={p.id} post={p} viewerId={userId} message={generalMessage(p.service ?? p.category ?? 'um serviço', place, false)} />
+        {posts.map((p, i) => (
+          <Fragment key={p.id}>
+            <PostCard post={p} viewerId={userId} message={generalMessage(p.service ?? p.category ?? 'um serviço', place, false)} />
+            {insert && !filtered && i === Math.min(2, posts.length - 1) && insert}
+          </Fragment>
         ))}
+        {insert && !filtered && !posts.length && f.mode !== 'seguindo' && insert}
         {posts.length > 0 && (
           <FeedMore query={feedQuery(f)} cursor={more ? nextCursor(f.mode, posts, 0) : null} place={place} viewerId={userId}
             fallbackHref={feedHref(f, { pages: pages + 1 })} />

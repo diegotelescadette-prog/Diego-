@@ -478,3 +478,10 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - E2E 224/224 (computador e celular). Sem mudança no banco.
 - Início: as seis áreas (Preciso de um serviço, Sou prestador, Procuro emprego, Ofereço uma vaga, Comércio, Comunidade) e "Preciso para hoje" voltam ao topo, acima dos Momentos e do feed; o Descobrir continua com elas.
 - Bloco "Trabalho em Campo Grande" na Início: até 3 vagas novas, Procurar vagas, Meu currículo e Anunciar vaga grátis.
+
+## Rodada 44 (01/12/2026): Início junta rede social e trabalho
+
+- E2E 224/224 (computador e celular). Sem mudança no banco.
+- Abaixo dos Momentos, uma faixa de atalhos que rola de lado (como os Momentos): Vagas, Meu currículo, Anunciar vaga, Serviços, Para hoje, Sou prestador, Comércio, Comunidade.
+- No feed (sem filtros), depois da 3ª publicação, o cartão "Vagas em Campo Grande" com as 3 vagas mais novas e os botões Ver vagas, Meu currículo e Anunciar vaga. Feed vazio também mostra o cartão.
+- A grade grande das seis áreas e o "Preciso para hoje" continuam no Descobrir.

@@ -5,11 +5,10 @@ import { StoriesBar } from '@/components/StoriesBar';
 import { CommunityFeed } from '@/components/CommunityFeed';
 import { AgendaCard } from '@/components/AgendaCard';
 import { ComposeSheet } from '@/components/ComposeSheet';
-import { AreasGrid } from '@/components/AreasGrid';
-import { Glyph } from '@/components/CategoryIcon';
+import { AreasStrip } from '@/components/AreasStrip';
+import { JobsInFeed } from '@/components/JobsInFeed';
 import { createOptions } from '@/lib/create-options';
 import { getLatestJobs } from '@/lib/feed';
-import { NAV_ICONS } from '@/lib/nav';
 import { Entrada } from '@/components/Entrada';
 import { getStories } from '@/lib/stories';
 import { getAgenda } from '@/lib/agenda';
@@ -39,8 +38,8 @@ async function me(userId: string) {
 /**
  * Início (V5): o feed social é o coração do app. No topo, a saudação com o versículo do dia (faixa baixa com a foto do céu),
  * os Momentos e o campo "O que você quer compartilhar hoje?". Depois, o próximo encontro e o feed com abas e filtros.
- * Logo abaixo da saudação, as seis áreas (serviços, emprego e currículo, vagas, comércio, comunidade) e o bloco Trabalho
- * (vagas novas, meu currículo, anunciar vaga): divulgar trabalho e emprego é o centro do app. Cada seção só aparece com conteúdo.
+ * Rede social com o trabalho em primeiro plano: abaixo dos Momentos, a faixa de atalhos (Vagas, Meu currículo, Anunciar vaga,
+ * Serviços, Para hoje, Comércio, Comunidade); no meio do feed, o cartão de vagas novas. Cada seção só aparece com conteúdo.
  */
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
@@ -81,38 +80,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
           <InstallApp dismissible />
 
-          <AreasGrid />
-
-          <section aria-labelledby="trab-t" className="card space-y-3 p-4" data-testid="home-trabalho">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="trab-t" className="text-xl text-stone-900">Trabalho em {city.name}</h2>
-              <Link href="/vagas" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">Ver todas as vagas</Link>
-            </div>
-            {jobs.length > 0 && (
-              <ul className="space-y-2">
-                {jobs.map((j) => (
-                  <li key={j.id}>
-                    <Link href={`/vagas/${j.id}`} className="flex min-h-12 items-center gap-3 rounded-lg p-2 hover:bg-stone-50" data-testid="home-vaga">
-                      <span className="ic ic-md mod-trabalho" aria-hidden="true"><Glyph d={NAV_ICONS.briefcase} size={20} /></span>
-                      <span className="min-w-0">
-                        <span className="block font-semibold text-stone-900">{j.title}</span>
-                        <span className="block text-sm text-stone-600">{j.company}{j.place ? ` · ${j.place}` : ''}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="grid gap-2 sm:grid-cols-3">
-              <Link href="/vagas" className="btn-primary min-h-11 px-3" data-testid="home-trabalho-vagas">Procurar vagas</Link>
-              <Link href="/curriculo" className="btn-outline min-h-11 px-3" data-testid="home-trabalho-curriculo">Meu currículo</Link>
-              <Link href="/vagas/nova" className="btn-outline min-h-11 px-3" data-testid="home-trabalho-anunciar">Anunciar vaga grátis</Link>
-            </div>
-          </section>
-
           <section aria-label="Momentos" data-testid="home-momentos">
             <StoriesBar groups={stories} loggedIn />
           </section>
+
+          <AreasStrip />
 
           <ComposeSheet name={who.name} photo={who.photo} options={createOptions({ isProvider: who.isProvider })} />
 
@@ -127,7 +99,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       <section aria-labelledby="feed-t" className="space-y-3" data-testid="home-feed">
         <h2 id="feed-t" className={filtered ? 'text-2xl text-stone-900' : 'sr-only'}>O que está acontecendo em {city.name}</h2>
-        <CommunityFeed sp={sp} city={city} userId={user.id} />
+        <CommunityFeed sp={sp} city={city} userId={user.id} insert={<JobsInFeed jobs={jobs} city={city.name} />} />
       </section>
 
       <p className="home-quote pb-2 text-[17px]" data-testid="home-quote">Servir bem é a nossa forma de cuidar do próximo.</p>
