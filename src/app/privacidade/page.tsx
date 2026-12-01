@@ -16,6 +16,7 @@ export default function Privacidade() {
           <li><strong>Vagas de emprego</strong>: cargo, empresa ou nome de quem contrata e a descrição da vaga ficam visíveis para quem tem conta enquanto a vaga está aberta (30 dias, renováveis). Sem conta, aparecem só o cargo e a quantidade de vagas.</li>
           <li><strong>Denúncias</strong>: motivo e detalhes, para moderação.</li>
           <li><strong>Segurança</strong>: um código derivado do IP (não o IP em si) para limitar abusos no contato.</li>
+          <li><strong>Contagem de visitas</strong>: usamos o Vercel Web Analytics para saber quantas pessoas visitam cada página, sem cookies e sem identificar quem você é. Isso nos ajuda a melhorar o app.</li>
         </ul>
       </section>
       <section id="curriculos">
