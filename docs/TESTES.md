@@ -494,3 +494,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Nunca aparecem telefone, e-mail ou referências do currículo; só a dona lê e mexe na tabela; bloqueio esconde o perfil; sem conta não abre. Funções sem repetidas e na ordem escrita, até 3; palavra ofensiva recusada; capa só na pasta da própria pessoa.
 - Currículo ganha Certificações (também no PDF).
 - Atualização do banco `2026-12-16-perfil-profissional.sql` aplica sem erro depois de `2026-12-15-destaques-momentos.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 46 (01/12/2026): V5, Fase 3, entrega 8: habilidades confirmadas e recomendações
+
+- Unidade 42/42, integração 114/114 (2 novos em `recomendacoes-v5.test.ts`), e2e 230/230 (computador e celular; 1 cenário novo em `v5-recomendacoes.spec.ts`).
+- Habilidades: conexões tocam em "Confirmar"; uma vez por habilidade; só habilidades que a pessoa mostra no perfil; contagem e até 3 conexões de quem vê. Não confirma a si mesmo.
+- Recomendações escritas para qualquer conta (aba Recomendações em `/pessoa/…` e `/p/…`): identificadas (nome, foto, como conhece, quando); só conexão ou cliente confirmado (pedido concluído ou marcação aceita), com conta de mais de 7 dias; 20 a 600 letras; até 5 por dia; uma por pessoa (editar não duplica); palavra ofensiva recusada. Aviso "escreveu uma recomendação sobre você".
+- A dona oculta e mostra; quem escreveu edita e apaga; quem visita denuncia; 3 denúncias deixam em análise (fora do ar); a equipe mantém ou remove em Administração. Bloqueio esconde as recomendações de quem escreveu.
+- Atualização do banco `2026-12-17-recomendacoes-habilidades.sql` aplica sem erro depois de `2026-12-16-perfil-profissional.sql`, e pode ser aplicada de novo sem erro.

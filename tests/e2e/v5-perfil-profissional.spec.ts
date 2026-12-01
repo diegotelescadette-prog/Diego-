@@ -16,7 +16,7 @@ test('perfil de quem procura trabalho: frase, selo "Aberto a trabalho", experiê
   await expect(card.getByTestId('profile-headline')).toHaveText('Recepcionista e auxiliar administrativa');
   await expect(card.getByTestId('open-to-work')).toContainText('Aberto a trabalho: Auxiliar administrativo, Recepcionista');
   const tabs = page.getByTestId('profile-tabs').getByRole('link');
-  await expect(tabs).toHaveText(['Sobre', 'Experiência', 'Habilidades']);
+  await expect(tabs).toHaveText(['Sobre', 'Experiência', 'Habilidades', 'Recomendações']);
   await tabs.filter({ hasText: 'Experiência' }).click();
   const exp = page.getByTestId('profile-experience');
   await expect(exp.getByTestId('pro-exp').first()).toContainText('Recepcionista');
