@@ -16,10 +16,12 @@ type City = { id: number; slug: string; name: string };
  * as publicações e o carregamento contínuo (mais publicações aparecem ao chegar no fim; o link "Carregar mais"
  * funciona mesmo sem JavaScript, com ?pagina=N). Voltar de uma publicação devolve a lista e a posição.
  */
-export async function CommunityFeed({ sp, city, userId, insert }: {
+export async function CommunityFeed({ sp, city, userId, insert, insertLater }: {
   sp: Record<string, string | string[] | undefined>; city: City; userId: string;
   /** Cartão que entra no meio das publicações (as vagas), depois da terceira; só no feed sem filtros. */
   insert?: ReactNode;
+  /** Segundo cartão (pessoas que você talvez conheça), depois da sexta publicação do Para você (ou da última, se houver menos), sem filtros. */
+  insertLater?: ReactNode;
 }) {
   const f = readFilters(sp);
   const pages = Math.min(MAX_PAGES, Math.max(1, Number(Array.isArray(sp.pagina) ? sp.pagina[0] : sp.pagina) || 1));
@@ -98,6 +100,7 @@ export async function CommunityFeed({ sp, city, userId, insert }: {
           <Fragment key={p.id}>
             <PostCard post={p} viewerId={userId} message={generalMessage(p.service ?? p.category ?? 'um serviço', place, false)} />
             {insert && !filtered && i === Math.min(2, posts.length - 1) && insert}
+            {insertLater && !filtered && f.mode === 'para_voce' && i === Math.min(5, posts.length - 1) && insertLater}
           </Fragment>
         ))}
         {insert && !filtered && !posts.length && f.mode !== 'seguindo' && insert}

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { Suggestions } from '@/components/social/Suggestions';
+import { getSuggestions } from '@/lib/discover';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Avatar } from '@/components/Avatar';
@@ -38,10 +40,11 @@ function SectionHead({ id, title, href, more, testid }: { id: string; title: str
  * Só reúne o que já existe (conexões, seguir, comunidades e mensagens continuam nas páginas de sempre).
  * Conexão (pedido e aceite) e seguir (sem aceite, só prestadores por enquanto) aparecem separados.
  */
-export default async function Rede() {
+export default async function Rede({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const sp = await searchParams;
   const user = await getUser();
   if (!user) redirect('/entrar?next=/rede');
-  const [conns, following, communities, inbox] = await Promise.all([getConnections(), getFollowing(user.id), getCommunities(), getInbox()]);
+  const [conns, following, communities, inbox, suggestions] = await Promise.all([getConnections(), getFollowing(user.id), getCommunities(), getInbox(), getSuggestions(6)]);
   const incoming = conns.filter((r) => r.status === 'pendente' && r.incoming);
   const friends = conns.filter((r) => r.status === 'aceita');
   const mine = communities.filter((c) => c.my_status === 'ativo');
@@ -55,6 +58,8 @@ export default async function Rede() {
         <p className="text-stone-600">Quem você conhece, quem você acompanha e os grupos de que participa.</p>
       </header>
 
+      {sp.ok && <p role="status" className="rounded-xl bg-sage p-3 text-stone-900" data-testid="rede-msg">{sp.ok}</p>}
+      {sp.erro && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900" data-testid="rede-msg">{sp.erro}</p>}
       {incoming.length > 0 && (
         <Link href="/conexoes" className="card flex min-h-16 items-center gap-3 border-brand-300 p-4" data-testid="rede-pedidos">
           <span className="ic ic-md mod-servicos" aria-hidden="true"><Glyph d={NAV_ICONS.users} size={20} /></span>
@@ -66,6 +71,13 @@ export default async function Rede() {
           </span>
           <span aria-hidden="true" className="text-stone-400">›</span>
         </Link>
+      )}
+
+      {suggestions.length > 0 && (
+        <section id="sugestoes" aria-labelledby="sug-t" className="space-y-2" data-testid="rede-sugestoes">
+          <h2 id="sug-t" className="text-xl text-stone-900">Pessoas que você talvez conheça</h2>
+          <Suggestions people={suggestions} />
+        </section>
       )}
 
       <section aria-labelledby="con-t" className="space-y-2" data-testid="rede-conexoes">

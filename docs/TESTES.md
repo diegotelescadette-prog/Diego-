@@ -557,3 +557,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Linha "Por que estou vendo isto" no Para você: Da sua rede, Você segue, Porque você se interessa por…, Do seu bairro, Em alta perto de você.
 - Só a própria pessoa vê, cria e desfaz o que ocultou; visitante sem conta não chama as funções. "Meus dados" inclui `ocultos_do_feed`; excluir a conta apaga.
 - Atualização do banco `2026-12-23-feed-que-aprende.sql` aplica sem erro depois de `2026-12-22-descobrir.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 53 (01/12/2026): V5, Fase 5, entrega 15: sugestões de conexões
+
+- Unidade 42/42, integração 126/126 (1 novo em `sugestoes-conexoes.test.ts`), e2e 258/258 (computador e celular; 2 cenários novos em `v5-sugestoes.spec.ts`).
+- "Pessoas que você talvez conheça" na Rede e num cartão no feed Para você (depois da 6ª publicação, ou da última se houver menos; não aparece com filtro), com o motivo: serviço fechado entre vocês, conexões em comum, comentou nas suas publicações, grupos em comum, mesmo bairro.
+- Conectar e "Agora não" direto no cartão; "Agora não" tira a pessoa por 90 dias (o prazo não pode ser estendido nem escolhido).
+- Nunca sugere a própria conta, conexões, pedidos pendentes, bloqueios nem contas suspensas. Só nome público, foto, frase profissional, bairro e motivo. Quem foi dispensado é privado. "Meus dados" inclui `sugestoes_dispensadas`.
+- Atualização do banco `2026-12-24-sugestoes-conexoes.sql` aplica sem erro depois de `2026-12-23-feed-que-aprende.sql`, e pode ser aplicada de novo sem erro.
