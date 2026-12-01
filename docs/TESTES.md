@@ -539,3 +539,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Enquetes nas publicações de grupo: 2 a 5 opções diferentes, prazo de 1 a 7 dias, um voto por pessoa (pode trocar). Só quem participa vota; o resultado aparece depois do voto, para quem publicou ou quando termina.
 - Denúncias de publicações do grupo aparecem na Moderação do grupo (sem mostrar quem denunciou): ocultar ou manter. Comunidades recomendadas (bairro, profissão, conexões que participam e movimento).
 - Atualização do banco `2026-12-21-comunidades-v5.sql` aplica sem erro depois de `2026-12-20-novidades-avaliacoes-loja.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 51 (01/12/2026): V5, Fase 4, entrega 13: Descobrir com filtros
+
+- Unidade 42/42, integração 123/123 (2 novos em `descobrir.test.ts`), e2e 250/250 (computador e celular; 2 cenários novos em `v5-descobrir.spec.ts`; `agendamento.spec.ts` ajustado: "Eventos esta semana").
+- Filtros por categoria e por bairro no topo, guardados no endereço (`/descobrir?categoria=…&bairro=…`), com "Limpar".
+- Ordem: Vagas e Currículo primeiro (atalhos e vagas novas); depois pessoas para conhecer, indicados, profissionais, destaques, empresas locais, trabalhos realizados, eventos, comunidades (recomendadas primeiro) e populares da região. Cada seção só aparece com conteúdo e tem "Ver tudo".
+- Pessoas para conhecer: conexões em comum e mesmo bairro, sem a própria conta, sem conexão ou pedido pendente, sem bloqueio e sem conta suspensa. Só nome público, foto, frase profissional e bairro.
+- Empresas locais: só lojas ativas, das mais seguidas, com nota; bloqueio esconde. Nenhum telefone ou WhatsApp na página.
+- Atualização do banco `2026-12-22-descobrir.sql` aplica sem erro depois de `2026-12-21-comunidades-v5.sql`, e pode ser aplicada de novo sem erro.

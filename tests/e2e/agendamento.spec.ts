@@ -61,7 +61,7 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   await expect(page.getByTestId('home-search').getByLabel('Buscar serviço ou profissional')).toBeVisible();
   await expect(page.getByTestId('descobrir-vaga').first()).toBeVisible();
   // seções sem dados não aparecem
-  for (const empty of ['Indicados pela sua rede', 'Palestras esta semana', 'Ninguém confirmou ainda hoje', 'Nenhuma vaga aberta agora']) {
+  for (const empty of ['Indicados pela sua rede', 'Eventos esta semana', 'Ninguém confirmou ainda hoje', 'Nenhuma vaga aberta agora']) {
     await expect(page.getByText(empty)).toHaveCount(0);
   }
   // sem menu lateral: a mesma navegação na barra inferior (celular) e na superior (computador), sem repetição
