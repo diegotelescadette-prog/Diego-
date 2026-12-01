@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Campo_Grande' });
 
-type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao' | 'versiculo' | 'erro_app' | 'nivel' | 'mostrar_trabalho' | 'curtida_comentario' | 'compartilhou' | 'reacao_momento' | 'recomendacao'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
+type Row = { id: number; kind: 'reacao' | 'comentario' | 'resposta' | 'seguiu' | 'marcado' | 'avaliacao' | 'interesse' | 'interesse_aceito' | 'conexao' | 'conexao_aceita' | 'encontro' | 'evento' | 'indicacao' | 'versiculo' | 'erro_app' | 'nivel' | 'mostrar_trabalho' | 'curtida_comentario' | 'compartilhou' | 'reacao_momento' | 'recomendacao' | 'avaliacao_loja'; actor_id: string | null; post_id: string | null; data: Record<string, string>; read_at: string | null; created_at: string };
 
 const uuid = (v: string | undefined) => /^[0-9a-f-]{36}$/.test(v ?? '');
 
@@ -49,6 +49,7 @@ function line(n: Row, actor: string, me: string): { text: string; href: string }
     case 'mostrar_trabalho': return { text: 'Pedido concluído! Mostre o trabalho com fotos e marque o cliente: vale até 50 pontos.', href: `/publicar?tipo=trabalho${n.data.pedido ? `&pedido=${n.data.pedido}` : ''}` };
     case 'erro_app': return { text: `${String(n.data.voltou) === 'true' ? 'Um erro voltou a acontecer' : 'Erro novo no app'}${n.data.origem === 'navegador' ? ' (na tela de alguém)' : ''}: ${n.data.mensagem ?? ''}`, href: '/admin?aba=erros' };
     case 'versiculo': return { text: `Versículo do dia: ${n.data.ref ?? 'abra para ler'}.`, href: '/#versiculo' };
+    case 'avaliacao_loja': return { text: `${actor} avaliou a sua loja.`, href: n.data.slug ? `/comercio/loja/${n.data.slug}?aba=avaliacoes` : '/minha-loja' };
     case 'recomendacao': return { text: `${actor} escreveu uma recomendação sobre você.`, href: `/pessoa/${me}?aba=recomendacoes` };
     case 'indicacao': return { text: `${actor} indicou você para quem procura seus serviços.`, href: '/painel' };
     case 'evento': {

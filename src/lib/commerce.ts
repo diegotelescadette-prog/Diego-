@@ -2,6 +2,7 @@ import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { CommerceCategory } from './commerce-shared';
+import { photoUrl } from '@/lib/data';
 
 const SIGNED_SECONDS = 60 * 60;
 
@@ -134,3 +135,22 @@ export async function getShopCard(shopId: string): Promise<ShopCard> {
   return { followers: Number(d.followers ?? 0), following: !!d.following, whatsapp: !!d.whatsapp, blocked: !!d.blocked };
 }
 
+export interface ShopReview {
+  id: string; authorId: string; authorName: string; authorPhoto: string | null; rating: number; body: string | null;
+  reply: string | null; repliedAt: string | null; status: 'visivel' | 'em_analise' | 'removida'; createdAt: string; mine: boolean;
+}
+/** Avaliações da loja como quem vê pode ver, com a média das visíveis. */
+export async function getShopReviews(shopId: string): Promise<{ items: ShopReview[]; average: number | null; total: number }> {
+  const supabase = await createClient();
+  const [{ data: rows }, { data: rate }] = await Promise.all([
+    supabase.rpc('shop_reviews_of', { p_shop: shopId }),
+    supabase.rpc('shop_rating', { p_shop: shopId }),
+  ]);
+  const r0 = ((rate ?? []) as { average: number | null; total: number }[])[0];
+  const items = ((rows ?? []) as { id: string; author_id: string; author_name: string; author_photo: string | null; rating: number; body: string | null;
+    reply: string | null; replied_at: string | null; status: ShopReview['status']; created_at: string; mine: boolean }[]).map((x) => ({
+    id: x.id, authorId: x.author_id, authorName: x.author_name, authorPhoto: photoUrl(x.author_photo ?? null), rating: Number(x.rating),
+    body: x.body, reply: x.reply, repliedAt: x.replied_at, status: x.status, createdAt: x.created_at, mine: x.mine,
+  }));
+  return { items, average: r0?.average === null || r0?.average === undefined ? null : Number(r0.average), total: Number(r0?.total ?? 0) };
+}

@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -65,3 +66,49 @@ export async function whatsappShop(form: FormData) {
   redirect(waLink(String(phone), `Oi! Vi a página ${shop?.name ? `da ${shop.name} ` : ''}no Próximo e queria falar com vocês.`));
 }
 
+// ------------------------------------------------------------ V5, Fase 4: avaliações da loja
+export type ReviewResult = { ok: boolean; message?: string };
+const Uuid = z.string().uuid();
+const known = (e: { message: string; code?: string } | null, fallback: string) =>
+  !e ? undefined : (e.code === '23514' || e.code === '54000' || e.code === '42501') && !/not_allowed/.test(e.message) ? e.message : fallback;
+
+/** Escreve ou edita a própria avaliação (1 a 5 estrelas e comentário opcional). */
+export async function writeShopReview(shopId: string, rating: number, body: string): Promise<ReviewResult> {
+  if (!Uuid.safeParse(shopId).success || !Number.isInteger(rating) || rating < 1 || rating > 5) return { ok: false, message: 'Escolha de 1 a 5 estrelas.' };
+  if (body.length > 500) return { ok: false, message: 'O comentário pode ter até 500 letras.' };
+  const { error } = await (await createClient()).rpc('write_shop_review', { p_shop: shopId, p_rating: rating, p_body: body });
+  if (error) return { ok: false, message: known(error, 'Não foi possível salvar a avaliação agora.') };
+  revalidatePath('/comercio/loja/[slug]', 'page');
+  return { ok: true, message: 'Avaliação publicada. Obrigado!' };
+}
+
+export async function deleteMyShopReview(shopId: string): Promise<ReviewResult> {
+  if (!Uuid.safeParse(shopId).success) return { ok: false };
+  const { error } = await (await createClient()).rpc('delete_my_shop_review', { p_shop: shopId });
+  revalidatePath('/comercio/loja/[slug]', 'page');
+  return error ? { ok: false, message: 'Não foi possível apagar agora.' } : { ok: true };
+}
+
+/** A dona responde uma avaliação. */
+export async function replyShopReview(reviewId: string, reply: string): Promise<ReviewResult> {
+  if (!Uuid.safeParse(reviewId).success) return { ok: false };
+  const { error } = await (await createClient()).rpc('reply_shop_review', { p_review: reviewId, p_reply: reply.trim() });
+  if (error) return { ok: false, message: known(error, 'Não foi possível responder agora.') };
+  revalidatePath('/comercio/loja/[slug]', 'page');
+  return { ok: true };
+}
+
+export async function reportShopReview(reviewId: string, reason: string): Promise<ReviewResult> {
+  if (!Uuid.safeParse(reviewId).success) return { ok: false };
+  const { error } = await (await createClient()).rpc('report_shop_review', { p_review: reviewId, p_reason: reason });
+  return error ? { ok: false, message: 'Não foi possível enviar a denúncia.' } : { ok: true, message: 'Denúncia enviada. A equipe vai analisar, e quem denuncia não é identificado.' };
+}
+
+/** Equipe: manter ou remover uma avaliação denunciada. */
+export async function adminShopReviewAction(form: FormData) {
+  const id = String(form.get('id') ?? '');
+  const op = String(form.get('op') ?? '');
+  if (!Uuid.safeParse(id).success || !['remover', 'manter'].includes(op)) return;
+  await (await createClient()).rpc('admin_shop_review_action', { p_id: id, p_op: op, p_note: String(form.get('note') ?? '') });
+  revalidatePath('/admin');
+}

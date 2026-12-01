@@ -520,3 +520,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Seguir: só a própria pessoa, uma vez; a dona não segue a própria loja; loja pausada não ganha seguidor; bloqueio esconde a página e corta Seguir, Mensagem e WhatsApp. Quem segue é privado. Seguir não dá ponto.
 - Excluir a conta apaga também as fotos de produtos, a logo e a capa da loja. "Meus dados" inclui as lojas que a pessoa segue.
 - Atualização do banco `2026-12-19-pagina-empresa.sql` aplica sem erro depois de `2026-12-18-portfolio.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 49 (01/12/2026): V5, Fase 4, entrega 11: novidades da loja e avaliações
+
+- Unidade 42/42, integração 118/118 (2 novos em `novidades-avaliacoes-loja.test.ts`), e2e 242/242 (computador e celular; 2 cenários novos em `v5-novidades-avaliacoes-loja.spec.ts`).
+- "Publicar novidade" na página da loja: publicação em nome da loja (logo e nome no card, "Novidade da loja"), sempre pública e fora de comunidades; só a dona, com a loja ativa.
+- Feed: "Seguindo" inclui as novidades das lojas seguidas; "Para você" dá a elas o mesmo peso de um prestador seguido. A página da loja ganha a aba Publicações.
+- Avaliações (aba Avaliações): 1 a 5 estrelas e comentário opcional, identificadas; média no topo da página. Conta com mais de 7 dias, uma por pessoa (editar não duplica), até 5 por dia; a dona não avalia a própria loja e responde; aviso "avaliou a sua loja".
+- Denúncia de avaliação; 3 denúncias deixam em análise (fora do ar); a equipe mantém ou remove em Administração. Bloqueio esconde as avaliações de quem escreveu. "Meus dados" inclui as avaliações feitas.
+- Atualização do banco `2026-12-20-novidades-avaliacoes-loja.sql` aplica sem erro depois de `2026-12-19-pagina-empresa.sql`, e pode ser aplicada de novo sem erro.

@@ -4,7 +4,10 @@ import { ProductTile } from '@/components/commerce/ProductTile';
 import { VerifiedBadge } from '@/components/jobs/JobCard';
 import { followShop, messageShop, whatsappShop } from '@/app/comercio/actions';
 import { getUser } from '@/lib/data';
-import { getShopBySlug, getShopCard, searchProducts } from '@/lib/commerce';
+import { PostCard } from '@/components/PostCard';
+import { ShopReviews } from '@/components/commerce/ShopReviews';
+import { getShopBySlug, getShopCard, getShopReviews, searchProducts } from '@/lib/commerce';
+import { getPosts } from '@/lib/posts';
 import { CATEGORY_LABEL, deliveryText } from '@/lib/commerce-shared';
 
 export const dynamic = 'force-dynamic';
@@ -14,12 +17,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return s ? { title: s.name, description: s.about ?? undefined } : { title: 'Loja indisponível', robots: { index: false } };
 }
 
-type Tab = 'produtos' | 'sobre';
-const TAB_LABEL: Record<Tab, string> = { produtos: 'Produtos', sobre: 'Sobre' };
+type Tab = 'produtos' | 'publicacoes' | 'sobre' | 'avaliacoes';
+const TAB_LABEL: Record<Tab, string> = { produtos: 'Produtos', publicacoes: 'Publicações', sobre: 'Sobre', avaliacoes: 'Avaliações' };
 
 /**
  * Página da empresa (V5, Fase 4): capa, logo, nome, categoria, bairro, horário, seguidores, Seguir, Mensagem e WhatsApp protegido;
- * abas Produtos e Sobre. O número de WhatsApp nunca vai na página: só sai do servidor no clique, se a loja deixou aberto.
+ * abas Produtos, Publicações (novidades da loja), Sobre e Avaliações. O número de WhatsApp nunca vai na página: só sai do servidor no clique, se a loja deixou aberto.
  */
 export default async function Loja({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ aba?: string; ok?: string; erro?: string }> }) {
   const { slug } = await params;
@@ -35,9 +38,14 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
       </div>
     );
   }
-  const { items, total } = await searchProducts({ shop: shop.id, limit: 60 });
+  const [{ items, total }, authored, reviews] = await Promise.all([
+    searchProducts({ shop: shop.id, limit: 60 }),
+    user ? getPosts({ author: shop.ownerId, limit: 40 }) : Promise.resolve([]),
+    user ? getShopReviews(shop.id) : Promise.resolve({ items: [], average: null, total: 0 }),
+  ]);
+  const news = authored.filter((p) => p.shop?.id === shop.id);
   const mine = user?.id === shop.ownerId;
-  const tabs: Tab[] = ['produtos', 'sobre'];
+  const tabs: Tab[] = ['produtos', ...(news.length ? ['publicacoes' as const] : []), 'sobre', ...(user ? ['avaliacoes' as const] : [])];
   const tab: Tab = tabs.includes(sp.aba as Tab) ? sp.aba as Tab : 'produtos';
   const hidden = <><input type="hidden" name="loja" value={shop.id} /><input type="hidden" name="slug" value={shop.slug} /></>;
   const followers = card?.followers ?? 0;
@@ -63,13 +71,16 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
             </div>
             <p className="text-stone-700">{CATEGORY_LABEL[shop.category]} · {shop.neighborhood ?? 'Campo Grande'} · {deliveryText(shop.delivery, shop.pickup)}</p>
             {shop.hours && <p className="text-sm text-stone-600">Horário: {shop.hours}</p>}
-            <p className="mt-1 text-sm font-semibold text-stone-800" data-testid="shop-followers">{followers === 1 ? '1 seguidor' : `${followers} seguidores`}</p>
+            <p className="mt-1 text-sm font-semibold text-stone-800">
+              <span data-testid="shop-followers">{followers === 1 ? '1 seguidor' : `${followers} seguidores`}</span>
+              {reviews.total > 0 && <> · <Link href={`/comercio/loja/${shop.slug}?aba=avaliacoes`} className="hover:underline" data-testid="shop-rating-head">★ {reviews.average?.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} ({reviews.total})</Link></>}
+            </p>
             {shop.about && <p className="mt-2 text-stone-800">{shop.about}</p>}
           </div>
           {mine ? (
             <div className="pf-actions">
-              <Link href="/minha-loja?editar=1" className="btn-primary min-h-11 px-4" data-testid="shop-edit">Editar página</Link>
-              <Link href="/minha-loja" className="btn-outline min-h-11 px-4">Minha loja</Link>
+              <Link href="/publicar?loja=1" className="btn-primary min-h-11 px-4" data-testid="shop-post">Publicar novidade</Link>
+              <Link href="/minha-loja?editar=1" className="btn-outline min-h-11 px-4" data-testid="shop-edit">Editar página</Link>
             </div>
           ) : user ? (
             <div className="pf-actions">
@@ -109,7 +120,16 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
             </dl>
           </section>
         )}
+        {tab === 'avaliacoes' && user && (
+          <ShopReviews shopId={shop.id} items={reviews.items} average={reviews.average} total={reviews.total} owner={mine} canReview={!mine} />
+        )}
       </article>
+      {tab === 'publicacoes' && news.length > 0 && (
+        <section aria-labelledby="shop-pub" className="mx-auto max-w-2xl space-y-3" data-testid="shop-posts">
+          <h2 id="shop-pub" className="sr-only">Publicações</h2>
+          {news.map((p) => <PostCard key={p.id} post={p} viewerId={user?.id ?? null} message="" />)}
+        </section>
+      )}
       {tab === 'produtos' && (items.length > 0 ? (
         <section aria-labelledby="prod-t" data-testid="shop-products">
           <h2 id="prod-t" className="mb-3 text-xl">{total === 1 ? '1 produto' : `${total} produtos`}</h2>

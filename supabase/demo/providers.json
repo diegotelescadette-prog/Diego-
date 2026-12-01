@@ -452,6 +452,13 @@
       "whatsappOpen": true,
       "followers": [
         "leitor"
+      ],
+      "reviews": [
+        {
+          "by": "cliente",
+          "rating": 5,
+          "body": "Bolo chegou no horário e estava uma delícia."
+        }
       ]
     },
     {

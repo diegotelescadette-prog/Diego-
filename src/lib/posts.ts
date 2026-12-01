@@ -66,16 +66,17 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
   const urls = await signPaths(rows.flatMap((r) => (r.media ?? []).map((m) => m.path)));
   const ids = rows.map((r) => r.id);
   // Público, comunidade e compartilhamento de cada publicação (a RLS já deixou só as que quem vê pode ver).
-  const meta = new Map<string, { audience: Audience; community: string | null; shared: string | null }>();
+  const meta = new Map<string, { audience: Audience; community: string | null; shared: string | null; shop: string | null }>();
   if (ids.length) {
-    const { data: au } = await supabase.from('posts').select('id, audience, community_id, shared_post_id').in('id', ids);
-    for (const a of (au ?? []) as { id: string; audience: Audience; community_id: string | null; shared_post_id: string | null }[]) {
-      meta.set(a.id, { audience: a.audience, community: a.community_id, shared: a.shared_post_id });
+    const { data: au } = await supabase.from('posts').select('id, audience, community_id, shared_post_id, shop_id').in('id', ids);
+    for (const a of (au ?? []) as { id: string; audience: Audience; community_id: string | null; shared_post_id: string | null; shop_id: string | null }[]) {
+      meta.set(a.id, { audience: a.audience, community: a.community_id, shared: a.shared_post_id, shop: a.shop_id });
     }
   }
   const proIds = [...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))];
   const sharedIds = nested ? [] : [...new Set(rows.flatMap((r) => (meta.get(r.id)?.shared ? [meta.get(r.id)!.shared!] : [])))];
-  const [badges, reviews, products, points, pics, shares, originals] = await Promise.all([
+  const shopIds = [...new Set([...meta.values()].flatMap((m) => (m.shop ? [m.shop] : [])))];
+  const [badges, reviews, products, points, pics, shares, originals, shops] = await Promise.all([
     getBadges(proIds),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
     getPostProducts(ids),
@@ -83,6 +84,7 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
     photos ? Promise.resolve(photos) : getPhotos(rows.map((r) => r.author_id)),
     getShareCounts(ids),
     getOriginals(sharedIds),
+    getPostShops(shopIds),
   ]);
   return rows.map((r) => ({
     id: r.id, audience: r.audience ?? meta.get(r.id)?.audience ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
@@ -105,7 +107,19 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
     shareable: (r.audience ?? meta.get(r.id)?.audience ?? 'publico') === 'publico' && !meta.get(r.id)?.community,
     sharedOf: meta.get(r.id)?.shared ?? null,
     shared: meta.get(r.id)?.shared ? originals.get(meta.get(r.id)!.shared!) ?? null : null,
+    shop: meta.get(r.id)?.shop ? shops.get(meta.get(r.id)!.shop!) ?? null : null,
   }));
+}
+
+/** Lojas das novidades (nome, endereço e logo), lidas com os direitos de quem vê. */
+async function getPostShops(ids: string[]): Promise<Map<string, NonNullable<PostView['shop']>>> {
+  const out = new Map<string, NonNullable<PostView['shop']>>();
+  if (!ids.length) return out;
+  const { data } = await (await createClient()).from('shops').select('id, name, slug, logo_path').in('id', ids);
+  const rows = (data ?? []) as { id: string; name: string; slug: string; logo_path: string | null }[];
+  const urls = await signProductPaths(rows.flatMap((r) => (r.logo_path ? [r.logo_path] : [])));
+  for (const r of rows) out.set(r.id, { id: r.id, name: r.name, slug: r.slug, logo: r.logo_path ? urls.get(r.logo_path) ?? null : null });
+  return out;
 }
 
 /** Quantas vezes cada publicação foi compartilhada no Próximo. */

@@ -149,18 +149,23 @@ export function PostCard({ post, viewerId, message, detail = false }: {
   return (
     <article className="post" data-testid="post" data-post-id={post.id} data-kind={post.kind} aria-labelledby={`pt-${post.id}`}>
       <header className="flex items-center gap-3 px-4 pt-4">
-        {profile
+        {post.shop
+          ? <Link href={`/comercio/loja/${post.shop.slug}`} tabIndex={-1} aria-hidden="true"><Avatar src={post.shop.logo} name={post.shop.name} size={44} /></Link>
+          : profile
           ? <Link href={profile} tabIndex={-1} aria-hidden="true"><Avatar src={post.author.avatar} name={post.author.name} size={44} round /></Link>
           : <Avatar src={post.author.avatar} name={post.author.name} size={44} round />}
         <div className="min-w-0 flex-1">
           <h3 id={`pt-${post.id}`} className="truncate font-bold leading-tight">
-            {profile ? <Link href={profile} className="hover:underline">{post.author.name}</Link> : post.author.name}
+            {post.shop
+              ? <Link href={`/comercio/loja/${post.shop.slug}`} className="hover:underline" data-testid="post-shop">{post.shop.name}</Link>
+              : profile ? <Link href={profile} className="hover:underline">{post.author.name}</Link> : post.author.name}
             {isShare && <span className="font-normal text-stone-600"> compartilhou</span>}
           </h3>
           <p className="truncate text-sm text-stone-600">
+            {post.shop && <><span className="font-semibold text-stone-700">Novidade da loja</span> · </>}
             <Link href={page} className="hover:underline"><time dateTime={post.createdAt} title={fullDate(post.createdAt)}>{timeAgo(post.createdAt)}</time></Link>
             {post.editedAt && <> · editado</>}
-            {post.author.area && <> · {post.author.area}</>}
+            {!post.shop && post.author.area && <> · {post.author.area}</>}
             {post.audience === 'conexoes' && <> · <span data-testid="post-audience">Só conexões</span></>}
           </p>
         </div>
