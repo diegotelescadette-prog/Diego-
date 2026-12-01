@@ -45,21 +45,61 @@ export async function moderateAction(form: FormData) {
   const sb = await createClient();
   const post = form.get('post');
   if (post) {
+    if (form.get('op') === 'manter') {
+      const { error } = await sb.rpc('community_dismiss_reports', { p_post: Id.parse(post) });
+      to(slug, error ? 'erro' : 'ok', error ? socialError(error.message) : 'Denúncia encerrada. A publicação continua no grupo.');
+    }
     const { error } = await sb.rpc('moderate_community_post', { p_post: Id.parse(post) });
     to(slug, error ? 'erro' : 'ok', error ? socialError(error.message) : 'Publicação ocultada.');
   }
   const user = Id.parse(form.get('pessoa'));
   const op = String(form.get('op'));
   const { error } = await sb.rpc('moderate_member', { p_community: id, p_user: user, p_action: op });
-  const msg: Record<string, string> = { aprovar: 'Pedido aprovado.', recusar: 'Pedido recusado.', remover: 'Pessoa removida do grupo.', moderador: 'Agora essa pessoa também modera o grupo.' };
+  const msg: Record<string, string> = { aprovar: 'Pedido aprovado.', recusar: 'Pedido recusado.', remover: 'Pessoa removida do grupo.', moderador: 'Agora essa pessoa também modera o grupo.', membro: 'Essa pessoa deixou de moderar o grupo.' };
   to(slug, error ? 'erro' : 'ok', error ? socialError(error.message) : msg[op] ?? 'Feito.');
 }
 
+const KINDS = ['interesse', 'empreendedores', 'compra_venda', 'eventos'];
+
 export async function createCommunity(_: { error?: string; values?: Record<string, string> } | undefined, form: FormData) {
-  const values = { nome: String(form.get('nome') ?? '').trim(), sobre: String(form.get('sobre') ?? '').trim(), tipo: String(form.get('tipo') ?? 'aberto') };
+  const values = {
+    nome: String(form.get('nome') ?? '').trim(), sobre: String(form.get('sobre') ?? '').trim(), tipo: String(form.get('tipo') ?? 'aberto'),
+    categoria: String(form.get('categoria') ?? 'interesse'), regras: String(form.get('regras') ?? '').trim(),
+  };
+  if (!KINDS.includes(values.categoria)) return { error: 'Escolha o tipo do grupo.', values };
   const sb = await createClient();
-  const { data, error } = await sb.rpc('create_community', { p_name: values.nome, p_about: values.sobre, p_open: values.tipo !== 'fechado' });
+  const { data, error } = await sb.rpc('create_group', {
+    p_name: values.nome, p_about: values.sobre, p_open: values.tipo !== 'fechado', p_kind: values.categoria, p_rules: values.regras,
+  });
   if (error || !data) return { error: socialError(error?.message), values };
   revalidatePath('/comunidades');
-  redirect(`/comunidades/${data}?ok=${encodeURIComponent('Grupo criado. Você é quem modera.')}`);
+  redirect(`/comunidades/${data}?ok=${encodeURIComponent('Grupo criado. Você é quem administra.')}`);
+}
+
+/** O administrador edita apresentação, regras, foto, capa e se o grupo é aberto ou fechado. */
+export async function updateCommunity(_: { error?: string } | undefined, form: FormData) {
+  const id = Id.parse(form.get('comunidade'));
+  const slug = Slug.parse(form.get('slug'));
+  const sb = await createClient();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) redirect(`/entrar?next=/comunidades/${slug}/editar`);
+  const path = (k: string) => {
+    const v = String(form.get(k) ?? '');
+    if (form.get(`tirar_${k}`) === '1') return '';
+    return v && v.startsWith(`${user.id}/`) ? v : null;
+  };
+  const { error } = await sb.rpc('update_community', {
+    p_community: id, p_about: String(form.get('sobre') ?? ''), p_rules: String(form.get('regras') ?? ''),
+    p_open: form.get('tipo') !== 'fechado', p_photo: path('foto'), p_cover: path('capa'),
+  });
+  if (error) return { error: socialError(error.message) };
+  to(slug, 'ok', 'Grupo atualizado.');
+}
+
+/** Vota (ou troca o voto) numa enquete de grupo. */
+export async function votePoll(postId: string, optionId: number): Promise<{ ok: boolean; message?: string }> {
+  if (!Id.safeParse(postId).success || !Number.isInteger(optionId)) return { ok: false };
+  const { error } = await (await createClient()).rpc('vote_poll', { p_post: postId, p_option: optionId });
+  if (error) return { ok: false, message: error.code === '23514' || error.code === '42501' ? error.message : 'Não foi possível votar agora.' };
+  return { ok: true };
 }

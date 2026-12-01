@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { joinSuggested } from './actions';
 import { getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
-import { getCommunities, KIND_COMMUNITY, type CommunityRow } from '@/lib/social';
+import { Avatar } from '@/components/Avatar';
+import { getCommunities, getRecommendedCommunities, KIND_COMMUNITY, type CommunityRow } from '@/lib/social';
 
 export const metadata: Metadata = { title: 'Comunidades' };
 export const dynamic = 'force-dynamic';
@@ -34,10 +35,11 @@ export default async function Comunidades({ searchParams }: { searchParams: Prom
   if (!user) redirect('/entrar?next=/comunidades');
   const sp = await searchParams;
   const sb = await createClient();
-  const [all, { data: acc }, { data: prof }] = await Promise.all([
-    getCommunities(sp.q),
+  const [all, { data: acc }, { data: prof }, recommended] = await Promise.all([
+    getCommunities(sp.q), 
     sb.from('member_accounts').select('neighborhood_id, neighborhoods(name)').eq('user_id', user.id).maybeSingle(),
     sb.from('provider_profiles').select('provider_services(services(category_id, service_categories(name)))').eq('id', user.id).maybeSingle(),
+    sp.q ? Promise.resolve([]) : getRecommendedCommunities(),
   ]);
   const mine = all.filter((c) => c.my_status);
   const others = all.filter((c) => !c.my_status);
@@ -75,6 +77,25 @@ export default async function Comunidades({ searchParams }: { searchParams: Prom
                   <input type="hidden" name="tipo" value={s.tipo} /><input type="hidden" name="ref" value={s.ref} />
                   <button className="btn-outline min-h-11 px-4">Participar</button>
                 </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {recommended.length > 0 && (
+        <section aria-labelledby="rc-t" className="space-y-2" data-testid="community-recommended">
+          <h2 id="rc-t" className="text-xl">Recomendadas para você</h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {recommended.map((c) => (
+              <li key={c.id}>
+                <Link href={`/comunidades/${c.slug}`} className="card flex h-full items-start gap-3 p-4 hover:border-brand-300" data-testid="community-rec">
+                  <Avatar src={c.photo} name={c.name} size={48} />
+                  <span className="min-w-0">
+                    <span className="block font-bold text-stone-900">{c.name}</span>
+                    <span className="block text-sm text-stone-600">{KIND_COMMUNITY[c.kind]}{c.open ? '' : ' fechado'} · {c.members === 1 ? '1 participante' : `${c.members} participantes`}</span>
+                    <span className="block text-sm font-semibold text-brand-800" data-testid="community-rec-reason">{c.reason}</span>
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>

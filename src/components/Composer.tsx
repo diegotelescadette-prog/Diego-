@@ -55,6 +55,7 @@ export function Composer(props: ComposerProps) {
   const [hood, setHood] = useState<number | null>(edit?.neighborhoodId ?? null);
   const [price, setPrice] = useState(edit?.price ?? '');
   const [doneOn, setDoneOn] = useState(edit?.doneOn ?? '');
+  const [poll, setPoll] = useState<{ question: string; options: string[]; days: number } | null>(null);
   const [name, setName] = useState('');
   const [audience, setAudience] = useState<'publico' | 'conexoes'>(edit?.audience ?? 'publico');
   const [items, setItems] = useState<Item[]>(edit?.media.map((m) => ({ key: m.path, kind: m.kind, preview: m.url, path: m.path, label: m.label, existing: true })) ?? []);
@@ -157,6 +158,7 @@ export function Composer(props: ComposerProps) {
         ...(kind === 'trabalho' && booking && !edit ? { bookingId: booking } : {}),
         ...(props.community && !edit ? { communityId: props.community.id } : !edit || edit.audience ? { audience: props.shop && !edit ? 'publico' as const : audience } : {}),
         ...(props.shop && !edit && kind === 'dia_a_dia' ? { shopId: props.shop.id } : {}),
+        ...(props.community && !edit && poll ? { poll: { question: poll.question.trim(), options: poll.options.map((o) => o.trim()).filter(Boolean), days: poll.days } } : {}),
       };
       const r = edit ? await updatePost(edit.id, input) : await createPost({ ...input, token: token.current });
       if (!r.ok || !r.id) throw new Error(r.message ?? 'Não foi possível publicar.');
@@ -274,6 +276,36 @@ export function Composer(props: ComposerProps) {
                 : kind === 'divulgacao' ? 'Ex.: Faço instalação de ar-condicionado com garantia. Atendo a cidade toda, inclusive sábado.'
                 : 'Ex.: Procuro eletricista de confiança para trocar o quadro de luz ainda esta semana.'} />
           </div>
+
+          {props.community && !edit && (
+            poll ? (
+              <fieldset className="space-y-2 rounded-2xl border border-line p-3" data-testid="composer-poll">
+                <legend className="label px-1">Enquete</legend>
+                <div>
+                  <label htmlFor="poll-q" className="label">Pergunta</label>
+                  <input id="poll-q" className="input" maxLength={140} value={poll.question} onChange={(e) => setPoll({ ...poll, question: e.target.value })} placeholder="Ex.: Qual o melhor dia para a feira do bairro?" />
+                </div>
+                {poll.options.map((o, i) => (
+                  <div key={i} className="flex gap-2">
+                    <label htmlFor={`poll-o${i}`} className="sr-only">Opção {i + 1}</label>
+                    <input id={`poll-o${i}`} className="input min-w-0 flex-1" maxLength={60} value={o} placeholder={`Opção ${i + 1}`}
+                      onChange={(e) => setPoll({ ...poll, options: poll.options.map((x, j) => (j === i ? e.target.value : x)) })} />
+                    {poll.options.length > 2 && <button type="button" className="btn-ghost min-h-11 px-3" aria-label={`Tirar opção ${i + 1}`} onClick={() => setPoll({ ...poll, options: poll.options.filter((_, j) => j !== i) })}>✕</button>}
+                  </div>
+                ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  {poll.options.length < 5 && <button type="button" className="btn-outline min-h-11 px-3" onClick={() => setPoll({ ...poll, options: [...poll.options, ''] })}>Mais uma opção</button>}
+                  <label htmlFor="poll-days" className="text-sm text-stone-700">Fica aberta por</label>
+                  <select id="poll-days" className="input w-auto" value={poll.days} onChange={(e) => setPoll({ ...poll, days: Number(e.target.value) })}>
+                    {[1, 2, 3, 5, 7].map((d) => <option key={d} value={d}>{d === 1 ? '1 dia' : `${d} dias`}</option>)}
+                  </select>
+                  <button type="button" className="btn-ghost min-h-11 px-3" onClick={() => setPoll(null)}>Tirar enquete</button>
+                </div>
+              </fieldset>
+            ) : (
+              <button type="button" className="btn-outline min-h-11 px-4" data-testid="composer-add-poll" onClick={() => setPoll({ question: '', options: ['', ''], days: 3 })}>Adicionar enquete</button>
+            )
+          )}
 
           {kind === 'trabalho' && (
             <div>

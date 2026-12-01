@@ -1,6 +1,7 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { photoUrl } from '@/lib/data';
 
 export type ConnState = 'eu' | 'nenhuma' | 'enviada' | 'recebida' | 'conectados' | 'bloqueado';
 export interface MemberCard {
@@ -17,16 +18,24 @@ export interface MessageRow {
 }
 export interface ConversationInfo { id: string; is_group: boolean; title: string | null; admin: boolean; members: { id: string; name: string; me: boolean; admin: boolean }[] }
 export interface CommunityRow {
-  id: string; slug: string; name: string; kind: 'bairro' | 'profissao' | 'interesse'; about: string | null; open: boolean;
-  members: number; posts_week: number; my_status: 'ativo' | 'pendente' | null; my_role: 'membro' | 'moderador' | null;
+  id: string; slug: string; name: string; kind: CommunityKind; about: string | null; open: boolean;
+  members: number; posts_week: number; my_status: 'ativo' | 'pendente' | null; my_role: CommunityRole | null;
 }
+export type CommunityKind = 'bairro' | 'profissao' | 'interesse' | 'empreendedores' | 'compra_venda' | 'eventos';
+export type CommunityRole = 'membro' | 'moderador' | 'admin';
 export interface CommunityPage {
   id: string; slug: string; name: string; kind: CommunityRow['kind']; about: string | null; open: boolean; members: number;
-  my_status: 'ativo' | 'pendente' | null; my_role: 'membro' | 'moderador' | null; can_moderate: boolean; visible: boolean;
+  my_status: 'ativo' | 'pendente' | null; my_role: CommunityRole | null; can_moderate: boolean; visible: boolean;
   pending: { user_id: string; name: string }[] | null; moderators: string[];
+  rules: string | null; photo_path: string | null; cover_path: string | null; can_admin: boolean;
 }
+export interface CommunityPerson { user_id: string; name: string; photo: string | null; role: CommunityRole; joined_at: string }
+export interface CommunityReport { post_id: string; author_name: string; body: string; reasons: string[]; reports: number; last_at: string }
+export interface RecommendedCommunity { id: string; slug: string; name: string; kind: CommunityKind; about: string | null; open: boolean; photo: string | null; members: number; friends: number; reason: string }
 
-export const KIND_COMMUNITY: Record<CommunityRow['kind'], string> = { bairro: 'Bairro', profissao: 'Profissão', interesse: 'Grupo' };
+export const KIND_COMMUNITY: Record<CommunityKind, string> = {
+  bairro: 'Bairro', profissao: 'Profissão', interesse: 'Grupo', empreendedores: 'Empreendedores', compra_venda: 'Compra e venda', eventos: 'Eventos',
+};
 
 export async function getMemberCard(id: string): Promise<MemberCard | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
@@ -107,4 +116,23 @@ export async function withMediaUrls(rows: MessageRow[]): Promise<MessageRow[]> {
     for (const d of data ?? []) if (d.path && d.signedUrl) urls.set(d.path, d.signedUrl);
   } catch { /* sem chave do servidor: a mensagem aparece sem o arquivo */ }
   return rows.map((r) => ({ ...r, media_url: r.media_path ? urls.get(r.media_path) ?? null : null }));
+}
+
+/** Quem participa do grupo (só para quem pode ver o grupo). */
+export async function getCommunityPeople(id: string): Promise<CommunityPerson[]> {
+  const { data } = await (await createClient()).rpc('community_people', { p_community: id });
+  return ((data ?? []) as CommunityPerson[]).map((p) => ({ ...p, photo: photoUrl(p.photo ?? null) }));
+}
+/** Denúncias abertas das publicações do grupo (só para quem modera). */
+export async function getCommunityReports(id: string): Promise<CommunityReport[]> {
+  const { data } = await (await createClient()).rpc('community_reports', { p_community: id });
+  return ((data ?? []) as CommunityReport[]).map((r) => ({ ...r, reports: Number(r.reports) }));
+}
+/** Comunidades recomendadas (bairro, profissão, conexões e movimento). */
+export async function getRecommendedCommunities(): Promise<RecommendedCommunity[]> {
+  const { data } = await (await createClient()).rpc('recommended_communities');
+  return ((data ?? []) as (Omit<RecommendedCommunity, 'photo'> & { photo_path: string | null })[]).map((c) => ({
+    id: c.id, slug: c.slug, name: c.name, kind: c.kind, about: c.about, open: c.open, photo: photoUrl(c.photo_path),
+    members: Number(c.members), friends: Number(c.friends), reason: c.reason,
+  }));
 }

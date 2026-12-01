@@ -6,7 +6,7 @@ import { photoUrl } from '@/lib/data';
 import { signProductPaths } from '@/lib/commerce';
 import { getPoints } from '@/lib/points';
 import { levelOf } from '@/lib/points-shared';
-import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type Audience, type PostView, type ReactionKind, type FeedMode } from '@/lib/posts-shared';
+import { isReaction, type ClientReview, type PostProduct, type CommentView, type MediaLabel, type PostKind, type Audience, type PostView, type ReactionKind, type FeedMode, type PostPoll } from '@/lib/posts-shared';
 
 /** Validade dos links das fotos e vídeos. O bucket é privado: só publicações visíveis recebem link. */
 const SIGNED_SECONDS = 6 * 3600;
@@ -76,7 +76,8 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
   const proIds = [...new Set(rows.filter((r) => r.is_provider).map((r) => r.author_id))];
   const sharedIds = nested ? [] : [...new Set(rows.flatMap((r) => (meta.get(r.id)?.shared ? [meta.get(r.id)!.shared!] : [])))];
   const shopIds = [...new Set([...meta.values()].flatMap((m) => (m.shop ? [m.shop] : [])))];
-  const [badges, reviews, products, points, pics, shares, originals, shops] = await Promise.all([
+  const pollIds = ids.filter((id) => meta.get(id)?.community);
+  const [badges, reviews, products, points, pics, shares, originals, shops, polls] = await Promise.all([
     getBadges(proIds),
     getClientReviews(rows.filter((r) => r.kind === 'trabalho').map((r) => r.id)),
     getPostProducts(ids),
@@ -85,6 +86,7 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
     getShareCounts(ids),
     getOriginals(sharedIds),
     getPostShops(shopIds),
+    getPolls(pollIds),
   ]);
   return rows.map((r) => ({
     id: r.id, audience: r.audience ?? meta.get(r.id)?.audience ?? 'publico', kind: r.kind, body: r.body, createdAt: r.created_at, editedAt: r.edited_at,
@@ -108,7 +110,23 @@ async function toViews(rows: (Row & { audience?: Audience | null })[], photos?: 
     sharedOf: meta.get(r.id)?.shared ?? null,
     shared: meta.get(r.id)?.shared ? originals.get(meta.get(r.id)!.shared!) ?? null : null,
     shop: meta.get(r.id)?.shop ? shops.get(meta.get(r.id)!.shop!) ?? null : null,
+    poll: polls.get(r.id) ?? null,
   }));
+}
+
+/** Enquetes das publicações de grupo, como quem vê pode ver. */
+async function getPolls(ids: string[]): Promise<Map<string, PostPoll>> {
+  const out = new Map<string, PostPoll>();
+  if (!ids.length) return out;
+  const { data } = await (await createClient()).rpc('poll_view', { p_posts: ids });
+  for (const r of (data ?? []) as { post_id: string; question: string; closes_at: string; closed: boolean; my_vote: number | null; total: number; can_vote: boolean;
+    options: { id: number; label: string; votes: number | null }[] }[]) {
+    out.set(r.post_id, {
+      question: r.question, closesAt: r.closes_at, closed: r.closed, myVote: r.my_vote === null ? null : Number(r.my_vote), total: Number(r.total), canVote: r.can_vote,
+      options: (r.options ?? []).map((o) => ({ id: Number(o.id), label: o.label, votes: o.votes === null ? null : Number(o.votes) })),
+    });
+  }
+  return out;
 }
 
 /** Lojas das novidades (nome, endereço e logo), lidas com os direitos de quem vê. */
