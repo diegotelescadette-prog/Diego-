@@ -22,6 +22,7 @@ const PostInput = z.object({
   publicName: z.string().max(60).optional(),
   bookingId: z.string().uuid().optional(),
   communityId: z.string().uuid().optional(),
+  shopId: z.string().uuid().optional(),
   audience: z.enum(['publico', 'conexoes']).optional(),
   /** Trabalho: quando foi feito (AAAA-MM-DD). */
   doneOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
@@ -95,6 +96,7 @@ export async function createPost(raw: PostInputT & { token: string }): Promise<R
     ...(p.kind === 'trabalho' && p.bookingId ? { booking_id: p.bookingId } : {}),
     ...(p.kind === 'trabalho' && p.doneOn ? { done_on: p.doneOn } : {}),
     ...(p.communityId ? { community_id: p.communityId } : { audience: p.audience ?? 'publico' }),
+    ...(p.shopId && p.kind === 'dia_a_dia' && !p.communityId ? { shop_id: p.shopId } : {}),
   }).select('id').single();
   if (error || !post) {
     if (error?.code === '23505') {

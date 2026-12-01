@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getMyShop } from '@/lib/commerce';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Composer } from '@/components/Composer';
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: 'Criar publicação' };
 export const dynamic = 'force-dynamic';
 
 /** Criar publicação: Mostrar um trabalho, Divulgar meu serviço ou Pedir uma indicação (?tipo= e ?categoria= vêm do feed). */
-export default async function Publicar({ searchParams }: { searchParams: Promise<{ tipo?: string; categoria?: string; pedido?: string; comunidade?: string }> }) {
+export default async function Publicar({ searchParams }: { searchParams: Promise<{ tipo?: string; categoria?: string; pedido?: string; comunidade?: string; loja?: string }> }) {
   const sp = await searchParams;
   const user = await getUser();
   if (!user) {
@@ -29,6 +30,9 @@ export default async function Publicar({ searchParams }: { searchParams: Promise
     ? await sb.rpc('community_page', { p_slug: sp.comunidade }) : { data: null };
   const comm = cm as { id: string; name: string; slug: string; my_status: string | null } | null;
   const community = comm?.my_status === 'ativo' ? { id: comm.id, name: comm.name, slug: comm.slug } : null;
+  // Novidade da loja (V5, Fase 4): só a dona, com a loja ativa.
+  const myShop = sp.loja === '1' ? await getMyShop(user.id) : null;
+  const shop = myShop && myShop.status === 'ativa' ? { id: myShop.id, name: myShop.name, slug: myShop.slug } : null;
   const { data: done } = poster.canPostAsProvider ? await sb.rpc('my_bookings_to_show') : { data: null };
   const bookings = ((done ?? []) as { id: string; service_id: number; service_name: string; neighborhood_name: string; completed_at: string | null }[])
     .map((b) => ({
@@ -45,8 +49,8 @@ export default async function Publicar({ searchParams }: { searchParams: Promise
         services={poster.services} mainServiceId={poster.mainServiceId} publicName={poster.publicName} firstPost={!count}
         catalog={catalog.map((c) => ({ id: c.id, name: c.name, slug: c.slug, services: c.services.map((s) => ({ id: s.id, name: s.name })) }))}
         neighborhoods={hoods.map((n) => ({ id: n.id, name: n.name }))}
-        initialKind={kind} initialCategory={sp.categoria ?? null}
-        bookings={bookings} initialBooking={sp.pedido ?? null} community={community} />
+        initialKind={shop ? 'dia_a_dia' : kind} initialCategory={sp.categoria ?? null}
+        bookings={bookings} initialBooking={sp.pedido ?? null} community={shop ? null : community} shop={shop} />
     </div>
   );
 }

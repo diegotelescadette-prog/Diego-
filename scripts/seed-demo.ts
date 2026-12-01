@@ -194,6 +194,13 @@ async function main() {
     }).select('id').single(), `loja ${sh.name}`);
     // Página da empresa (V5, Fase 4): quem já segue a loja.
     for (const f of sh.followers ?? []) await must(sb.from('shop_follows').insert({ shop_id: shop.id, user_id: userBy.get(f)! }), 'seguidor da loja');
+    // Novidade em nome da loja e avaliações de clientes.
+    if (sh.news) {
+      await must(sb.from('posts').insert({ author_id: ownerId, kind: 'dia_a_dia', body: sh.news, shop_id: shop.id, neighborhood_id: nb(sh.neighborhood) }), 'novidade da loja');
+    }
+    for (const r of sh.reviews ?? []) {
+      await must(sb.from('shop_reviews').insert({ shop_id: shop.id, author_id: userBy.get(r.by)!, rating: r.rating, body: r.body }), 'avaliação da loja');
+    }
     const bySlug = new Map<string, string>();
     for (const pr of sh.products) {
       const prod = await must(sb.from('products').insert({

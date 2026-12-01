@@ -44,6 +44,7 @@ const SOURCES: [string, string, string][] = [
   ['entrevistas', 'interviews', 'candidate_id'],
   ['loja', 'shops', 'owner_id'],
   ['lojas_que_sigo', 'shop_follows', 'user_id'],
+  ['avaliacoes_de_lojas', 'shop_reviews', 'author_id'],
   ['interesse_em_produtos', 'product_interests', 'buyer_id'],
   ['encontros_que_organizei', 'meetings', 'organizer_id'],
   ['encontros_como_convidado', 'meetings', 'guest_id'],

@@ -49,6 +49,8 @@ export interface PostView {
   /** Compartilhamento: id do original e o original como quem vê pode ver (null = não está mais disponível). */
   sharedOf?: string | null;
   shared?: PostView | null;
+  /** Novidade publicada em nome de uma loja (V5, Fase 4). */
+  shop?: { id: string; name: string; slug: string; logo: string | null } | null;
 }
 export interface CommentView {
   id: number; parentId: number | null; authorId: string; name: string; body: string; createdAt: string; editedAt: string | null;
