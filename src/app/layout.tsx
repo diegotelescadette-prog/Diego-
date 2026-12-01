@@ -1,6 +1,7 @@
 import { verseDay, verseFor } from '@/lib/verses';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import { Analytics } from '@vercel/analytics/next';
 import { cookies } from 'next/headers';
 import { setTheme } from '@/app/tema/actions';
 import '@fontsource-variable/bricolage-grotesque';
@@ -12,10 +13,17 @@ import { getIsAdmin, getUser, photoUrl } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { APP_NAME, PILOT_TAGLINE } from '@/config/brand';
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://appproximo.com.br').replace(/\/$/, '');
+/** Prévia do link (WhatsApp, Facebook, Google): logo, frase e imagem fixa em public/og-image.jpg. */
+const SHARE_IMAGE = { url: '/og-image.jpg', width: 1200, height: 630, alt: `${APP_NAME}: gente de confiança, perto de você` };
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: PILOT_TAGLINE,
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
+  openGraph: { type: 'website', locale: 'pt_BR', siteName: APP_NAME, title: APP_NAME, description: PILOT_TAGLINE, url: '/', images: [SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', title: APP_NAME, description: PILOT_TAGLINE, images: [SHARE_IMAGE.url] },
 };
 export const viewport: Viewport = {
   width: 'device-width', initialScale: 1,
@@ -89,6 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AppShell viewer={{ loggedIn: !!user, hasProfile: me.hasProfile, isAdmin, email: user?.email ?? null, unread, unreadMsgs, name: me.name, photo: me.photo }} footer={footer}>
           {children}
         </AppShell>
+        <Analytics />
       </body>
     </html>
   );
