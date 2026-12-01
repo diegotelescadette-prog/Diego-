@@ -111,3 +111,17 @@ export async function adminRecommendationAction(form: FormData) {
   await (await createClient()).rpc('admin_recommendation_action', { p_id: id, p_op: op, p_note: String(form.get('note') ?? '') });
   revalidatePath('/admin');
 }
+
+/** Escolhe (ou tira) um trabalho próprio para o portfólio. */
+export async function togglePortfolio(postId: string, on: boolean): Promise<RecResult> {
+  if (!Id.safeParse(postId).success) return { ok: false };
+  const sb = await createClient();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return { ok: false };
+  const { error } = on
+    ? await sb.from('portfolio_pins').insert({ owner_id: user.id, post_id: postId })
+    : await sb.from('portfolio_pins').delete().eq('owner_id', user.id).eq('post_id', postId);
+  if (error && error.code !== '23505') return { ok: false, message: error.code === '54000' ? 'Limite de 30 trabalhos no portfólio.' : 'Não foi possível agora.' };
+  revalidateProfile(user.id);
+  return { ok: true };
+}

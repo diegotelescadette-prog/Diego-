@@ -502,3 +502,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Recomendações escritas para qualquer conta (aba Recomendações em `/pessoa/…` e `/p/…`): identificadas (nome, foto, como conhece, quando); só conexão ou cliente confirmado (pedido concluído ou marcação aceita), com conta de mais de 7 dias; 20 a 600 letras; até 5 por dia; uma por pessoa (editar não duplica); palavra ofensiva recusada. Aviso "escreveu uma recomendação sobre você".
 - A dona oculta e mostra; quem escreveu edita e apaga; quem visita denuncia; 3 denúncias deixam em análise (fora do ar); a equipe mantém ou remove em Administração. Bloqueio esconde as recomendações de quem escreveu.
 - Atualização do banco `2026-12-17-recomendacoes-habilidades.sql` aplica sem erro depois de `2026-12-16-perfil-profissional.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 47 (01/12/2026): V5, Fase 3, entrega 9: portfólio de trabalhos
+
+- Unidade 42/42, integração 115/115 (1 novo em `portfolio-v5.test.ts`), e2e 234/234 (computador e celular; 2 cenários novos em `v5-portfolio.spec.ts`).
+- Aba Portfólio em `/pessoa/…` e `/p/…`: galeria dos trabalhos (foto ou vídeo de capa, selo "Antes e depois", serviço, data e o cliente quando ele confirmou). A dona escolhe com a estrela até 30 trabalhos; sem escolha, aparecem todos. Quem visita vê só os escolhidos, com as mesmas regras de privacidade do feed; bloqueio esconde.
+- "Quando foi feito (opcional)" no formulário de trabalho: só em trabalho, nunca no futuro (hora de Campo Grande); a data aparece como "Feito em mmm aaaa".
+- Só trabalhos publicados da própria pessoa entram; publicação apagada sai do portfólio; sem conta não abre. Nada muda em pontos.
+- Atualização do banco `2026-12-18-portfolio.sql` aplica sem erro depois de `2026-12-17-recomendacoes-habilidades.sql`, e pode ser aplicada de novo sem erro.

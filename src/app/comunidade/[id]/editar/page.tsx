@@ -36,7 +36,7 @@ export default async function Editar({ params }: { params: Promise<{ id: string 
         publicName={poster.publicName} firstPost={false}
         catalog={catalog.map((c) => ({ id: c.id, name: c.name, slug: c.slug, services: c.services.map((s) => ({ id: s.id, name: s.name })) }))}
         neighborhoods={hoods.map((n) => ({ id: n.id, name: n.name }))}
-        edit={{ id, audience: own.community_id ? undefined : own.audience as 'publico' | 'conexoes', kind: own.kind as PostKind, body: own.body, serviceId: own.service_id, categoryId: own.category_id, neighborhoodId: own.neighborhood_id, price: own.price_label,
+        edit={{ id, audience: own.community_id ? undefined : own.audience as 'publico' | 'conexoes', kind: own.kind as PostKind, body: own.body, serviceId: own.service_id, categoryId: own.category_id, neighborhoodId: own.neighborhood_id, price: own.price_label, doneOn: own.done_on ?? null,
           media: media.map((m) => ({ kind: m.kind, path: m.path, url: m.url, label: m.label })) }} />
     </div>
   );
