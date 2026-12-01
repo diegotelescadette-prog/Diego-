@@ -133,7 +133,7 @@ export function Chat({ conversation, initial, otherName, blocked, isGroup = fals
 
   return (
     <div className="space-y-3">
-      <p className="safety p-3 text-sm">Nunca mande Pix, dinheiro adiantado ou dados do cartão para quem você não conhece. A conversa fica registrada no Próximo.</p>
+      <p className="safety p-3 text-sm">Nunca mande Pix, dinheiro adiantado ou dados do cartão para quem você não conhece. A conversa fica registrada no Ágape.</p>
       <ol className="space-y-2" aria-label={`Conversa com ${otherName}`} data-testid="messages">
         {msgs.length === 0 && <li className="text-center text-sm text-stone-600">Comece a conversa com uma mensagem.</li>}
         {msgs.map((m) => m.system ? (

@@ -1,7 +1,7 @@
 import { test } from '@playwright/test';
 import { admin, demoEmail, enter, expect, reseed } from './helpers';
 
-// V5, Fase 1, entrega 3: compartilhar dentro do Próximo e curtir comentário.
+// V5, Fase 1, entrega 3: compartilhar dentro do Ágape e curtir comentário.
 test.describe.configure({ mode: 'serial' });
 test.beforeAll(async () => { await reseed(); });
 test.afterAll(async () => { await reseed(); });
@@ -11,7 +11,7 @@ async function userId(role: string) {
   return data.users.find((u) => u.email === demoEmail(role))!.id;
 }
 
-test('compartilhar no Próximo: aparece no feed com o original e a contagem', async ({ page }) => {
+test('compartilhar no Ágape: aparece no feed com o original e a contagem', async ({ page }) => {
   const ana = await userId('cliente');
   const { data: orig } = await admin.from('posts').insert({ author_id: ana, kind: 'dia_a_dia', body: 'Pôr do sol lindo no Parque das Nações hoje.' }).select('id').single();
   await enter(page, '/?aba=recentes', 'leitor');

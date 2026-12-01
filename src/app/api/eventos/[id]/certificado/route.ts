@@ -12,6 +12,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const c = data as CertificateInput;
   const pdf = await certificatePdf(c, `${await siteUrl()}/certificado/${c.code}`);
   return new NextResponse(Buffer.from(pdf), {
-    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="certificado-proximo.pdf"', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="certificado-agape.pdf"', 'Cache-Control': 'no-store' },
   });
 }

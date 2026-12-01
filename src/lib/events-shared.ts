@@ -59,7 +59,7 @@ const ERR: Record<string, string> = {
   sold_out: 'As vagas acabaram.',
   own_event: 'Você é quem organiza este evento.',
   rate_limited: 'Muitos eventos em pouco tempo. Tente de novo amanhã.',
-  blocked_word: 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Próximo.',
+  blocked_word: 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Ágape.',
   not_allowed: 'Você não tem acesso a este evento.',
 };
 export function eventError(m: string | undefined): string {

@@ -36,7 +36,7 @@ test('Preciso para hoje: do início ao WhatsApp', async ({ page }) => {
   await expect.poll(() => wa.length).toBe(1);
   const u = new URL(wa[0]);
   expect(u.pathname).toBe('/5567900000001');
-  expect(u.searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Próximo. Preciso de encanador hoje no bairro Centro, em Campo Grande. Qual horário você consegue atender?');
+  expect(u.searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Ágape. Preciso de encanador hoje no bairro Centro, em Campo Grande. Qual horário você consegue atender?');
 });
 
 test('Todos os bairros: sem informar bairro, abre o WhatsApp só com a cidade', async ({ page }) => {
@@ -52,7 +52,7 @@ test('Todos os bairros: sem informar bairro, abre o WhatsApp só com a cidade', 
   await expect(results.filter({ hasText: 'Marcos Encanador (demo)' })).toContainText('Atende: Carandá Bosque');
   await results.filter({ hasText: 'Marcos Encanador (demo)' }).getByRole('button').click();
   await expect.poll(() => wa.length).toBe(1);
-  expect(new URL(wa[0]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Próximo. Preciso de encanador hoje em Campo Grande. Qual horário você consegue atender?');
+  expect(new URL(wa[0]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Ágape. Preciso de encanador hoje em Campo Grande. Qual horário você consegue atender?');
 });
 
 test('busca: perfis pausados e suspensos não aparecem; WhatsApp direto do perfil; link sem conta pede login', async ({ page }) => {
@@ -67,7 +67,7 @@ test('busca: perfis pausados e suspensos não aparecem; WhatsApp direto do perfi
   await page.getByRole('button', { name: 'Chamar no WhatsApp' }).click();
   await page.getByRole('button', { name: 'Abrir WhatsApp' }).click();
   await expect.poll(() => wa.length).toBe(1);
-  expect(new URL(wa[0]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Próximo. Preciso de encanador em Campo Grande. Você tem disponibilidade?');
+  expect(new URL(wa[0]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Ágape. Preciso de encanador em Campo Grande. Você tem disponibilidade?');
   // sem conta, o link compartilhado leva ao login e guarda o destino
   await page.context().clearCookies();
   await page.goto('/comunidade?tipo=trabalho');
@@ -126,7 +126,7 @@ test('busca geral: sinônimo, filtro de bairro, contato pelo perfil e favoritos'
   const profileUrl = page.url();
   await page.getByRole('button', { name: 'Chamar no WhatsApp' }).click();
   const box = page.getByLabel('Mensagem (você pode editar antes de enviar)');
-  await expect(box).toHaveValue('Olá! Encontrei seu perfil no Próximo. Preciso de piscineiro em Carandá Bosque, Campo Grande. Você tem disponibilidade?');
+  await expect(box).toHaveValue('Olá! Encontrei seu perfil no Ágape. Preciso de piscineiro em Carandá Bosque, Campo Grande. Você tem disponibilidade?');
   await box.fill('Olá! Preciso limpar a piscina no sábado. Pode?');
   await page.getByRole('button', { name: 'Abrir WhatsApp' }).click();
   await expect.poll(() => wa.length).toBe(1);
@@ -151,12 +151,12 @@ test('busca geral: tocar no card abre o WhatsApp direto', async ({ page }) => {
   await expect(cards.filter({ hasText: 'Hidro Cidade' })).toContainText('Atende toda Campo Grande');
   await cards.filter({ hasText: 'Marcos Encanador' }).getByRole('button').click();
   await expect.poll(() => wa.length).toBe(1);
-  expect(new URL(wa[0]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Próximo. Preciso de encanador em Carandá Bosque, Campo Grande. Você tem disponibilidade?');
+  expect(new URL(wa[0]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Ágape. Preciso de encanador em Carandá Bosque, Campo Grande. Você tem disponibilidade?');
   await page.goto('/buscar?servico=encanador');
   await expect(page.getByTestId('provider-card')).toHaveCount(3);
   await page.getByTestId('provider-card').filter({ hasText: 'Hidro Cidade' }).getByRole('button').click();
   await expect.poll(() => wa.length).toBe(2);
-  expect(new URL(wa[1]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Próximo. Preciso de encanador em Campo Grande. Você tem disponibilidade?');
+  expect(new URL(wa[1]).searchParams.get('text')).toBe('Olá! Encontrei seu perfil no Ágape. Preciso de encanador em Campo Grande. Você tem disponibilidade?');
   await page.goto('/buscar?servico=encanador&bairro=centro');
   await expect(page.getByTestId('provider-card').filter({ hasText: 'Marcos Encanador' })).toHaveCount(0);
 });

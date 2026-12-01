@@ -39,7 +39,7 @@ export default async function Marcar({ params, searchParams }: { params: Promise
   ]);
   const list = (clients ?? []) as { booking_id: string; client_name: string; service_name: string; completed_at: string | null }[];
   const link = tag?.status === 'pendente' ? `${await siteUrl()}/avaliar/${tag.token}` : null;
-  const text = link ? `Oi! Postei no Próximo o serviço que fiz para você. Você pode confirmar e me avaliar por este link: ${link}` : '';
+  const text = link ? `Oi! Postei no Ágape o serviço que fiz para você. Você pode confirmar e me avaliar por este link: ${link}` : '';
 
   return (
     <div className="mx-auto max-w-xl space-y-5">

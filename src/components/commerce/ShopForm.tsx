@@ -121,7 +121,7 @@ export function ShopForm({ defaults, bairros, editing }: { defaults: ShopDefault
       </div>
       <label className="flex min-h-11 items-start gap-2">
         <input type="checkbox" name="whatsapp" value="1" defaultChecked={defaults.whatsapp} className="mt-1 h-5 w-5" data-testid="shop-whatsapp-open" />
-        <span>Mostrar botão de WhatsApp na página. <span className="text-sm text-stone-600">O número não aparece na tela: só abre o WhatsApp de quem toca, com conta no Próximo.</span></span>
+        <span>Mostrar botão de WhatsApp na página. <span className="text-sm text-stone-600">O número não aparece na tela: só abre o WhatsApp de quem toca, com conta no Ágape.</span></span>
       </label>
       <button type="submit" className="btn-primary min-h-12 w-full px-4" disabled={pending || busy}>
         {pending ? 'Salvando…' : editing ? 'Salvar loja' : 'Criar minha loja'}

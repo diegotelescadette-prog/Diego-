@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { admin, anon, signIn } from './helpers.ts';
 
-// V5, Fase 1, entrega 3: curtir comentário e compartilhar dentro do Próximo.
+// V5, Fase 1, entrega 3: curtir comentário e compartilhar dentro do Ágape.
 after(() => execSync('npm run -s seed:demo', { stdio: 'ignore' }));
 
 type Client = Awaited<ReturnType<typeof signIn>>;

@@ -1,13 +1,13 @@
-// Próximo: notificações no celular (versículo do dia e avisos). Só mostra a notificação e abre o app no toque.
+// Ágape: notificações no celular (versículo do dia e avisos). Só mostra a notificação e abre o app no toque.
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
-  const title = data.title || 'Próximo';
+  const title = data.title || 'Ágape';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: '/icon.svg',
     badge: '/icon.svg',
-    tag: data.tag || 'proximo',
+    tag: data.tag || 'agape',
     data: { url: data.url || '/' },
   }));
 });

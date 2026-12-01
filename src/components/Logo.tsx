@@ -12,7 +12,7 @@ export function LogoMark({ className = 'h-7 w-7 text-brand-500' }: { className?:
   );
 }
 
-/** Logo completa: símbolo laranja + "próximo" em minúsculas. */
+/** Logo completa: símbolo laranja + "ágape" em minúsculas. */
 export function Logo() {
   const name = APP_NAME.toLocaleLowerCase('pt-BR');
   return (

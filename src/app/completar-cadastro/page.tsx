@@ -25,7 +25,7 @@ export default async function CompletarCadastro({ searchParams }: { searchParams
     <div className="mx-auto max-w-md">
       <h1 className="text-2xl font-extrabold">Complete seu cadastro</h1>
       <p className="mt-2 text-stone-700">
-        Agora todo mundo no Próximo é identificado. Leva um minuto, é feito uma vez só, e depois você segue para onde ia.
+        Agora todo mundo no Ágape é identificado. Leva um minuto, é feito uma vez só, e depois você segue para onde ia.
       </p>
       <div className="card mt-4 p-5">
         <CompleteSignupForm next={next} bairros={bairros} defaults={{ nome_publico: nm?.name ?? prof?.display_name ?? '' }} />

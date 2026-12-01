@@ -89,7 +89,7 @@ export default async function Comunidade({ params, searchParams }: { params: Pro
           <p className="text-stone-800">{c.about ?? 'Sem apresentação ainda.'}</p>
           <h3 className="text-lg">Regras do grupo</h3>
           {c.rules ? <p className="whitespace-pre-line text-stone-800" data-testid="community-rules">{c.rules}</p>
-            : <p className="text-stone-600">Este grupo segue as regras gerais do Próximo: respeito, nada de golpe ou cobrança pelo app, nada de ofensa.</p>}
+            : <p className="text-stone-600">Este grupo segue as regras gerais do Ágape: respeito, nada de golpe ou cobrança pelo app, nada de ofensa.</p>}
         </section>
       )}
 
@@ -155,7 +155,7 @@ export default async function Comunidade({ params, searchParams }: { params: Pro
                 ))}
               </ul>
             )}
-            <p className="text-sm text-stone-600">Quem denunciou não aparece. Casos graves também vão para a equipe do Próximo.</p>
+            <p className="text-sm text-stone-600">Quem denunciou não aparece. Casos graves também vão para a equipe do Ágape.</p>
           </section>
         </div>
       )}

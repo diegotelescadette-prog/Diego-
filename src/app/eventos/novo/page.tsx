@@ -24,7 +24,7 @@ export default async function NovoEvento() {
         <EventForm neighborhoods={neighborhoods} today={localDate(new Date().toISOString())} />
       ) : (
         <div className="card space-y-3 p-5" data-testid="event-not-verified">
-          <p className="text-stone-800">Para criar palestras e eventos no Próximo, primeiro confirmamos quem organiza. Assim quem se inscreve sabe com quem está lidando.</p>
+          <p className="text-stone-800">Para criar palestras e eventos no Ágape, primeiro confirmamos quem organiza. Assim quem se inscreve sabe com quem está lidando.</p>
           <div className="flex flex-wrap gap-2">
             <Link href="/vagas/verificacao" className="btn-primary min-h-11 px-4">Conferir CNPJ ou CPF</Link>
             <Link href="/painel/verificacao" className="btn-outline min-h-11 px-4">Sou prestador: verificar identidade</Link>

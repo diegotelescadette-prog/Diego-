@@ -34,7 +34,7 @@ export async function saveEventAction(_: EventFormState, form: FormData): Promis
   });
   if (error) return { error: eventError(error.message), values };
   revalidatePath('/eventos');
-  redirect(`/eventos/${data}?ok=${encodeURIComponent('Evento enviado. A equipe do Próximo confere e ele entra no ar assim que for aprovado.')}`);
+  redirect(`/eventos/${data}?ok=${encodeURIComponent('Evento enviado. A equipe do Ágape confere e ele entra no ar assim que for aprovado.')}`);
 }
 
 function done(id: string, error: { message: string } | null, ok: string, hash = ''): never {
@@ -65,7 +65,7 @@ export async function eventAction(form: FormData) {
     }
     case 'denunciar': {
       const { error } = await sb.rpc('report_event', { p_event: e, p_reason: str(form, 'motivo'), p_note: str(form, 'detalhe') || null });
-      done(e, error, 'Denúncia enviada. A equipe do Próximo vai olhar.');
+      done(e, error, 'Denúncia enviada. A equipe do Ágape vai olhar.');
     }
     case 'cancelar': {
       const { error } = await sb.rpc('cancel_event', { p_event: e, p_reason: str(form, 'motivo') });

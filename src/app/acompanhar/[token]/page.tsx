@@ -41,7 +41,7 @@ export default async function Acompanhar({ params }: { params: Promise<{ token: 
         <p className="flex flex-wrap items-center gap-2 text-stone-800">Com: <strong>{s.other}</strong>{s.other_verified && <VerifiedBadge />}</p>
         <p className="rounded-xl bg-paper p-3 font-semibold text-stone-900" data-testid="shared-status">{status}</p>
       </div>
-      <p className="text-sm text-stone-600">Esta página se atualiza sozinha. O Próximo é uma rede de confiança de Campo Grande; quem marcou o encontro usa os recursos de segurança do app.</p>
+      <p className="text-sm text-stone-600">Esta página se atualiza sozinha. O Ágape é uma rede de confiança de Campo Grande; quem marcou o encontro usa os recursos de segurança do app.</p>
     </div>
   );
 }

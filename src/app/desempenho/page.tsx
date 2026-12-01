@@ -37,7 +37,7 @@ export default async function Desempenho({ searchParams }: { searchParams: Promi
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-1">
         <h1 className="text-3xl text-stone-900">Seu desempenho</h1>
-        <p className="text-stone-600">Como as pessoas estão encontrando você e o seu trabalho no Próximo. Só números: quem visitou não aparece.</p>
+        <p className="text-stone-600">Como as pessoas estão encontrando você e o seu trabalho no Ágape. Só números: quem visitou não aparece.</p>
       </header>
       <nav aria-label="Período" className="chips-row" data-testid="perf-periodo">
         <Link href="/desempenho" className="qchip" aria-current={days === 7 ? 'page' : undefined} scroll={false}>Últimos 7 dias</Link>

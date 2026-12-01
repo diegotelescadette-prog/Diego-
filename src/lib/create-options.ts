@@ -1,4 +1,4 @@
-// Tudo o que dá para criar no Próximo (o + Criar e o campo "O que você quer compartilhar hoje?"). Módulo puro, testado em unidade.
+// Tudo o que dá para criar no Ágape (o + Criar e o campo "O que você quer compartilhar hoje?"). Módulo puro, testado em unidade.
 import type { NAV_ICONS } from './nav.ts';
 
 export interface CreateOption { key: string; href: string; title: string; text: string; icon: keyof typeof NAV_ICONS; mod: string; group: 'feed' | 'mais' }

@@ -239,8 +239,8 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       {!isShare && <p className="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm">
         <span className={`kind-tag ${KIND_CLASS[post.kind]}`}>{KIND_LABEL[post.kind]}</span>
         {post.proof && (
-          <span className="proof-tag" data-testid="proof" title="Serviço contratado e concluído pelo Próximo">
-            Feito pelo Próximo{post.proof.rating ? ` · nota ${post.proof.rating}` : ''}
+          <span className="proof-tag" data-testid="proof" title="Serviço contratado e concluído pelo Ágape">
+            Feito pelo Ágape{post.proof.rating ? ` · nota ${post.proof.rating}` : ''}
           </span>
         )}
         {subject && <span className="font-semibold text-stone-800">{subject}</span>}
@@ -328,7 +328,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
         <div className="share-box mx-4 mb-3 space-y-2 rounded-xl border border-line p-3" data-testid="share-box">
           {canShareHere && viewerId && (
             <>
-              <label htmlFor={`sh-${post.id}`} className="label text-sm">Compartilhar no seu feed do Próximo</label>
+              <label htmlFor={`sh-${post.id}`} className="label text-sm">Compartilhar no seu feed do Ágape</label>
               <textarea id={`sh-${post.id}`} className="input" rows={2} maxLength={POST_LIMITS.body} value={shareText} onChange={(e) => setShareText(e.target.value)}
                 placeholder="Diga algo sobre isso (opcional)" data-testid="share-text" />
               <div className="flex flex-wrap items-center gap-2">
@@ -344,7 +344,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
             </>
           )}
           {canShareHere && !viewerId && (
-            <button type="button" className="btn-primary min-h-11 w-full px-4" onClick={shareHere} data-testid="share-here">Entrar para compartilhar no Próximo</button>
+            <button type="button" className="btn-primary min-h-11 w-full px-4" onClick={shareHere} data-testid="share-here">Entrar para compartilhar no Ágape</button>
           )}
           {shareTarget && !shareTarget.shareable && (
             <p className="text-sm text-stone-600" data-testid="share-only-link">Esta publicação não é pública, então só dá para enviar o link para quem já pode ver.</p>

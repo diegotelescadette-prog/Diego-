@@ -35,7 +35,7 @@ export function PushToggle() {
       if (!r.ok) { await sub.unsubscribe(); setMsg('Não foi possível ativar agora. Tente de novo.'); return; }
       setState('ativo');
       setMsg('Pronto. Você recebe o versículo às 5h, mesmo com o app fechado.');
-    } catch { setMsg('Este aparelho não aceitou as notificações. No iPhone, adicione o Próximo à Tela de Início e abra por lá.'); }
+    } catch { setMsg('Este aparelho não aceitou as notificações. No iPhone, adicione o Ágape à Tela de Início e abra por lá.'); }
   }
   async function off() {
     const reg = await navigator.serviceWorker.getRegistration('/');
@@ -49,7 +49,7 @@ export function PushToggle() {
   return (
     <div className="space-y-2" data-testid="push-toggle">
       {state === 'indisponivel' && <p className="text-sm text-stone-600">Este navegador não recebe notificações. O versículo continua na Início e no sino.</p>}
-      {state === 'bloqueado' && <p className="text-sm text-stone-600">As notificações estão bloqueadas para o Próximo nas configurações do navegador.</p>}
+      {state === 'bloqueado' && <p className="text-sm text-stone-600">As notificações estão bloqueadas para o Ágape nas configurações do navegador.</p>}
       {state === 'inativo' && <button type="button" className="btn-outline min-h-11 px-4" onClick={on} data-testid="push-on">Receber notificações neste aparelho</button>}
       {state === 'ativo' && <button type="button" className="btn-ghost min-h-11 px-4" onClick={off} data-testid="push-off">Parar as notificações neste aparelho</button>}
       {msg && <p role="status" className="text-sm text-stone-700">{msg}</p>}

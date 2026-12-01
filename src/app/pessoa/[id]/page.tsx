@@ -67,7 +67,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
             <div className="pf-avatar"><Avatar src={photo} name={card.name} size={96} round /></div>
             <h1 className="mt-2 text-2xl text-stone-900">{card.name}</h1>
             {pro?.headline && <p className="text-[17px] text-stone-800" data-testid="profile-headline">{pro.headline}</p>}
-            <p className="text-sm text-stone-600">{card.neighborhood ? `${card.neighborhood} · ` : ''}no Próximo desde {since}</p>
+            <p className="text-sm text-stone-600">{card.neighborhood ? `${card.neighborhood} · ` : ''}no Ágape desde {since}</p>
             {pro && <OpenToWork pro={pro} />}
             <p className="mt-2 text-sm text-stone-700" data-testid="person-connections">
               {card.connections === 1 ? '1 conexão' : `${card.connections} conexões`}

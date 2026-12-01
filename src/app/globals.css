@@ -407,7 +407,7 @@ body { @apply bg-paper text-stone-900 antialiased; }
 .scroll-fade { position: relative; }
 .scroll-fade::after { content: none; }
 
-/* ---------------- Próximo: tipografia, módulos e selos ---------------- */
+/* ---------------- Ágape: tipografia, módulos e selos ---------------- */
 h1, h2, .serif { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.02em; }
 h3 { font-family: var(--font-serif); font-weight: 600; }
 .mod-servicos { background: var(--color-sand); color: var(--color-mod-servicos); }

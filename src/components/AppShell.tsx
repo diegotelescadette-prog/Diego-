@@ -53,9 +53,9 @@ function AreaTabsWithSection({ viewer }: { viewer: NavViewer }) {
 function TopSearch() {
   return (
     <>
-      <form action="/buscar" method="get" role="search" aria-label="Buscar no Próximo" className="top-search" data-testid="top-search">
+      <form action="/buscar" method="get" role="search" aria-label="Buscar no Ágape" className="top-search" data-testid="top-search">
         <Glyph d={NAV_ICONS.search} size={18} />
-        <input name="q" aria-label="Buscar serviço ou profissional" placeholder="Buscar no Próximo" enterKeyHint="search" />
+        <input name="q" aria-label="Buscar serviço ou profissional" placeholder="Buscar no Ágape" enterKeyHint="search" />
       </form>
       <Link href="/buscar" className="btn-ghost top-search-icon min-h-11 px-2.5" aria-label="Buscar" data-testid="top-search-link">
         <Glyph d={NAV_ICONS.search} size={22} />

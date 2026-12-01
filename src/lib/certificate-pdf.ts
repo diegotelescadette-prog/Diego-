@@ -15,7 +15,7 @@ const TZ = 'America/Campo_Grande';
 export async function certificatePdf(c: CertificateInput, verifyUrl: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(safe(`Certificado - ${c.title}`));
-  doc.setProducer('Próximo');
+  doc.setProducer('Ágape');
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const W = 841.89, H = 595.28;
@@ -35,7 +35,7 @@ export async function certificatePdf(c: CertificateInput, verifyUrl: string): Pr
     return out;
   };
   const day = new Date(c.starts_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ });
-  center('próximo', H - 90, bold, 26, BRAND);
+  center('ágape', H - 90, bold, 26, BRAND);
   center('CERTIFICADO DE PARTICIPAÇÃO', H - 150, bold, 28);
   center('Certificamos que', H - 205, font, 15, MUTED);
   center(c.name, H - 245, bold, 30);
@@ -44,6 +44,6 @@ export async function certificatePdf(c: CertificateInput, verifyUrl: string): Pr
   for (const line of wrap(body, font, 15, W - 200)) { center(line, y, font, 15); y -= 22; }
   center(`Código de validação: ${ticketLabel(c.code)}`, 110, bold, 12, MUTED);
   center(`Confira em ${verifyUrl}`, 92, font, 11, MUTED);
-  center('Presença confirmada por check-in no evento. Próximo, rede de confiança de Campo Grande–MS.', 60, font, 10, MUTED);
+  center('Presença confirmada por check-in no evento. Ágape, rede de confiança de Campo Grande–MS.', 60, font, 10, MUTED);
   return doc.save();
 }

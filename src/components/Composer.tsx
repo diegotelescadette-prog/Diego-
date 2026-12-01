@@ -16,7 +16,7 @@ export interface ComposerProps {
   publicName: string | null; firstPost: boolean;
   catalog: ComposerCatalog[]; neighborhoods: { id: number; name: string }[];
   initialKind?: PostKind | null; initialCategory?: string | null;
-  /** Pedidos concluídos pelo app que ainda não viraram publicação ("Feito pelo Próximo"). */
+  /** Pedidos concluídos pelo app que ainda não viraram publicação ("Feito pelo Ágape"). */
   bookings?: { id: string; serviceId: number; label: string }[]; initialBooking?: string | null;
   /** Publicar dentro de uma comunidade (aparece só nela). */
   community?: { id: string; name: string; slug: string } | null;
@@ -222,7 +222,7 @@ export function Composer(props: ComposerProps) {
           {kind === 'trabalho' && !edit && <p className="text-sm text-stone-700" data-testid="points-hint">Mostrar um trabalho com foto ou vídeo vale 10 pontos (até 2 por dia). Marque o cliente: quando ele confirma, são mais 30. <a className="underline" href="/pontos">Como funcionam os pontos</a></p>}
           {kind === 'trabalho' && bookings.length > 0 && (
             <div className="rounded-2xl border border-line bg-surface p-3" data-testid="proof-picker">
-              <label htmlFor="p-booking" className="label">Foi um pedido feito pelo Próximo?</label>
+              <label htmlFor="p-booking" className="label">Foi um pedido feito pelo Ágape?</label>
               <select id="p-booking" className="input" value={booking ?? ''}
                 onChange={(e) => {
                   const b = bookings.find((x) => x.id === e.target.value) ?? null;
@@ -233,7 +233,7 @@ export function Composer(props: ComposerProps) {
                 {bookings.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
               </select>
               <p className="mt-1 text-sm text-stone-600">
-                Ligado ao pedido, o post ganha o selo <strong>Feito pelo Próximo</strong> com a nota que o cliente deu. O nome e o endereço do cliente não aparecem.
+                Ligado ao pedido, o post ganha o selo <strong>Feito pelo Ágape</strong> com a nota que o cliente deu. O nome e o endereço do cliente não aparecem.
               </p>
             </div>
           )}

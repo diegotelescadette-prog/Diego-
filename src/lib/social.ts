@@ -90,7 +90,7 @@ export async function getCommunity(slug: string): Promise<CommunityPage | null> 
 /** Mensagem amigável para os códigos das funções sociais. */
 export function socialError(m: string | undefined): string {
   const t = m ?? '';
-  if (t.includes('blocked_word')) return 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Próximo.';
+  if (t.includes('blocked_word')) return 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Ágape.';
   if (t.includes('too_many_members')) return 'O grupo pode ter até 31 pessoas.';
   if (t.includes('too_many')) return 'Muitas tentativas em pouco tempo. Espere um pouco e tente de novo.';
   if (t.includes('blocked')) return 'Não é possível conversar com esta pessoa.';
