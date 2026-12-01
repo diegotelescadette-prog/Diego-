@@ -4,6 +4,7 @@ import { PostCard } from '@/components/PostCard';
 import { FeedMore } from '@/components/FeedMore';
 import { getCatalog, getNeighborhoods } from '@/lib/data';
 import { getFeed } from '@/lib/posts';
+import { getMyHood } from '@/lib/discover';
 import { FEED_MODES, FEED_PAGE, feedHref, feedQuery, hasFilters, KIND_LABEL, nextCursor, POST_KINDS, readFilters, type PostView } from '@/lib/posts-shared';
 import { generalMessage } from '@/lib/whatsapp';
 
@@ -42,7 +43,7 @@ export async function CommunityFeed({ sp, city, userId, insert, insertLater }: {
     return { posts: out, more: out.length < 200 || f.mode !== 'para_voce' };
   }
 
-  const [catalog, hoods, { posts, more }] = await Promise.all([getCatalog(), getNeighborhoods(city.id), loadPosts()]);
+  const [catalog, hoods, { posts, more }, myHood] = await Promise.all([getCatalog(), getNeighborhoods(city.id), loadPosts(), f.mode === 'bairro' ? getMyHood(userId) : Promise.resolve(null)]);
   const catName = catalog.find((c) => c.slug === f.category)?.name;
   const hoodName = hoods.find((n) => n.id === f.neighborhood)?.name;
   const place = hoodName ?? city.name;
@@ -96,6 +97,9 @@ export async function CommunityFeed({ sp, city, userId, insert, insertLater }: {
 
       <section aria-labelledby="feed-titulo" className="space-y-4" id="feed">
         <h2 id="feed-titulo" className="sr-only">Publicações</h2>
+        {f.mode === 'bairro' && posts.length > 0 && myHood && (
+          <p className="px-1 text-sm text-stone-600" data-testid="feed-bairro-nome">O que acontece no {myHood.name}: publicações do bairro, de quem mora e de quem atende aí.</p>
+        )}
         {posts.map((p, i) => (
           <Fragment key={p.id}>
             <PostCard post={p} viewerId={userId} message={generalMessage(p.service ?? p.category ?? 'um serviço', place, false)} />
@@ -124,7 +128,24 @@ export async function CommunityFeed({ sp, city, userId, insert, insertLater }: {
             </div>
           </div>
         )}
-        {!posts.length && !filtered && f.mode !== 'seguindo' && (
+        {!posts.length && !filtered && f.mode === 'bairro' && (
+          <div className="post p-5 text-stone-700" data-testid="feed-empty-bairro">
+            {myHood ? (
+              <>
+                <p className="font-bold text-stone-900">Ainda nada no {myHood.name}</p>
+                <p className="mt-1">Seja a primeira pessoa a contar uma novidade do bairro ou a pedir uma indicação para os vizinhos.</p>
+                <Link href={publishHref('dia_a_dia')} className="btn-primary mt-3 min-h-11 px-4">Publicar no bairro</Link>
+              </>
+            ) : (
+              <>
+                <p className="font-bold text-stone-900">Qual é o seu bairro?</p>
+                <p className="mt-1">Seu cadastro está sem bairro, então ainda não dá para mostrar o que acontece perto de você.</p>
+                <Link href={feedHref(f, { mode: 'recentes' })} className="btn-primary mt-3 min-h-11 px-4">Ver Recentes</Link>
+              </>
+            )}
+          </div>
+        )}
+        {!posts.length && !filtered && f.mode !== 'seguindo' && f.mode !== 'bairro' && (
           <div className="post p-5 text-stone-700" data-testid="feed-empty">
             <p className="text-lg font-bold text-stone-900">A comunidade está começando</p>
             <p className="mt-1">Seja a primeira pessoa a mostrar um trabalho ou pedir uma indicação em {city.name}.</p>

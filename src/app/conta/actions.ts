@@ -48,6 +48,13 @@ export async function deleteAccount(_: DelState, form: FormData): Promise<DelSta
 }
 
 /** Liga ou desliga o versículo do dia (Início, sino e celular). */
+/** Liga ou desliga o aviso semanal "Novidades do seu bairro" (V5, Fase 5). */
+export async function setHoodDigestPref(form: FormData) {
+  const supabase = await createClient();
+  await supabase.rpc('set_hood_digest_pref', { p_on: form.get('on') === '1' });
+  redirect('/conta?avisos=1#avisos');
+}
+
 export async function setVersePref(form: FormData) {
   const supabase = await createClient();
   await supabase.rpc('set_verse_pref', { p_on: form.get('on') === '1' });

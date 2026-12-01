@@ -565,3 +565,11 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Conectar e "Agora não" direto no cartão; "Agora não" tira a pessoa por 90 dias (o prazo não pode ser estendido nem escolhido).
 - Nunca sugere a própria conta, conexões, pedidos pendentes, bloqueios nem contas suspensas. Só nome público, foto, frase profissional, bairro e motivo. Quem foi dispensado é privado. "Meus dados" inclui `sugestoes_dispensadas`.
 - Atualização do banco `2026-12-24-sugestoes-conexoes.sql` aplica sem erro depois de `2026-12-23-feed-que-aprende.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 54 (01/12/2026): V5, Fase 5, entrega 16: descoberta local
+
+- Unidade 42/42, integração 129/129 (3 novos em `meu-bairro.test.ts`), e2e 262/262 (computador e celular; 2 cenários novos em `v5-meu-bairro.spec.ts`; `versiculo.spec.ts` ajustado porque Minha conta ganhou um segundo botão "Desligar"; as 2 falhas da rodada completa foram só esse ajuste e passaram ao rodar de novo).
+- Aba "Meu bairro" no feed da Início (ao lado de Para você, Seguindo e Recentes): publicações marcadas no bairro, de quem mora lá e trabalhos de quem atende lá. Outros bairros ficam de fora; bloqueio e "Não quero ver isso" valem.
+- "Novo no seu bairro" no Descobrir: profissionais, lojas e eventos que chegaram nos últimos 14 dias, sem bloqueios.
+- Aviso semanal "Novidades do seu bairro" (segundas, 8h de Campo Grande): no sino e no celular, só números (publicações, profissionais, lojas, eventos), no máximo um por semana, só para quem deixou ligado (liga e desliga em Minha conta). Só o servidor dispara, com a chave do agendador.
+- Atualização do banco `2026-12-25-meu-bairro.sql` aplica sem erro depois de `2026-12-24-sugestoes-conexoes.sql`, e pode ser aplicada de novo sem erro.

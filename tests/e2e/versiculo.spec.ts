@@ -18,7 +18,7 @@ test('versículo do dia na Início e no sino; desligar em Minha conta tira os do
   await page.goto('/conta');
   const box = page.getByTestId('avisos');
   await expect(box.getByTestId('verse-pref')).toHaveText('ligado');
-  await box.getByRole('button', { name: 'Desligar' }).click();
+  await page.locator('form', { has: page.getByTestId('verse-pref') }).getByRole('button', { name: 'Desligar' }).click();
   await expect(page.getByTestId('verse-pref')).toHaveText('desligado');
   await page.goto('/');
   await expect(page.getByTestId('home-versiculo')).toHaveCount(0);

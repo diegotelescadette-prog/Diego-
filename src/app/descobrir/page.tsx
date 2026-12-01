@@ -10,7 +10,7 @@ import { getCatalog, getNeighborhoods, getPilotCity, getUser, photoUrl } from '@
 import { createClient } from '@/lib/supabase/server';
 import type { ProviderCardData } from '@/lib/types';
 import { getFeed } from '@/lib/posts';
-import { getDiscoverPeople, getDiscoverShops } from '@/lib/discover';
+import { getDiscoverPeople, getDiscoverShops, getNewInHood } from '@/lib/discover';
 import { CATEGORY_LABEL } from '@/lib/commerce-shared';
 import type { CommerceCategory } from '@/lib/commerce-shared';
 import { getEvents } from '@/lib/events';
@@ -54,7 +54,7 @@ export default async function Descobrir({ searchParams }: { searchParams: Promis
   const hood = hoods.find((n) => n.slug === sp.bairro) ?? null;
   const filtered = !!(category || hood);
   const supabase = await createClient();
-  const [week, picks, stars, jobs, communities, recommended, people, pros, shops, works, popular] = await Promise.all([
+  const [week, picks, stars, jobs, communities, recommended, people, pros, shops, works, popular, fresh] = await Promise.all([
     getEvents({ days: 7, limit: 3 }), filtered ? Promise.resolve([]) : getNetworkRecommended(6), filtered ? Promise.resolve([]) : getWeeklyHighlights(6),
     getLatestJobs(4), getCommunities(), getRecommendedCommunities(),
     getDiscoverPeople(hood?.id ?? null, 6),
@@ -63,6 +63,7 @@ export default async function Descobrir({ searchParams }: { searchParams: Promis
     category ? Promise.resolve([]) : getDiscoverShops(hood?.id ?? null, 6),
     getFeed({ mode: 'recentes', citySlug: city.slug, kind: 'trabalho', category: category?.slug ?? null, neighborhood: hood?.id ?? null, limit: 6 }),
     getFeed({ mode: 'para_voce', citySlug: city.slug, category: category?.slug ?? null, neighborhood: hood?.id ?? null, limit: 4 }),
+    filtered ? Promise.resolve([]) : getNewInHood(6),
   ]);
   const seen = new Set(recommended.map((c) => c.id));
   const groups = [
@@ -171,6 +172,30 @@ export default async function Descobrir({ searchParams }: { searchParams: Promis
             </span>
             <span aria-hidden="true" className="text-stone-400">›</span>
           </Link>
+        </section>
+      )}
+
+      {fresh.length > 0 && (
+        <section aria-labelledby="novo-t" className="space-y-2" data-testid="descobrir-novo-bairro">
+          <Head id="novo-t" title="Novo no seu bairro" href="/?aba=meu-bairro" more="Ver Meu bairro" />
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {fresh.map((n) => (
+              <li key={`${n.kind}-${n.id}`}>
+                <Link href={n.href} className="card flex min-h-16 items-center gap-3 p-3 hover:border-brand-300" data-testid="descobrir-novo-item">
+                  {n.kind === 'profissional'
+                    ? <Avatar src={n.photo} name={n.name} size={48} />
+                    : <span className={`ic ic-md ${n.kind === 'loja' ? 'mod-comercio' : 'mod-comunidade'}`} aria-hidden="true"><Glyph d={n.kind === 'loja' ? NAV_ICONS.briefcase : NAV_ICONS.pin} size={20} /></span>}
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-stone-900">{n.name}</span>
+                    <span className="block text-sm text-stone-600">
+                      {n.kind === 'profissional' ? `Profissional novo${n.subtitle ? ` · ${n.subtitle}` : ''}`
+                        : n.kind === 'loja' ? `Loja nova · ${CATEGORY_LABEL[n.subtitle as CommerceCategory] ?? 'Comércio'}` : `Evento · ${n.subtitle}`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

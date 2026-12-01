@@ -4,7 +4,7 @@ import { DeleteAccount } from './DeleteAccount';
 import { PushToggle } from './PushToggle';
 import { APP_NAME } from '@/config/brand';
 import { InstallApp } from '@/components/InstallApp';
-import { setVersePref, undoFeedHide } from './actions';
+import { setHoodDigestPref, setVersePref, undoFeedHide } from './actions';
 import { SubmitButton } from '@/components/SubmitButton';
 import { getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
@@ -19,12 +19,13 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
   const supabase = await createClient();
   const [{ data: p }, { data: pref }, { data: mutes }, { count: hiddenPosts }] = await Promise.all([
     supabase.from('provider_profiles').select('status').eq('id', user.id).maybeSingle(),
-    supabase.from('notification_prefs').select('verse').eq('user_id', user.id).maybeSingle(),
+    supabase.from('notification_prefs').select('verse, hood_digest').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('my_feed_mutes'),
     supabase.from('feed_hides').select('id', { count: 'exact', head: true }).eq('user_id', user.id).not('post_id', 'is', null),
   ]);
   const muted = (mutes ?? []) as { id: number; author_id: string; name: string; until: string }[];
   const verseOn = pref?.verse !== false;
+  const hoodOn = pref?.hood_digest !== false;
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="text-3xl text-stone-900">Perfil</h1>
@@ -52,6 +53,11 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           <p className="text-stone-700">Versículo do dia às 5h: <strong data-testid="verse-pref">{verseOn ? 'ligado' : 'desligado'}</strong></p>
           <input type="hidden" name="on" value={verseOn ? '0' : '1'} />
           <SubmitButton className="btn-outline min-h-11 px-4">{verseOn ? 'Desligar' : 'Ligar'}</SubmitButton>
+        </form>
+        <form action={setHoodDigestPref} className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-stone-700">Novidades do seu bairro, uma vez por semana: <strong data-testid="hood-pref">{hoodOn ? 'ligado' : 'desligado'}</strong></p>
+          <input type="hidden" name="on" value={hoodOn ? '0' : '1'} />
+          <SubmitButton className="btn-outline min-h-11 px-4">{hoodOn ? 'Desligar' : 'Ligar'}</SubmitButton>
         </form>
         <PushToggle />
       </section>
