@@ -21,6 +21,7 @@ const ok = (h: string | null) => {
 export async function GET(req: Request) {
   if (!ok(req.headers.get('authorization'))) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const sb = createAdminClient();
+  await sb.rpc('purge_activity'); // dias de uso e visitas com mais de 13 meses saem
   const { data, error } = await sb.rpc('send_hood_digest');
   if (error) return NextResponse.json({ error: 'digest_failed' }, { status: 500 });
   const rows = (data ?? []) as { user_id: string; hood: string }[];

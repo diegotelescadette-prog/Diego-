@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getAdminEngagement } from '@/lib/performance';
 import { adminRecommendationAction } from '@/app/pessoa/actions';
 import { adminShopReviewAction } from '@/app/comercio/actions';
 import { REC_REPORT_REASON } from '@/lib/public-profile-shared';
@@ -166,6 +167,7 @@ async function Visao({ sb, city, cities }: { sb: SB; city: City | null; cities: 
         )}
       </section>
       <Numeros sb={sb} />
+      <Engajamento />
       <Medicao sb={sb} />
     </div>
   );
@@ -198,6 +200,53 @@ async function Numeros({ sb }: { sb: SB }) {
           </tbody>
         </table>
       )}
+    </section>
+  );
+}
+
+/** Engajamento da rede (V5, Fase 5): pessoas ativas, retorno, publicações e interações por dia, grupos e bairros. Só números. */
+async function Engajamento() {
+  const e = await getAdminEngagement();
+  if (!e) return <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900">Não foi possível carregar o engajamento.</p>;
+  const tiles: [string, string, string][] = [
+    ['Ativas hoje', String(e.dau), 'eng-dau'], ['Ativas em 7 dias', String(e.wau), 'eng-wau'], ['Ativas em 30 dias', String(e.mau), 'eng-mau'],
+    ['Voltaram na semana', e.retention == null ? 'sem dados' : `${e.retention}%`, 'eng-ret'],
+  ];
+  return (
+    <section className="card space-y-3 p-4" aria-labelledby="eng-t" data-testid="engagement">
+      <h2 id="eng-t" className="text-lg font-bold">Engajamento da rede</h2>
+      <p className="text-sm text-stone-600">Pessoas que abriram o app, quantas voltaram (de quem usou na semana retrasada) e o movimento por dia. Só totais, sem dados pessoais.</p>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {tiles.map(([label, value, id]) => (
+          <li key={id} className="rounded-xl border border-line p-3"><p className="text-sm text-stone-600">{label}</p><p className="text-2xl font-extrabold tabular-nums" data-testid={id}>{value}</p></li>
+        ))}
+      </ul>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm" data-testid="eng-days">
+          <caption className="sr-only">Movimento dos últimos 14 dias</caption>
+          <thead><tr className="text-stone-600"><th className="p-2">Dia</th><th className="p-2 text-right">Pessoas ativas</th><th className="p-2 text-right">Publicações</th><th className="p-2 text-right">Reações e comentários</th></tr></thead>
+          <tbody>
+            {e.days.map((d) => (
+              <tr key={d.day} className="border-t border-stone-100">
+                <th scope="row" className="p-2 font-semibold">{new Date(`${d.day}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</th>
+                <td className="p-2 text-right tabular-nums">{d.active}</td><td className="p-2 text-right tabular-nums">{d.posts}</td><td className="p-2 text-right tabular-nums">{d.interactions}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <h3 className="font-semibold">Grupos mais ativos (7 dias)</h3>
+          {e.groups.length ? <ol className="mt-1 list-decimal pl-5 text-sm">{e.groups.map((g) => <li key={g.slug}><Link href={`/comunidades/${g.slug}`} className="underline">{g.name}</Link> · {g.posts} {g.posts === 1 ? 'publicação' : 'publicações'}</li>)}</ol>
+            : <p className="text-sm text-stone-600">Nenhuma publicação em grupos na semana.</p>}
+        </div>
+        <div>
+          <h3 className="font-semibold">Bairros com mais movimento (7 dias)</h3>
+          {e.hoods.length ? <ol className="mt-1 list-decimal pl-5 text-sm" data-testid="eng-hoods">{e.hoods.map((h) => <li key={h.name}>{h.name} · {h.posts} {h.posts === 1 ? 'publicação' : 'publicações'}</li>)}</ol>
+            : <p className="text-sm text-stone-600">Nenhuma publicação com bairro na semana.</p>}
+        </div>
+      </div>
     </section>
   );
 }

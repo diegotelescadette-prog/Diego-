@@ -5,6 +5,7 @@ import { APP_NAME } from '@/config/brand';
 import { safeNext } from '@/lib/validation';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { recordVisit } from '@/lib/performance';
 import { ProfileDetails, type ProfileTab } from '@/components/ProfileDetails';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ConnectButtons } from '@/components/social/ConnectButtons';
@@ -42,6 +43,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   const p = await loadProfile({ slug });
   if (!p) notFound();
   const user = await getUser();
+  if (user && user.id !== p.id) await recordVisit(p.id, 'perfil');
 
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => typeof v === 'string') as [string, string][]).toString();
   const here = `/p/${slug}${qs ? `?${qs}` : ''}`;

@@ -573,3 +573,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - "Novo no seu bairro" no Descobrir: profissionais, lojas e eventos que chegaram nos últimos 14 dias, sem bloqueios.
 - Aviso semanal "Novidades do seu bairro" (segundas, 8h de Campo Grande): no sino e no celular, só números (publicações, profissionais, lojas, eventos), no máximo um por semana, só para quem deixou ligado (liga e desliga em Minha conta). Só o servidor dispara, com a chave do agendador.
 - Atualização do banco `2026-12-25-meu-bairro.sql` aplica sem erro depois de `2026-12-24-sugestoes-conexoes.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 55 (01/12/2026): V5, Fase 5, entrega 17: indicadores de engajamento
+
+- Unidade 42/42, integração 132/132 (3 novos em `indicadores.test.ts`), e2e 268/268 (computador e celular; 3 cenários novos em `v5-indicadores.spec.ts`).
+- "Seu desempenho" (`/desempenho`, em Minha conta, no próprio perfil e na loja): visitas ao perfil e à loja, reações, comentários, compartilhamentos e salvos nas publicações, novos seguidores e conexões, cliques no WhatsApp, em 7 ou 30 dias, comparando com o período anterior, e as publicações que mais engajaram.
+- Visitas contam uma vez por pessoa por dia; a própria visita, quem não tem conta e bloqueios não entram. Ninguém lê `profile_visits` nem `activity_days`: quem é visitado só vê o total, nunca quem visitou.
+- Administração (Visão geral): pessoas ativas no dia, na semana e no mês, quantas voltam na semana seguinte, publicações e interações dos últimos 14 dias, grupos mais ativos e bairros com mais movimento. Só números, só para administradores.
+- `activity_days` guarda só o dia de uso (uma linha por pessoa por dia) e é limpa depois de 13 meses pelo agendador semanal (`purge_activity`, só o servidor). "Meus dados" inclui `perfis_que_visitei` e `dias_de_uso`; excluir a conta apaga.
+- Atualização do banco `2026-12-26-indicadores.sql` aplica sem erro depois de `2026-12-25-meu-bairro.sql`, e pode ser aplicada de novo sem erro.

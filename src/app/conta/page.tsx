@@ -40,7 +40,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           {[
             ['/agenda', 'Minha agenda'], ['/pedidos', 'Meus pedidos'], ['/curriculo', 'Meu currículo'],
             ['/minhas-candidaturas', 'Minhas candidaturas'], ['/minhas-vagas', 'Vagas que publiquei'], ['/favoritos', 'Salvos'],
-            ['/minhas-publicacoes', 'Minhas publicações na comunidade'], ['/comunidade', 'Comunidade'],
+            ['/minhas-publicacoes', 'Minhas publicações na comunidade'], ['/desempenho', 'Seu desempenho'], ['/comunidade', 'Comunidade'],
           ].map(([href, label]) => (
             <li key={href}><Link href={href} className="flex min-h-12 items-center justify-between rounded-xl px-3 font-semibold text-stone-800 hover:bg-paper">{label}<span aria-hidden="true" className="text-stone-400">›</span></Link></li>
           ))}

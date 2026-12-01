@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { commerceError } from '@/lib/commerce-shared';
 import { waLink } from '@/lib/whatsapp';
+import { track } from '@/lib/usage';
 
 /** "Tenho interesse": avisa o lojista. O contato só aparece se ele aceitar. */
 export async function showInterest(form: FormData) {
@@ -63,6 +64,8 @@ export async function whatsappShop(form: FormData) {
     supabase.from('shops').select('name').eq('id', id).maybeSingle(),
   ]);
   if (!phone) back(slug, 'erro', 'A loja não deixou o WhatsApp aberto. Mande uma mensagem pelo Próximo.');
+  const { data: owner } = await supabase.from('shops').select('owner_id').eq('id', id).maybeSingle();
+  if (owner?.owner_id) await track('contato_loja', { ownerId: owner.owner_id as string });
   redirect(waLink(String(phone), `Oi! Vi a página ${shop?.name ? `da ${shop.name} ` : ''}no Próximo e queria falar com vocês.`));
 }
 

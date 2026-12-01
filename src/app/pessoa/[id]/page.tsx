@@ -16,6 +16,7 @@ import { getPortfolio, getProfileRecommendations, getPublicPhoto, getPublicProfi
 import { PRO_TAB_LABEL, type ProTab } from '@/lib/public-profile-shared';
 import { getMemberCard } from '@/lib/social';
 import { generalMessage } from '@/lib/whatsapp';
+import { recordVisit } from '@/lib/performance';
 
 export const metadata: Metadata = { title: 'Pessoa' };
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
     blocked ? none([]) : getHighlights(id), blocked ? none(null) : getPublicProfile(id), getPublicPhoto(id),
     blocked ? none([]) : getSkillEndorsements(id), blocked ? none([]) : getProfileRecommendations(id), blocked ? none([]) : getRecommendationRelations(id),
     blocked ? none({ items: [], auto: true }) : getPortfolio(id, card.state === 'eu'),
+    blocked || card.state === 'eu' ? null : recordVisit(id, 'perfil'),
   ]);
   const since = new Date(card.since).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Campo_Grande' });
   const mine = card.state === 'eu';
@@ -79,6 +81,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
             <div className="grid gap-2 sm:grid-cols-2">
               <Link href="/perfil/editar" className="btn-primary min-h-11 px-4" data-testid="edit-profile">Editar perfil</Link>
               <Link href="/conexoes" className="btn-outline min-h-11 px-4">Minhas conexões</Link>
+              <Link href="/desempenho" className="btn-ghost min-h-11 px-4 sm:col-span-2" data-testid="my-performance">Ver seu desempenho</Link>
             </div>
           ) : <ConnectButtons id={card.id} name={card.name} state={card.state} canMessage={card.can_message} back={`/pessoa/${card.id}`} />}
           {!mine && card.state !== 'conectados' && !card.can_message && !blocked && (
