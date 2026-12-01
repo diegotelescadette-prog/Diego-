@@ -14,7 +14,8 @@ test('conectar pela página da pessoa e aceitar pelo aviso', async ({ page, brow
   const bia = await idOf('lojista');
   await enter(page, `/pessoa/${bia}`, 'leitor');
   await expect(page.getByTestId('person-card')).toContainText('Bia Lojista (demo)');
-  await expect(page.getByTestId('btn-mensagem')).toHaveCount(0);
+  // a Bia tem loja ativa: desde a V5 (Fase 4) lojas recebem mensagem mesmo sem conexão
+  await expect(page.getByTestId('btn-mensagem')).toBeVisible();
   await page.getByTestId('btn-conectar').click();
   await expect(page.getByTestId('person-msg')).toHaveText('Pedido de conexão enviado.');
   await expect(page.getByTestId('btn-cancelar')).toBeVisible();

@@ -37,6 +37,10 @@ export async function deleteAccount(_: DelState, form: FormData): Promise<DelSta
   const { data: media } = await admin.from('post_media').select('path, posts!inner(author_id)').eq('posts.author_id', user.id);
   const mediaPaths = (media ?? []).map((m) => m.path);
   for (let i = 0; i < mediaPaths.length; i += 100) await admin.storage.from('post-media').remove(mediaPaths.slice(i, i + 100));
+  // Fotos de produtos, logo e capa da loja: tudo fica na pasta da conta no bucket product-media.
+  const { data: shopFiles } = await admin.storage.from('product-media').list(user.id, { limit: 1000 });
+  const shopPaths = (shopFiles ?? []).map((f) => `${user.id}/${f.name}`);
+  for (let i = 0; i < shopPaths.length; i += 100) await admin.storage.from('product-media').remove(shopPaths.slice(i, i + 100));
   const { error } = await admin.auth.admin.deleteUser(user.id); // cascata remove perfil, dados privados, favoritos, vagas e candidaturas
   if (error) return { message: 'Não foi possível excluir agora. Tente novamente.' };
   await supabase.auth.signOut();
