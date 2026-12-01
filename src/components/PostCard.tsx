@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { PollCard } from '@/components/social/PollCard';
 import { Avatar } from './Avatar';
 import { Glyph, WhatsAppIcon } from './CategoryIcon';
 
@@ -225,6 +226,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       {photos.length > 0 && <PostGallery photos={photos} author={post.author.name} all={detail} />}
       {isShare && <SharedOriginal post={post.shared ?? null} />}
 
+      {post.poll && <PollCard postId={post.id} poll={post.poll} />}
       {post.product && (
         <Link href={`/comercio/produto/${post.product.id}`} className="post-product mx-4 mt-3 flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-brand-300" data-testid="post-product">
           {post.product.cover

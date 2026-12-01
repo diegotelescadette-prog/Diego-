@@ -89,7 +89,7 @@ test('comunidades: entrar no bairro, publicar só nele, grupo fechado com aprova
   await page.getByTestId('community-join').click();
   await expect(page.getByTestId('community-msg')).toContainText('Pedido enviado');
   const m = await (await browser.newContext()).newPage();
-  await enter(m, '/comunidades/maes-empreendedoras-cg-demo', 'lojista');
+  await enter(m, '/comunidades/maes-empreendedoras-cg-demo?aba=moderacao', 'lojista');
   await m.getByTestId('community-pending').getByRole('button', { name: 'Aprovar' }).click();
   await expect(m.getByTestId('community-msg')).toHaveText('Pedido aprovado.');
   await page.reload();

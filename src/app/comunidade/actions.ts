@@ -26,6 +26,8 @@ const PostInput = z.object({
   audience: z.enum(['publico', 'conexoes']).optional(),
   /** Trabalho: quando foi feito (AAAA-MM-DD). */
   doneOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  /** Enquete (só em publicações de grupo). */
+  poll: z.object({ question: z.string().max(140), options: z.array(z.string().max(60)).max(5), days: z.number().int().min(1).max(7) }).optional(),
 });
 export type PostInputT = z.infer<typeof PostInput>;
 
@@ -110,6 +112,13 @@ export async function createPost(raw: PostInputT & { token: string }): Promise<R
     if (e2) {
       await supabase.from('posts').delete().eq('id', post.id);
       return { message: 'Não foi possível anexar as fotos ou o vídeo. Tente de novo.' };
+    }
+  }
+  if (p.poll && p.communityId) {
+    const { error: e3 } = await supabase.rpc('create_poll', { p_post: post.id, p_question: p.poll.question, p_options: p.poll.options, p_days: p.poll.days });
+    if (e3) {
+      await supabase.from('posts').delete().eq('id', post.id);
+      return { message: e3.code === '23514' || e3.code === '42501' ? e3.message : 'Não foi possível criar a enquete. Tente de novo.' };
     }
   }
   refresh(post.id);

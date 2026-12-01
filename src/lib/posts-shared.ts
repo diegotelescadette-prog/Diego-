@@ -51,6 +51,12 @@ export interface PostView {
   shared?: PostView | null;
   /** Novidade publicada em nome de uma loja (V5, Fase 4). */
   shop?: { id: string; name: string; slug: string; logo: string | null } | null;
+  /** Enquete de grupo (V5, Fase 4). `votes` vem nulo enquanto quem vê não votou (e a enquete está aberta). */
+  poll?: PostPoll | null;
+}
+export interface PostPoll {
+  question: string; closesAt: string; closed: boolean; myVote: number | null; total: number; canVote: boolean;
+  options: { id: number; label: string; votes: number | null }[];
 }
 export interface CommentView {
   id: number; parentId: number | null; authorId: string; name: string; body: string; createdAt: string; editedAt: string | null;

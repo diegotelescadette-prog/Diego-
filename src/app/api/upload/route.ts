@@ -22,14 +22,14 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const file = form?.get('file');
   const k = form?.get('kind');
-  const kind = k === 'work' ? 'work' : k === 'post' ? 'post' : k === 'product' ? 'product' : k === 'member' ? 'member' : k === 'cover' ? 'cover' : k === 'shopcover' ? 'shopcover' : 'profile';
+  const kind = k === 'work' ? 'work' : k === 'post' ? 'post' : k === 'product' ? 'product' : k === 'member' ? 'member' : k === 'cover' ? 'cover' : k === 'shopcover' ? 'shopcover' : k === 'cphoto' ? 'cphoto' : k === 'ccover' ? 'ccover' : 'profile';
   if (!(file instanceof File)) return NextResponse.json({ error: 'Selecione uma imagem' }, { status: 400 });
   if (file.size > MAX_INPUT) return NextResponse.json({ error: 'A imagem deve ter até 8 MB' }, { status: 413 });
 
   // Fotos de produtos e da logo da loja: qualquer conta (o anúncio confere a loja e a pasta do dono).
   // Fotos da comunidade: qualquer conta (pedidos de indicação também levam fotos). A publicação valida o tipo e a autoria.
   const { data: profile } = await supabase.from('provider_profiles').select('id, photo_path, status').eq('id', user.id).maybeSingle();
-  if (!profile && kind !== 'post' && kind !== 'product' && kind !== 'member' && kind !== 'cover' && kind !== 'shopcover') return NextResponse.json({ error: 'Perfil não encontrado' }, { status: 404 });
+  if (!profile && kind !== 'post' && kind !== 'product' && kind !== 'member' && kind !== 'cover' && kind !== 'shopcover' && kind !== 'cphoto' && kind !== 'ccover') return NextResponse.json({ error: 'Perfil não encontrado' }, { status: 404 });
   if (kind === 'work') {
     const { count } = await supabase.from('provider_work_photos').select('id', { count: 'exact', head: true }).eq('provider_id', user.id);
     if ((count ?? 0) >= MAX_WORK_PHOTOS) return NextResponse.json({ error: `Limite de ${MAX_WORK_PHOTOS} fotos de trabalhos` }, { status: 400 });
@@ -45,10 +45,10 @@ export async function POST(req: Request) {
     if ((meta.width ?? 0) * (meta.height ?? 0) > 50_000_000) {
       return NextResponse.json({ error: 'Imagem com resolução muito alta' }, { status: 413 });
     }
-    const square = kind === 'profile' || kind === 'member';
+    const square = kind === 'profile' || kind === 'member' || kind === 'cphoto';
     const size = square ? 480 : 1440;
     // .rotate() aplica a orientação; sem .withMetadata() o sharp descarta EXIF (inclui GPS).
-    out = kind === 'cover' || kind === 'shopcover'
+    out = kind === 'cover' || kind === 'shopcover' || kind === 'ccover'
       // Capa do perfil ou da loja: faixa larga 3:1, cortada no centro.
       ? await sharp(input).rotate().resize({ width: 1500, height: 500, fit: 'cover' }).webp({ quality: 74 }).toBuffer()
       : await sharp(input).rotate().resize({ width: size, height: size, fit: square ? 'cover' : 'inside', withoutEnlargement: !square })
@@ -63,6 +63,8 @@ export async function POST(req: Request) {
   if (upErr) return NextResponse.json({ error: 'Falha ao salvar a imagem' }, { status: 500 });
   // Foto de publicação: só o arquivo; a publicação é criada depois, com todas as mídias.
   if (kind === 'post' || kind === 'product' || kind === 'shopcover') return NextResponse.json({ path });
+  // Foto e capa de grupo (V5, Fase 4): só o arquivo; o administrador grava ao salvar o grupo.
+  if (kind === 'cphoto' || kind === 'ccover') return NextResponse.json({ path, url: photoUrl(path) });
 
   // Foto da conta (V5): vale para quem não tem perfil profissional publicado; fica no nome público.
   if (kind === 'member') {

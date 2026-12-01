@@ -529,3 +529,13 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Avaliações (aba Avaliações): 1 a 5 estrelas e comentário opcional, identificadas; média no topo da página. Conta com mais de 7 dias, uma por pessoa (editar não duplica), até 5 por dia; a dona não avalia a própria loja e responde; aviso "avaliou a sua loja".
 - Denúncia de avaliação; 3 denúncias deixam em análise (fora do ar); a equipe mantém ou remove em Administração. Bloqueio esconde as avaliações de quem escreveu. "Meus dados" inclui as avaliações feitas.
 - Atualização do banco `2026-12-20-novidades-avaliacoes-loja.sql` aplica sem erro depois de `2026-12-19-pagina-empresa.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 50 (01/12/2026): V5, Fase 4, entrega 12: comunidades aprimoradas
+
+- Unidade 42/42, integração 121/121 (3 novos em `comunidades-v5.test.ts`), e2e 246/246 (computador e celular; 2 cenários novos em `v5-comunidades.spec.ts`; `rede.spec.ts` ajustado: pedidos para entrar ficam na aba Moderação).
+- Tipos novos de grupo (empreendedores, compra e venda, eventos), além de interesse; bairro e profissão continuam automáticos e sempre abertos.
+- Foto, capa e regras do grupo; as regras aparecem para quem ainda não entrou. Abas Publicações, Sobre e regras, Membros e Moderação (só para quem modera).
+- Quem cria administra (os criadores antigos também, sem mudar papel de ninguém): edita o grupo e nomeia ou tira moderadores. Moderadores aprovam entradas e ocultam publicações; não removem quem administra.
+- Enquetes nas publicações de grupo: 2 a 5 opções diferentes, prazo de 1 a 7 dias, um voto por pessoa (pode trocar). Só quem participa vota; o resultado aparece depois do voto, para quem publicou ou quando termina.
+- Denúncias de publicações do grupo aparecem na Moderação do grupo (sem mostrar quem denunciou): ocultar ou manter. Comunidades recomendadas (bairro, profissão, conexões que participam e movimento).
+- Atualização do banco `2026-12-21-comunidades-v5.sql` aplica sem erro depois de `2026-12-20-novidades-avaliacoes-loja.sql`, e pode ser aplicada de novo sem erro.
