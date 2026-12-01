@@ -205,7 +205,7 @@ async function getClientReviews(ids: string[]): Promise<Map<string, ClientReview
 export async function getOwnPost(id: string, userId: string) {
   const supabase = await createClient();
   const { data } = await supabase.from('posts')
-    .select('id, kind, body, service_id, category_id, neighborhood_id, price_label, status, author_id, audience, community_id')
+    .select('id, kind, body, service_id, category_id, neighborhood_id, price_label, status, author_id, audience, community_id, done_on')
     .eq('id', id).eq('author_id', userId).maybeSingle();
   return data;
 }

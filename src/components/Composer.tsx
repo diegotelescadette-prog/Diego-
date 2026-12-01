@@ -20,7 +20,7 @@ export interface ComposerProps {
   bookings?: { id: string; serviceId: number; label: string }[]; initialBooking?: string | null;
   /** Publicar dentro de uma comunidade (aparece só nela). */
   community?: { id: string; name: string; slug: string } | null;
-  edit?: { audience?: 'publico' | 'conexoes'; id: string; kind: PostKind; body: string; serviceId: number | null; categoryId: number | null; neighborhoodId: number | null; price: string | null;
+  edit?: { audience?: 'publico' | 'conexoes'; id: string; kind: PostKind; body: string; serviceId: number | null; categoryId: number | null; neighborhoodId: number | null; price: string | null; doneOn?: string | null;
     media: { kind: 'foto' | 'video'; path: string; url: string; label: MediaLabel }[] };
 }
 
@@ -52,6 +52,7 @@ export function Composer(props: ComposerProps) {
   const [booking, setBooking] = useState<string | null>(startBooking?.id ?? null);
   const [hood, setHood] = useState<number | null>(edit?.neighborhoodId ?? null);
   const [price, setPrice] = useState(edit?.price ?? '');
+  const [doneOn, setDoneOn] = useState(edit?.doneOn ?? '');
   const [name, setName] = useState('');
   const [audience, setAudience] = useState<'publico' | 'conexoes'>(edit?.audience ?? 'publico');
   const [items, setItems] = useState<Item[]>(edit?.media.map((m) => ({ key: m.path, kind: m.kind, preview: m.url, path: m.path, label: m.label, existing: true })) ?? []);
@@ -148,6 +149,7 @@ export function Composer(props: ComposerProps) {
         serviceId: kind === 'pedido' ? reqService : serviceId,
         categoryId: kind === 'pedido' ? reqCategory : null,
         neighborhoodId: hood, price: kind === 'divulgacao' ? price : null,
+        ...(kind === 'trabalho' ? { doneOn: doneOn || null } : {}),
         media: working.map((m) => ({ kind: m.kind, path: m.path!, label: m.kind === 'foto' ? m.label : null })),
         ...((kind === 'pedido' || kind === 'dia_a_dia') && !props.publicName ? { publicName: name } : {}),
         ...(kind === 'trabalho' && booking && !edit ? { bookingId: booking } : {}),
@@ -268,6 +270,15 @@ export function Composer(props: ComposerProps) {
                 : kind === 'divulgacao' ? 'Ex.: Faço instalação de ar-condicionado com garantia. Atendo a cidade toda, inclusive sábado.'
                 : 'Ex.: Procuro eletricista de confiança para trocar o quadro de luz ainda esta semana.'} />
           </div>
+
+          {kind === 'trabalho' && (
+            <div>
+              <label htmlFor="p-done" className="label">Quando foi feito (opcional)</label>
+              <input id="p-done" type="date" className="input" value={doneOn} max={new Date().toLocaleDateString('en-CA', { timeZone: 'America/Campo_Grande' })}
+                onChange={(e) => setDoneOn(e.target.value)} data-testid="p-done" />
+              <p className="hint">Aparece no seu portfólio.</p>
+            </div>
+          )}
 
           {kind === 'divulgacao' && (
             <div>

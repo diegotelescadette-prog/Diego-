@@ -23,6 +23,8 @@ const PostInput = z.object({
   bookingId: z.string().uuid().optional(),
   communityId: z.string().uuid().optional(),
   audience: z.enum(['publico', 'conexoes']).optional(),
+  /** Trabalho: quando foi feito (AAAA-MM-DD). */
+  doneOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
 export type PostInputT = z.infer<typeof PostInput>;
 
@@ -91,6 +93,7 @@ export async function createPost(raw: PostInputT & { token: string }): Promise<R
     author_id: user.id, kind: p.kind, body, service_id: p.serviceId, category_id: p.serviceId ? null : p.categoryId,
     neighborhood_id: p.neighborhoodId, price_label: p.kind === 'divulgacao' ? (p.price?.trim() || null) : null, client_token: token.data,
     ...(p.kind === 'trabalho' && p.bookingId ? { booking_id: p.bookingId } : {}),
+    ...(p.kind === 'trabalho' && p.doneOn ? { done_on: p.doneOn } : {}),
     ...(p.communityId ? { community_id: p.communityId } : { audience: p.audience ?? 'publico' }),
   }).select('id').single();
   if (error || !post) {
@@ -135,6 +138,7 @@ export async function updatePost(postId: string, raw: PostInputT): Promise<Resul
     body, service_id: p.serviceId, category_id: p.serviceId ? null : p.categoryId, neighborhood_id: p.neighborhoodId,
     price_label: cur.kind === 'divulgacao' ? (p.price?.trim() || null) : null,
     ...(p.audience ? { audience: p.audience } : {}),
+    ...(cur.kind === 'trabalho' && p.doneOn !== undefined ? { done_on: p.doneOn } : {}),
   }).eq('id', id.data).eq('author_id', user.id);
   if (error) return { message: friendly(error.code, error.message) };
 

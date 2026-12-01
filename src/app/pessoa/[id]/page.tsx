@@ -7,11 +7,12 @@ import { ConnectButtons } from '@/components/social/ConnectButtons';
 import { ExperienceSection, OpenToWork, hasExperience, hasSkills } from '@/components/profile/ProSections';
 import { SkillsBoard } from '@/components/profile/SkillsBoard';
 import { Recommendations } from '@/components/profile/Recommendations';
+import { Portfolio } from '@/components/profile/Portfolio';
 import { getPilotCity, getUser } from '@/lib/data';
 import { HighlightsBar } from '@/components/HighlightsBar';
 import { getHighlights } from '@/lib/stories';
 import { getPosts } from '@/lib/posts';
-import { getProfileRecommendations, getPublicPhoto, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
+import { getPortfolio, getProfileRecommendations, getPublicPhoto, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
 import { PRO_TAB_LABEL, type ProTab } from '@/lib/public-profile-shared';
 import { getMemberCard } from '@/lib/social';
 import { generalMessage } from '@/lib/whatsapp';
@@ -33,10 +34,11 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
   if (!card) notFound();
   const blocked = card.state === 'bloqueado';
   const none = <T,>(v: T) => Promise.resolve(v);
-  const [posts, city, highlights, pro, photo, skills, recs, relations] = await Promise.all([
+  const [posts, city, highlights, pro, photo, skills, recs, relations, portfolio] = await Promise.all([
     blocked ? none([]) : getPosts({ author: id, limit: 20 }), getPilotCity(),
     blocked ? none([]) : getHighlights(id), blocked ? none(null) : getPublicProfile(id), getPublicPhoto(id),
     blocked ? none([]) : getSkillEndorsements(id), blocked ? none([]) : getProfileRecommendations(id), blocked ? none([]) : getRecommendationRelations(id),
+    blocked ? none({ items: [], auto: true }) : getPortfolio(id, card.state === 'eu'),
   ]);
   const since = new Date(card.since).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Campo_Grande' });
   const mine = card.state === 'eu';
@@ -47,6 +49,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
     ...(hasExperience(pro) ? ['experiencia' as const] : []),
     ...(hasSkills(pro) ? ['habilidades' as const] : []),
     ...(recs.length || relations.length || mine ? ['recomendacoes' as const] : []),
+    ...(portfolio.items.length ? ['portfolio' as const] : []),
   ];
   const tab: ProTab = tabs.includes(sp.aba as ProTab) ? sp.aba as ProTab : tabs[0];
 
@@ -107,6 +110,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
               <SkillsBoard userId={card.id} canEndorse={card.state === 'conectados'}
                 skills={skills.length ? skills : pro.skills.map((x) => ({ skill: x, total: 0, mine: false, names: [] }))} />
             )}
+            {tab === 'portfolio' && <Portfolio items={portfolio.items} owner={mine} auto={portfolio.auto} />}
             {tab === 'recomendacoes' && <Recommendations userId={card.id} name={card.name} recs={recs} relations={relations} owner={mine} />}
           </>
         )}
