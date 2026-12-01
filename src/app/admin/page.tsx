@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { adminRecommendationAction } from '@/app/pessoa/actions';
+import { REC_REPORT_REASON } from '@/lib/public-profile-shared';
 import type { Metadata } from 'next';
 import { addSynonym, adminJobAction, createService, removeSynonym, resolveReport, resolveSuggestion, saveCpfSetting, toggleCategory, toggleService, toggleUrgent } from './actions';
 import { ConfirmStatus } from './ConfirmStatus';
@@ -679,8 +681,31 @@ async function Publicacoes({ sb }: { sb: SB }) {
     .eq('status', 'aberta').order('created_at', { ascending: false }).limit(100);
   type S = { kind: 'foto' | 'video'; path: string; caption: string; status: string; author_name: string | null };
   const storyUrls = await signPaths((storyReports ?? []).map((r) => (r.stories as unknown as S).path));
+  const { data: recReports } = await sb.rpc('admin_recommendation_reports');
+  type RR = { id: string; author_name: string; user_name: string; user_id: string; body: string; status: string; reports: number; reasons: string[] };
   return (
     <div className="space-y-6">
+      {((recReports ?? []) as RR[]).length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">Denúncias de recomendações</h2>
+          {((recReports ?? []) as RR[]).map((r) => (
+            <div key={r.id} className="card p-4" data-testid="denuncia-recomendacao">
+              <p className="font-bold">{r.reports} {Number(r.reports) === 1 ? 'denúncia' : 'denúncias'} · {r.reasons.map((x) => REC_REPORT_REASON[x] ?? x).join(', ')}{r.status === 'em_analise' ? ' · fora do ar até decidir' : ''}</p>
+              <p className="mt-1">De <strong>{r.author_name}</strong> para <Link className="underline" href={`/pessoa/${r.user_id}?aba=recomendacoes`}>{r.user_name}</Link></p>
+              <blockquote className="mt-2 rounded-xl bg-stone-50 p-3 text-stone-800">{cut(r.body)}</blockquote>
+              <form action={adminRecommendationAction} className="mt-3 space-y-2">
+                <input type="hidden" name="id" value={r.id} />
+                <label className="label" htmlFor={`rn-${r.id}`}>Motivo (aparece no histórico)</label>
+                <input id={`rn-${r.id}`} name="note" className="input" />
+                <div className="flex flex-wrap gap-2">
+                  <SubmitButton name="op" value="remover" className="btn-danger">Remover recomendação</SubmitButton>
+                  <SubmitButton name="op" value="manter" className="btn-outline">Improcedente, manter</SubmitButton>
+                </div>
+              </form>
+            </div>
+          ))}
+        </section>
+      )}
       {(storyReports ?? []).length > 0 && (
         <section className="space-y-3">
           <h2 className="text-lg font-bold">Denúncias de momentos</h2>

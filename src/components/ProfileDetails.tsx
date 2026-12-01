@@ -6,7 +6,7 @@ import { BADGES_DISCLAIMER, badgeTexts } from '@/lib/verification';
 import type { PublicProfile } from '@/lib/public-profile-shared';
 import { ExperienceSection, OpenToWork, SkillsSection, hasExperience, hasSkills } from './profile/ProSections';
 
-export type ProfileTab = 'trabalhos' | 'sobre' | 'publicacoes' | 'experiencia' | 'habilidades';
+export type ProfileTab = 'trabalhos' | 'sobre' | 'publicacoes' | 'experiencia' | 'habilidades' | 'recomendacoes';
 export interface ProfileStats { posts: number; useful: number; saved: number; followers?: number; clientReviews?: { total: number; media: number }; points?: number }
 
 const TABS: { key: ProfileTab; label: string }[] = [
@@ -15,6 +15,7 @@ const TABS: { key: ProfileTab; label: string }[] = [
   { key: 'publicacoes', label: 'Publicações' },
   { key: 'experiencia', label: 'Experiência' },
   { key: 'habilidades', label: 'Habilidades' },
+  { key: 'recomendacoes', label: 'Recomendações' },
 ];
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -23,15 +24,18 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  * Perfil no estilo rede profissional: capa, foto, título com os serviços, selos, números, ações e abas.
  * Sem `tabHref` (prévia do painel), mostra todas as seções em sequência.
  */
-export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, highlights, pro }: {
+export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, highlights, pro, skills, recommendations }: {
   p: ProfileView; actions?: React.ReactNode; stats?: ProfileStats; highlights?: React.ReactNode; pro?: PublicProfile | null;
+  /** Aba Habilidades com confirmações (no lugar da lista simples) e aba Recomendações. */
+  skills?: React.ReactNode; recommendations?: React.ReactNode;
   tab?: ProfileTab; tabHref?: (t: ProfileTab) => string; publications?: React.ReactNode;
 }) {
   const others = p.services.filter((s) => s.id !== p.main_service?.id);
   const badges = badgeTexts(p.badges);
   const headline = [p.main_service, ...others].filter(Boolean).slice(0, 3).map((s) => s!.name).join(' · ');
   const tabs = tabHref ? TABS.filter((t) => (t.key !== 'publicacoes' || publications)
-    && (t.key !== 'experiencia' || hasExperience(pro ?? null)) && (t.key !== 'habilidades' || hasSkills(pro ?? null))) : [];
+    && (t.key !== 'experiencia' || hasExperience(pro ?? null)) && (t.key !== 'habilidades' || hasSkills(pro ?? null))
+    && (t.key !== 'recomendacoes' || recommendations)) : [];
   const show = (t: ProfileTab) => !tabHref || tab === t;
 
   const works = (
@@ -129,7 +133,8 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, 
         {show('trabalhos') && works}
         {show('sobre') && about}
         {tabHref && tab === 'experiencia' && pro && hasExperience(pro) && <ExperienceSection pro={pro} />}
-        {tabHref && tab === 'habilidades' && pro && hasSkills(pro) && <SkillsSection pro={pro} />}
+        {tabHref && tab === 'habilidades' && pro && hasSkills(pro) && (skills ?? <SkillsSection pro={pro} />)}
+        {tabHref && tab === 'recomendacoes' && recommendations}
         {tabHref && tab === 'publicacoes' && publications && <div className="bg-paper p-3 sm:p-4" data-testid="profile-posts">{publications}</div>}
       </div>
     </article>

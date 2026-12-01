@@ -50,3 +50,64 @@ export async function startConversation(form: FormData) {
     : socialError(error?.message));
   redirect(`/mensagens/${data}`);
 }
+
+// ------------------------------------------------------------ V5, Fase 3: habilidades e recomendações
+export type RecResult = { ok: boolean; message?: string };
+const msgOf = (e: { message: string; code?: string } | null, fallback: string) =>
+  !e ? undefined : (e.code === '23514' || e.code === '54000' || e.code === '42501') && !/not_allowed/.test(e.message) ? e.message : fallback;
+
+function revalidateProfile(user: string) {
+  revalidatePath(`/pessoa/${user}`);
+  revalidatePath('/p/[slug]', 'page');
+}
+
+/** Confirma (ou desfaz) uma habilidade de uma conexão. */
+export async function endorseSkill(user: string, skill: string, on: boolean): Promise<RecResult> {
+  if (!Id.safeParse(user).success || !skill || skill.length > 40) return { ok: false };
+  const { error } = await (await createClient()).rpc('endorse_skill', { p_user: user, p_skill: skill, p_on: on });
+  if (error) return { ok: false, message: msgOf(error, 'Não foi possível confirmar agora.') ?? 'Não foi possível confirmar agora.' };
+  revalidateProfile(user);
+  return { ok: true };
+}
+
+/** Escreve ou edita a própria recomendação para uma pessoa. */
+export async function writeRecommendation(_: RecResult | undefined, form: FormData): Promise<RecResult> {
+  const user = String(form.get('pessoa') ?? '');
+  if (!Id.safeParse(user).success) return { ok: false, message: 'Pessoa inválida.' };
+  const relation = String(form.get('relacao') ?? '');
+  const body = String(form.get('texto') ?? '').trim();
+  if (body.length < 20) return { ok: false, message: 'Escreva pelo menos 20 letras: conte como foi o trabalho ou a convivência.' };
+  const { error } = await (await createClient()).rpc('write_recommendation', { p_user: user, p_relation: relation, p_body: body });
+  if (error) return { ok: false, message: msgOf(error, 'Não foi possível salvar agora.') ?? 'Não foi possível salvar agora.' };
+  revalidateProfile(user);
+  return { ok: true, message: 'Recomendação publicada. Obrigado por ajudar quem trabalha bem.' };
+}
+
+export async function deleteMyRecommendation(user: string): Promise<RecResult> {
+  if (!Id.safeParse(user).success) return { ok: false };
+  const { error } = await (await createClient()).rpc('delete_my_recommendation', { p_user: user });
+  revalidateProfile(user);
+  return { ok: !error };
+}
+
+export async function setRecommendationHidden(id: string, hidden: boolean, user: string): Promise<RecResult> {
+  if (!Id.safeParse(id).success) return { ok: false };
+  const { error } = await (await createClient()).rpc('set_recommendation_hidden', { p_id: id, p_hidden: hidden });
+  revalidateProfile(user);
+  return { ok: !error };
+}
+
+export async function reportRecommendation(id: string, reason: string): Promise<RecResult> {
+  if (!Id.safeParse(id).success) return { ok: false };
+  const { error } = await (await createClient()).rpc('report_recommendation', { p_id: id, p_reason: reason });
+  return error ? { ok: false, message: 'Não foi possível enviar a denúncia.' } : { ok: true, message: 'Denúncia enviada. A equipe vai analisar, e quem denuncia não é identificado.' };
+}
+
+/** Equipe: manter ou remover uma recomendação denunciada. */
+export async function adminRecommendationAction(form: FormData) {
+  const id = String(form.get('id') ?? '');
+  const op = String(form.get('op') ?? '');
+  if (!Id.safeParse(id).success || !['remover', 'manter'].includes(op)) return;
+  await (await createClient()).rpc('admin_recommendation_action', { p_id: id, p_op: op, p_note: String(form.get('note') ?? '') });
+  revalidatePath('/admin');
+}

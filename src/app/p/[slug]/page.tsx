@@ -22,7 +22,9 @@ import { getHighlights } from '@/lib/stories';
 import { STATUS_LABEL } from '@/lib/types';
 import { getRecommendations } from '@/lib/recommendations';
 import { RecommendBlock } from '@/components/recommendations/RecommendBlock';
-import { getPublicProfile } from '@/lib/public-profile';
+import { getProfileRecommendations, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
+import { SkillsBoard } from '@/components/profile/SkillsBoard';
+import { Recommendations } from '@/components/profile/Recommendations';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,7 +72,10 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   const rec = user && p.status === 'published' ? await getRecommendations(p.id) : null;
   const posts = p.status === 'published' ? await getPosts({ author: p.id, limit: 20 }) : [];
   const highlights = user && (p.status === 'published' || isOwner) ? await getHighlights(p.id) : [];
-  const pro = user && (p.status === 'published' || isOwner) ? await getPublicProfile(p.id) : null;
+  const visible = !!user && (p.status === 'published' || isOwner);
+  const [pro, endorsements, recs, relations] = visible
+    ? await Promise.all([getPublicProfile(p.id), getSkillEndorsements(p.id), getProfileRecommendations(p.id), isOwner ? Promise.resolve([]) : getRecommendationRelations(p.id)])
+    : [null, [], [], []] as const;
   // Número de pessoas que salvaram: só a contagem, lida pelo servidor (a lista de favoritos é privada).
   const saved = p.status === 'published'
     ? (await createAdminClient().from('favorites').select('provider_id', { count: 'exact', head: true }).eq('provider_id', p.id)).count ?? 0
@@ -82,7 +87,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
     points: pts, posts: posts.length, useful: posts.reduce((n, po) => n + po.reactions, 0), saved, followers: Number(followers ?? 0),
     clientReviews: clientReviews && clientReviews.total > 0 ? { total: Number(clientReviews.total), media: Number(clientReviews.media) } : undefined,
   };
-  const tabs: ProfileTab[] = ['trabalhos', 'sobre', 'publicacoes', 'experiencia', 'habilidades'];
+  const tabs: ProfileTab[] = ['trabalhos', 'sobre', 'publicacoes', 'experiencia', 'habilidades', 'recomendacoes'];
   const tab: ProfileTab = tabs.includes(sp.aba as ProfileTab) ? sp.aba as ProfileTab
     : p.work_photos.length ? 'trabalhos' : posts.length ? 'publicacoes' : 'sobre';
   const tabHref = (t: ProfileTab) => {
@@ -139,7 +144,11 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
       {isOwner && p.status === 'published' && (
         <p className="rounded-xl bg-brand-50 p-3 text-brand-900">É assim que os clientes veem seu perfil. <Link className="underline" href="/painel">Voltar ao painel</Link></p>
       )}
-      <ProfileDetails p={p} pro={pro} highlights={highlights.length ? <HighlightsBar ownerId={p.id} highlights={highlights} /> : null} actions={actions} stats={p.status === 'published' ? stats : undefined} tab={tab} tabHref={tabHref}
+      <ProfileDetails p={p} pro={pro}
+        skills={pro && endorsements.length ? <SkillsBoard userId={p.id} skills={[...endorsements]} canEndorse={card?.state === 'conectados'} /> : undefined}
+        recommendations={visible && (recs.length || relations.length || isOwner)
+          ? <Recommendations userId={p.id} name={p.display_name ?? 'este profissional'} recs={[...recs]} relations={[...relations]} owner={isOwner} /> : undefined}
+        highlights={highlights.length ? <HighlightsBar ownerId={p.id} highlights={highlights} /> : null} actions={actions} stats={p.status === 'published' ? stats : undefined} tab={tab} tabHref={tabHref}
         publications={posts.length > 0 ? (
           <div className="space-y-4">
             <h2 className="sr-only">Publicações</h2>

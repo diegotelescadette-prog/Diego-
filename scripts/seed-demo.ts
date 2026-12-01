@@ -304,6 +304,10 @@ async function main() {
   const { data: all } = await sb.auth.admin.listUsers({ perPage: 1000 });
   const idOf = (local: string) => all.users.find((u) => u.email === email(local))!.id;
   await must(sb.from('connections').insert({ requester_id: candidata.id, addressee_id: idOf('contratante'), status: 'aceita', answered_at: new Date().toISOString() }), 'conexão da Joana');
+  // V5, Fase 3: a conexão confirma uma habilidade e escreve uma recomendação para a Joana.
+  await must(sb.from('skill_endorsements').insert({ endorser_id: idOf('contratante'), user_id: candidata.id, skill: 'Atendimento ao público' }), 'habilidade confirmada');
+  await must(sb.from('member_recommendations').insert({ author_id: idOf('contratante'), user_id: candidata.id, relation: 'colega',
+    body: 'Recomendação de demonstração: trabalhamos juntas na recepção, sempre pontual e atenciosa com todo mundo.' }), 'recomendação da Joana');
   // Joana também conhece a Bia (lojista): com duas conexões ela pode criar um grupo.
   await must(sb.from('connections').insert({ requester_id: idOf('lojista'), addressee_id: candidata.id, status: 'aceita', answered_at: new Date().toISOString() }), 'conexão Bia e Joana');
   await must(sb.from('recommendations').insert([

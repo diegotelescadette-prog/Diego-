@@ -50,3 +50,13 @@ export function toPublicProfile(raw: Record<string, unknown> | null, url: (p: st
     certifications: arr<ProCertification>(raw.certifications), skills: arr<string>(raw.skills),
   };
 }
+
+export type RecRelation = 'cliente' | 'colega' | 'conexao';
+export const REC_RELATION: Record<RecRelation, string> = { cliente: 'Foi cliente', colega: 'Trabalhou junto', conexao: 'Conhece pessoalmente' };
+export const REC_REPORT_REASON: Record<string, string> = { falsa: 'Parece falsa', ofensiva: 'Ofensiva', spam: 'Propaganda ou spam', outro: 'Outro motivo' };
+export const REC_LIMITS = { min: 20, max: 600 } as const;
+export interface SkillEndorsement { skill: string; total: number; mine: boolean; names: string[] }
+export interface ProfileRecommendation {
+  id: string; authorId: string; authorName: string; authorPhoto: string | null; relation: RecRelation; body: string;
+  status: 'visivel' | 'oculta' | 'em_analise' | 'removida'; createdAt: string; network: boolean; mine: boolean;
+}

@@ -4,12 +4,14 @@ import { notFound, redirect } from 'next/navigation';
 import { Avatar } from '@/components/Avatar';
 import { PostCard } from '@/components/PostCard';
 import { ConnectButtons } from '@/components/social/ConnectButtons';
-import { ExperienceSection, OpenToWork, SkillsSection, hasExperience, hasSkills } from '@/components/profile/ProSections';
+import { ExperienceSection, OpenToWork, hasExperience, hasSkills } from '@/components/profile/ProSections';
+import { SkillsBoard } from '@/components/profile/SkillsBoard';
+import { Recommendations } from '@/components/profile/Recommendations';
 import { getPilotCity, getUser } from '@/lib/data';
 import { HighlightsBar } from '@/components/HighlightsBar';
 import { getHighlights } from '@/lib/stories';
 import { getPosts } from '@/lib/posts';
-import { getPublicPhoto, getPublicProfile } from '@/lib/public-profile';
+import { getProfileRecommendations, getPublicPhoto, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
 import { PRO_TAB_LABEL, type ProTab } from '@/lib/public-profile-shared';
 import { getMemberCard } from '@/lib/social';
 import { generalMessage } from '@/lib/whatsapp';
@@ -30,9 +32,11 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
   const card = await getMemberCard(id);
   if (!card) notFound();
   const blocked = card.state === 'bloqueado';
-  const [posts, city, highlights, pro, photo] = await Promise.all([
-    blocked ? Promise.resolve([]) : getPosts({ author: id, limit: 20 }), getPilotCity(),
-    blocked ? Promise.resolve([]) : getHighlights(id), blocked ? Promise.resolve(null) : getPublicProfile(id), getPublicPhoto(id),
+  const none = <T,>(v: T) => Promise.resolve(v);
+  const [posts, city, highlights, pro, photo, skills, recs, relations] = await Promise.all([
+    blocked ? none([]) : getPosts({ author: id, limit: 20 }), getPilotCity(),
+    blocked ? none([]) : getHighlights(id), blocked ? none(null) : getPublicProfile(id), getPublicPhoto(id),
+    blocked ? none([]) : getSkillEndorsements(id), blocked ? none([]) : getProfileRecommendations(id), blocked ? none([]) : getRecommendationRelations(id),
   ]);
   const since = new Date(card.since).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Campo_Grande' });
   const mine = card.state === 'eu';
@@ -42,6 +46,7 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
     'sobre',
     ...(hasExperience(pro) ? ['experiencia' as const] : []),
     ...(hasSkills(pro) ? ['habilidades' as const] : []),
+    ...(recs.length || relations.length || mine ? ['recomendacoes' as const] : []),
   ];
   const tab: ProTab = tabs.includes(sp.aba as ProTab) ? sp.aba as ProTab : tabs[0];
 
@@ -98,7 +103,11 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
               </section>
             )}
             {tab === 'experiencia' && pro && <ExperienceSection pro={pro} />}
-            {tab === 'habilidades' && pro && <SkillsSection pro={pro} />}
+            {tab === 'habilidades' && pro && (
+              <SkillsBoard userId={card.id} canEndorse={card.state === 'conectados'}
+                skills={skills.length ? skills : pro.skills.map((x) => ({ skill: x, total: 0, mine: false, names: [] }))} />
+            )}
+            {tab === 'recomendacoes' && <Recommendations userId={card.id} name={card.name} recs={recs} relations={relations} owner={mine} />}
           </>
         )}
       </article>
