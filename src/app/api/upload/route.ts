@@ -22,14 +22,14 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const file = form?.get('file');
   const k = form?.get('kind');
-  const kind = k === 'work' ? 'work' : k === 'post' ? 'post' : k === 'product' ? 'product' : k === 'member' ? 'member' : 'profile';
+  const kind = k === 'work' ? 'work' : k === 'post' ? 'post' : k === 'product' ? 'product' : k === 'member' ? 'member' : k === 'cover' ? 'cover' : 'profile';
   if (!(file instanceof File)) return NextResponse.json({ error: 'Selecione uma imagem' }, { status: 400 });
   if (file.size > MAX_INPUT) return NextResponse.json({ error: 'A imagem deve ter até 8 MB' }, { status: 413 });
 
   // Fotos de produtos e da logo da loja: qualquer conta (o anúncio confere a loja e a pasta do dono).
   // Fotos da comunidade: qualquer conta (pedidos de indicação também levam fotos). A publicação valida o tipo e a autoria.
   const { data: profile } = await supabase.from('provider_profiles').select('id, photo_path, status').eq('id', user.id).maybeSingle();
-  if (!profile && kind !== 'post' && kind !== 'product' && kind !== 'member') return NextResponse.json({ error: 'Perfil não encontrado' }, { status: 404 });
+  if (!profile && kind !== 'post' && kind !== 'product' && kind !== 'member' && kind !== 'cover') return NextResponse.json({ error: 'Perfil não encontrado' }, { status: 404 });
   if (kind === 'work') {
     const { count } = await supabase.from('provider_work_photos').select('id', { count: 'exact', head: true }).eq('provider_id', user.id);
     if ((count ?? 0) >= MAX_WORK_PHOTOS) return NextResponse.json({ error: `Limite de ${MAX_WORK_PHOTOS} fotos de trabalhos` }, { status: 400 });
@@ -48,8 +48,11 @@ export async function POST(req: Request) {
     const square = kind === 'profile' || kind === 'member';
     const size = square ? 480 : 1440;
     // .rotate() aplica a orientação; sem .withMetadata() o sharp descarta EXIF (inclui GPS).
-    out = await sharp(input).rotate().resize({ width: size, height: size, fit: square ? 'cover' : 'inside', withoutEnlargement: !square })
-      .webp({ quality: 76 }).toBuffer();
+    out = kind === 'cover'
+      // Capa do perfil: faixa larga 3:1, cortada no centro.
+      ? await sharp(input).rotate().resize({ width: 1500, height: 500, fit: 'cover' }).webp({ quality: 74 }).toBuffer()
+      : await sharp(input).rotate().resize({ width: size, height: size, fit: square ? 'cover' : 'inside', withoutEnlargement: !square })
+        .webp({ quality: 76 }).toBuffer();
   } catch {
     return NextResponse.json({ error: 'Arquivo de imagem inválido' }, { status: 415 });
   }
@@ -71,6 +74,16 @@ export async function POST(req: Request) {
     const { error } = await supabase.from('member_names').update({ photo_path: path }).eq('user_id', user.id);
     if (error) { await supabase.storage.from(bucket).remove([path]); return NextResponse.json({ error: 'Falha ao salvar a foto' }, { status: 500 }); }
     if (nm.photo_path) await supabase.storage.from(bucket).remove([nm.photo_path]);
+    return NextResponse.json({ path, url: photoUrl(path) });
+  }
+  // Capa do perfil profissional (V5, Fase 3): qualquer conta.
+  if (kind === 'cover') {
+    const { data: cur } = await supabase.from('public_profiles').select('cover_path').eq('user_id', user.id).maybeSingle();
+    const { error } = cur
+      ? await supabase.from('public_profiles').update({ cover_path: path }).eq('user_id', user.id)
+      : await supabase.from('public_profiles').insert({ user_id: user.id, cover_path: path });
+    if (error) { await supabase.storage.from(bucket).remove([path]); return NextResponse.json({ error: 'Falha ao salvar a capa' }, { status: 500 }); }
+    if (cur?.cover_path) await supabase.storage.from(bucket).remove([cur.cover_path]);
     return NextResponse.json({ path, url: photoUrl(path) });
   }
   if (kind === 'profile' && profile) {

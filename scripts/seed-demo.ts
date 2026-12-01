@@ -292,7 +292,13 @@ async function main() {
     education: [{ course: 'Ensino médio', school: 'Escola Estadual Exemplo (demo)', end: '2021', status: 'completo' }],
     skills: ['Pacote Office', 'Atendimento ao público', 'Organização'],
     references_list: [],
+    certifications: [{ name: 'Informática básica (demo)', issuer: 'Curso Exemplo (demo)', year: '2022' }],
   }), 'currículo no app');
+  // Perfil profissional (V5, Fase 3): a Joana mostra experiência e habilidades e está aberta a trabalho.
+  await must(sb.from('public_profiles').insert({
+    user_id: candidata.id, headline: 'Recepcionista e auxiliar administrativa', about: 'Perfil de demonstração. Atendo bem, organizo agenda e caixa.',
+    open_to_work: true, work_roles: ['Auxiliar administrativo', 'Recepcionista'], show_experience: true, show_education: true, show_skills: true,
+  }), 'perfil profissional da Joana');
   // Indicações da rede: a Joana (candidata) indica dois profissionais e está conectada com a conta "contratante",
   // que vê "Indicados pela sua rede" na Início.
   const { data: all } = await sb.auth.admin.listUsers({ perPage: 1000 });

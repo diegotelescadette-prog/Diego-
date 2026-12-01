@@ -1,11 +1,12 @@
 import 'server-only';
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
-import { EDUCATION_STATUS, periodLabel, type Education, type Experience, type Reference } from '@/lib/resume';
+import { EDUCATION_STATUS, periodLabel, type Certification, type Education, type Experience, type Reference } from '@/lib/resume';
 import { formatPhone } from '@/lib/validation';
 
 export interface ResumePdfInput {
   full_name: string; headline?: string | null; summary?: string | null; email?: string | null; phone?: string | null; neighborhood?: string | null;
   experiences: Experience[]; education: Education[]; skills: string[]; references: Reference[]; photo?: Uint8Array | null;
+  certifications?: Certification[];
 }
 
 // As fontes padrão do PDF usam WinAnsi (português completo); o resto vira "?".
@@ -86,6 +87,10 @@ export async function resumePdf(r: ResumePdfInput, footer: string): Promise<Uint
       write([e.school, EDUCATION_STATUS[e.status], e.end].filter(Boolean).join(' • '), { color: MUTED, size: 9.5 });
       y -= 6;
     }
+  }
+  if (r.certifications?.length) {
+    heading('Certificações');
+    for (const c of r.certifications) write([c.name, c.issuer, c.year].filter(Boolean).join(' • '));
   }
   if (r.skills.length) { heading('Habilidades'); write(r.skills.join('  •  ')); }
   if (r.references.length) {

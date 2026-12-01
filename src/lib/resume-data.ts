@@ -16,7 +16,7 @@ export async function getMyResume(userId: string, email: string | null | undefin
     data: {
       full_name: r.full_name, headline: r.headline ?? '', summary: r.summary ?? '', email: r.email ?? '', phone: r.phone ?? '',
       neighborhood_id: r.neighborhood_id, photo_path: r.photo_path, experiences: r.experiences ?? [], education: r.education ?? [],
-      skills: r.skills ?? [], references_list: r.references_list ?? [],
+      skills: r.skills ?? [], references_list: r.references_list ?? [], certifications: r.certifications ?? [],
     },
   };
 }
