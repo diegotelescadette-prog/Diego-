@@ -27,7 +27,7 @@ test('organizador verificado cria, a equipe aprova, a pessoa se inscreve e o QR 
   await form.getByLabel('Bairro').selectOption({ label: 'Centro' });
   await form.getByLabel('Vagas').fill('25');
   await form.getByTestId('event-submit').click();
-  await expect(page.getByTestId('event-msg')).toContainText('A equipe do Próximo confere');
+  await expect(page.getByTestId('event-msg')).toContainText('A equipe do Ágape confere');
   await expect(page.getByTestId('event-status')).toHaveText('Aguardando a equipe aprovar');
   const id = new URL(page.url()).pathname.split('/').pop()!;
 

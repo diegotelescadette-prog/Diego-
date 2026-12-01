@@ -57,8 +57,8 @@ export function buildIcs(e: { uid: string; title: string; start: string; end: st
     return out.join('\r\n');
   };
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Proximo//Encontros//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'BEGIN:VEVENT', `UID:${e.uid}@proximo`, `DTSTAMP:${icsDate((e.now ?? new Date()).toISOString())}`,
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Agape//Encontros//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', `UID:${e.uid}@agape`, `DTSTAMP:${icsDate((e.now ?? new Date()).toISOString())}`,
     `DTSTART:${icsDate(e.start)}`, `DTEND:${icsDate(e.end)}`, `SUMMARY:${icsText(e.title)}`,
     ...(e.location ? [`LOCATION:${icsText(e.location)}`] : []),
     ...(e.description ? [`DESCRIPTION:${icsText(e.description)}`] : []),
@@ -72,11 +72,11 @@ export function buildIcs(e: { uid: string; title: string; start: string; end: st
 
 /** Texto que vai para a pessoa de confiança (WhatsApp ou copiar). */
 export function shareText(p: { title: string; when: string; place: string; other: string; link: string }): string {
-  return `Vou a um encontro marcado pelo Próximo e quero que você saiba onde estou.\n${p.title}\nQuando: ${p.when}\nOnde: ${p.place}\nCom: ${p.other}\nAcompanhe por aqui (mostra quando eu chegar e sair): ${p.link}`;
+  return `Vou a um encontro marcado pelo Ágape e quero que você saiba onde estou.\n${p.title}\nQuando: ${p.when}\nOnde: ${p.place}\nCom: ${p.other}\nAcompanhe por aqui (mostra quando eu chegar e sair): ${p.link}`;
 }
 
 const ERR: Record<string, string> = {
-  not_allowed: 'Você só pode marcar encontro com quem já conversa com você no Próximo.',
+  not_allowed: 'Você só pode marcar encontro com quem já conversa com você no Ágape.',
   invalid_kind: 'Escolha o tipo do encontro.',
   invalid_title: 'Dê um nome ao encontro (de 3 a 120 letras).',
   invalid_time: 'Escolha um horário a partir de 30 minutos daqui e até 90 dias.',
@@ -88,7 +88,7 @@ const ERR: Record<string, string> = {
   use_interview: 'Entrevistas são remarcadas pela página da vaga.',
   too_many_reschedules: 'Este encontro já foi remarcado muitas vezes. Cancele e marque outro.',
   rate_limited: 'Muitas tentativas em pouco tempo. Espere um pouco e tente de novo.',
-  blocked_word: 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Próximo.',
+  blocked_word: 'Quer reescrever com mais carinho? Algumas palavras não são aceitas no Ágape.',
   too_long: 'Texto muito longo.',
 };
 export function meetingError(m: string | undefined): string {

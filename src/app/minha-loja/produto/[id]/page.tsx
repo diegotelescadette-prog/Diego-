@@ -59,7 +59,7 @@ export default async function MeuProduto({ params, searchParams }: { params: Pro
                   </form>
                 )}
                 {b.status === 'aceito' && (contacts.get(b.buyer_id)
-                  ? <a href={waLink(contacts.get(b.buyer_id)!, `Oi, ${b.buyer_name}! Aqui é da loja, sobre "${p.title}" no Próximo.`)} target="_blank" rel="noopener noreferrer" className="btn-outline min-h-11 px-4" data-testid="buyer-whatsapp">WhatsApp</a>
+                  ? <a href={waLink(contacts.get(b.buyer_id)!, `Oi, ${b.buyer_name}! Aqui é da loja, sobre "${p.title}" no Ágape.`)} target="_blank" rel="noopener noreferrer" className="btn-outline min-h-11 px-4" data-testid="buyer-whatsapp">WhatsApp</a>
                   : <span className="text-sm text-stone-600">Sem WhatsApp cadastrado</span>)}
               </li>
             ))}

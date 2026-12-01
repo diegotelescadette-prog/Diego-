@@ -152,7 +152,7 @@ export async function shareProduct(form: FormData) {
   const price = prod.price_cents === null ? 'preço a combinar' : `R$ ${(prod.price_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: prod.price_cents % 100 ? 2 : 0 })}`;
   const { data: post, error } = await supabase.from('posts').insert({
     author_id: user.id, kind: 'dia_a_dia', product_id: id, client_token: crypto.randomUUID(), neighborhood_id: prod.shops.neighborhood_id,
-    body: `Novidade na loja ${prod.shops.name}: ${prod.title}, ${price}. Veja no Comércio do Próximo.`,
+    body: `Novidade na loja ${prod.shops.name}: ${prod.title}, ${price}. Veja no Comércio do Ágape.`,
   }).select('id').single();
   if (error || !post) redirect(`/minha-loja/produto/${id}?erro=${encodeURIComponent('Não deu para publicar na comunidade agora. Tente de novo.')}`);
   revalidatePath('/comunidade');

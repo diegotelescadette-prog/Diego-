@@ -14,7 +14,7 @@ test('a loja publica uma novidade: aparece com o nome da loja, no Seguindo de qu
   await page.getByTestId('shop-post').click();
   await expect(page.getByTestId('composer-shop')).toContainText('Doces da Bia (demo)');
   await expect(page.getByTestId('composer-audience')).toHaveCount(0);
-  await page.locator('#post-body').fill('Brigadeiro gourmet de pistache chegou! Encomendas pelo Próximo.');
+  await page.locator('#post-body').fill('Brigadeiro gourmet de pistache chegou! Encomendas pelo Ágape.');
   await page.getByRole('button', { name: 'Publicar' }).click();
   await expect(page).toHaveURL(/\/comunidade\/[0-9a-f-]+\?nova=1$/);
   await expect(page.getByTestId('post').getByTestId('post-shop')).toHaveText('Doces da Bia (demo)');

@@ -2,7 +2,7 @@
 export const POINT_RULES: { rule: string; label: string; value: string }[] = [
   { rule: 'publicacoes', label: 'Publicação mostrando um trabalho (com foto ou vídeo)', value: '10 pontos, até 2 por dia' },
   { rule: 'cliente_confirmou', label: 'Cliente marcado confirma o trabalho', value: '30 pontos, mais 10 com nota 5' },
-  { rule: 'pedidos', label: 'Pedido concluído pelo Próximo', value: '20 pontos' },
+  { rule: 'pedidos', label: 'Pedido concluído pelo Ágape', value: '20 pontos' },
   { rule: 'avaliacoes', label: 'Avaliação de pedido com nota 4 ou 5', value: '10 pontos' },
   { rule: 'indicacoes', label: 'Indicação recebida', value: '15 pontos' },
   { rule: 'reacoes', label: 'Reação de outra pessoa nas suas publicações de trabalho', value: '1 ponto, até 10 por publicação' },

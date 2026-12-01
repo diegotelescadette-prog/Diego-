@@ -85,7 +85,7 @@ export default async function Produto({ params, searchParams }: { params: Promis
             <div className="card space-y-2 p-4" data-testid="seller-contact">
               <p className="font-semibold">A loja aceitou o seu interesse.</p>
               {seller.seller_phone
-                ? <a href={waLink(seller.seller_phone, `Oi! Vi "${p.title}" no Comércio do Próximo e tenho interesse.`)} target="_blank" rel="noopener noreferrer" className="btn-primary min-h-12 w-full px-4">Falar com {seller.seller_name} no WhatsApp</a>
+                ? <a href={waLink(seller.seller_phone, `Oi! Vi "${p.title}" no Comércio do Ágape e tenho interesse.`)} target="_blank" rel="noopener noreferrer" className="btn-primary min-h-12 w-full px-4">Falar com {seller.seller_name} no WhatsApp</a>
                 : <p>A loja ainda não tem WhatsApp cadastrado.</p>}
             </div>
           ) : interest ? (

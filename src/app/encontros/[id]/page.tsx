@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: 'Encontro' };
 export const dynamic = 'force-dynamic';
 
 const PLACE_NOTE = {
-  comercial: 'Endereço comercial conferido pela equipe do Próximo.',
-  publico: 'Local público sugerido pelo Próximo.',
+  comercial: 'Endereço comercial conferido pela equipe do Ágape.',
+  publico: 'Local público sugerido pelo Ágape.',
   combinado: 'Endereço combinado entre vocês. Se for o primeiro encontro, prefira um local público.',
 } as const;
 
@@ -132,7 +132,7 @@ export default async function Encontro({ params, searchParams }: { params: Promi
                 ? <button name="op" value="esconder" className="btn-ghost min-h-11 px-3">Esconder o meu telefone</button>
                 : <button name="op" value="telefone" className="btn-outline min-h-11 px-4" data-testid="phone-share">Mostrar o meu telefone para {m.other.name}</button>}
             </form>
-            <p className="text-sm text-stone-600">A conversa pelo Próximo fica registrada. Nunca pague adiantado para quem você não conhece.</p>
+            <p className="text-sm text-stone-600">A conversa pelo Ágape fica registrada. Nunca pague adiantado para quem você não conhece.</p>
           </div>
         </section>
       )}
@@ -180,10 +180,10 @@ export default async function Encontro({ params, searchParams }: { params: Promi
             <a href="tel:180" className="btn-outline min-h-12 flex-col px-2">180<small>Mulher</small></a>
           </div>
           {m.help_open
-            ? <p className="text-sm text-stone-700" data-testid="help-sent">A equipe do Próximo já recebeu o seu pedido de ajuda.</p>
+            ? <p className="text-sm text-stone-700" data-testid="help-sent">A equipe do Ágape já recebeu o seu pedido de ajuda.</p>
             : (
               <form action={helpAction} className="space-y-2">{hidden}
-                <label htmlFor="h-nota" className="label">Avisar a equipe do Próximo</label>
+                <label htmlFor="h-nota" className="label">Avisar a equipe do Ágape</label>
                 <textarea id="h-nota" name="nota" rows={2} maxLength={500} className="input" placeholder="O que está acontecendo? (opcional)" />
                 <button className="btn-outline min-h-11 w-full px-4" data-testid="help-send">Avisar a equipe</button>
               </form>

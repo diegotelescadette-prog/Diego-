@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 import sharp from 'sharp';
 import { admin, demoEmail, enter, expect, login, reseed } from './helpers';
 
-// Fase 3 (parte 1): reações, seguir prestador, fim do feed e "Feito pelo Próximo".
+// Fase 3 (parte 1): reações, seguir prestador, fim do feed e "Feito pelo Ágape".
 test.describe.configure({ mode: 'serial' });
 test.beforeEach(async () => { await reseed(); });
 test.afterAll(async () => { await reseed(); });
@@ -46,7 +46,7 @@ test('seguir: botão no perfil, contagem e aba Seguindo', async ({ page }) => {
   await expect(page.getByTestId('post')).toContainText('Elétrica Pantanal (demo)');
 });
 
-test('Feito pelo Próximo: do pedido concluído ao post com selo e nota', async ({ page }) => {
+test('Feito pelo Ágape: do pedido concluído ao post com selo e nota', async ({ page }) => {
   const { data: carlos } = await admin.from('provider_profiles').select('id, city_id').eq('slug', 'carlos-demo').single();
   const { data: cli } = await admin.auth.admin.listUsers();
   const client = cli.users.find((u) => u.email === demoEmail('cliente'))!.id;
@@ -64,15 +64,15 @@ test('Feito pelo Próximo: do pedido concluído ao post com selo e nota', async 
   await page.goto('/painel/pedidos');
   await page.getByTestId('show-work').first().click();
   await expect(page).toHaveURL(/pedido=/);
-  await expect(page.getByLabel('Foi um pedido feito pelo Próximo?')).not.toHaveValue('');
+  await expect(page.getByLabel('Foi um pedido feito pelo Ágape?')).not.toHaveValue('');
   await page.getByTestId('post-photos').setInputFiles([{ name: 'obra.png', mimeType: 'image/png',
     buffer: await sharp({ create: { width: 300, height: 200, channels: 3, background: '#4f3cf0' } }).png().toBuffer() }]);
   await expect(page.getByTestId('picked')).toHaveCount(1);
   await page.getByRole('button', { name: 'Publicar' }).click();
   await expect(page).toHaveURL(/\/comunidade\/[0-9a-f-]{36}/);
-  await expect(page.getByTestId('proof')).toHaveText('Feito pelo Próximo · nota 5');
+  await expect(page.getByTestId('proof')).toHaveText('Feito pelo Ágape · nota 5');
   await page.goto('/painel/pedidos');
-  await expect(page.getByText('Já está no feed com o selo Feito pelo Próximo')).toBeVisible();
+  await expect(page.getByText('Já está no feed com o selo Feito pelo Ágape')).toBeVisible();
 });
 
 const photo = () => sharp({ create: { width: 400, height: 600, channels: 3, background: '#ff6b4a' } }).png().toBuffer();

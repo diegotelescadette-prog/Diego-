@@ -21,12 +21,12 @@ export default async function NovoEncontro({ searchParams }: { searchParams: Pro
     <div className="mx-auto max-w-2xl space-y-4">
       <Link href="/agenda" className="text-sm font-semibold text-brand-700 underline">Minha agenda</Link>
       <h1 className="text-3xl text-stone-900">Marcar encontro</h1>
-      {sp.com && !fixed && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900" data-testid="meeting-error">Você só pode marcar encontro com quem já conversa com você no Próximo.</p>}
+      {sp.com && !fixed && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900" data-testid="meeting-error">Você só pode marcar encontro com quem já conversa com você no Ágape.</p>}
       {fixed || people.length ? (
         <MeetingForm people={people} fixed={fixed} places={places} today={localDate(new Date().toISOString())} />
       ) : (
         <div className="card space-y-3 p-5" data-testid="meeting-no-people">
-          <p className="text-stone-700">Para marcar um encontro, primeiro se conecte com a pessoa ou converse com ela pelo Próximo.</p>
+          <p className="text-stone-700">Para marcar um encontro, primeiro se conecte com a pessoa ou converse com ela pelo Ágape.</p>
           <Link href="/conexoes" className="btn-outline min-h-11 px-4">Minhas conexões</Link>
         </div>
       )}

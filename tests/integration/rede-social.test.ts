@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { admin, anon, signIn, viewer } from './helpers.ts';
 
-// Fase 3 (parte 1): reações com tipo, "Feito pelo Próximo" e seguir prestadores.
+// Fase 3 (parte 1): reações com tipo, "Feito pelo Ágape" e seguir prestadores.
 const reseed = () => execSync('npm run -s seed:demo', { stdio: 'ignore' });
 before(reseed);
 after(reseed);
@@ -36,7 +36,7 @@ test('reações: o "Útil" antigo vira Valeu; trocar o tipo mantém uma reação
   assert.equal((await feed(await viewer(), { p_post: pant.id }))[0].my_reaction, null);
 });
 
-test('Feito pelo Próximo: só pedido concluído do próprio prestador; mostra a nota; vínculo não muda depois', async () => {
+test('Feito pelo Ágape: só pedido concluído do próprio prestador; mostra a nota; vínculo não muda depois', async () => {
   const carlos = await signIn('prestador-carlos');
   const me = await uid(carlos);
   const cliente = await signIn('cliente');

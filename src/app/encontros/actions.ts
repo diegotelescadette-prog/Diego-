@@ -95,11 +95,11 @@ export async function rescheduleMeetingAction(form: FormData) {
   done(id.data, error, 'Novo horário enviado. A outra pessoa precisa confirmar.');
 }
 
-/** Botão de ajuda: avisa a equipe do Próximo. */
+/** Botão de ajuda: avisa a equipe do Ágape. */
 export async function helpAction(form: FormData) {
   const id = Id.safeParse(form.get('encontro'));
   if (!id.success) redirect('/agenda');
   const sb = await createClient();
   const { error } = await sb.rpc('meeting_help', { p_meeting: id.data, p_note: str(form, 'nota') || null });
-  done(id.data, error, 'A equipe do Próximo recebeu o seu pedido de ajuda. Se estiver em perigo, ligue 190 agora.');
+  done(id.data, error, 'A equipe do Ágape recebeu o seu pedido de ajuda. Se estiver em perigo, ligue 190 agora.');
 }

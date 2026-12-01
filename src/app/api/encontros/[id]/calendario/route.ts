@@ -12,9 +12,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const ics = buildIcs({
     uid: m.id, title: `${m.title} (com ${m.other.name})`, start: m.starts_at, end: m.ends_at,
     location: m.mode === 'video' ? m.video_url : m.place,
-    description: `${MEETING_KIND_LABEL[m.kind]} marcado pelo Próximo. Use os recursos de segurança do app: ${url}`, url,
+    description: `${MEETING_KIND_LABEL[m.kind]} marcado pelo Ágape. Use os recursos de segurança do app: ${url}`, url,
   });
   return new NextResponse(ics, {
-    headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="encontro-proximo.ics"', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="encontro-agape.ics"', 'Cache-Control': 'no-store' },
   });
 }

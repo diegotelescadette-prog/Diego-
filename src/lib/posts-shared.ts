@@ -19,7 +19,7 @@ export function reactionSummary(counts: Partial<Record<ReactionKind, number>>): 
   const head = total === 1 ? '1 reação' : `${total} reações`;
   return (counts[top.key] ?? 0) === total ? `${head} · ${top.label}` : `${head} · mais: ${top.label}`;
 }
-/** Prova do "Feito pelo Próximo": quando o pedido foi concluído e a nota do cliente (se avaliou). */
+/** Prova do "Feito pelo Ágape": quando o pedido foi concluído e a nota do cliente (se avaliou). */
 export interface PostProof { doneAt: string | null; rating: number | null }
 /** Cliente marcado no post: confirmado (todos veem nome, nota e comentário) ou pendente (só o prestador vê). */
 export interface ClientReview { status: 'confirmado' | 'pendente'; name: string; rating: number | null; comment: string | null }
@@ -42,9 +42,9 @@ export interface PostView {
   clientReview: ClientReview | null;
   product?: PostProduct | null;
   lastComment: { name: string; body: string } | null;
-  /** Quantas vezes foi compartilhada no Próximo. */
+  /** Quantas vezes foi compartilhada no Ágape. */
   shares?: number;
-  /** Pode ser compartilhada no Próximo (pública e fora de comunidade). */
+  /** Pode ser compartilhada no Ágape (pública e fora de comunidade). */
   shareable?: boolean;
   /** Compartilhamento: id do original e o original como quem vê pode ver (null = não está mais disponível). */
   sharedOf?: string | null;

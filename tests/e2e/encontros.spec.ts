@@ -71,9 +71,9 @@ test('marcar pela conversa, confirmar, telefone liberado pelos dois, alguém de 
 
   // botão de ajuda sempre visível
   await page.getByTestId('help-button').click();
-  await page.getByLabel('Avisar a equipe do Próximo').fill(`Preciso de ajuda ${info.project.name}`);
+  await page.getByLabel('Avisar a equipe do Ágape').fill(`Preciso de ajuda ${info.project.name}`);
   await page.getByTestId('help-send').click();
-  await expect(page.getByTestId('meeting-msg')).toContainText('equipe do Próximo recebeu');
+  await expect(page.getByTestId('meeting-msg')).toContainText('equipe do Ágape recebeu');
   await friend.reload();
   await expect(friend.getByTestId('shared-help')).toContainText('pediu ajuda');
   const a = await (await browser.newContext()).newPage();

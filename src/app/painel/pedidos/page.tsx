@@ -80,7 +80,7 @@ async function Card({ b, shown }: { b: BookingView; shown: boolean }) {
           Mostrar este trabalho no feed
         </Link>
       )}
-      {b.status === 'concluido' && shown && <p className="text-sm font-semibold text-oliva-800">✓ Já está no feed com o selo Feito pelo Próximo</p>}
+      {b.status === 'concluido' && shown && <p className="text-sm font-semibold text-oliva-800">✓ Já está no feed com o selo Feito pelo Ágape</p>}
     </li>
   );
 }

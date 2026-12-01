@@ -27,7 +27,7 @@ Unitários (24), banco/API (59) e E2E (56 cenários × computador e celular = 11
 Unitários (24), banco/API (57) e E2E (51 cenários × computador e celular = 102; 100 passaram, 2 falharam, ver abaixo).
 
 - Reações: Valeu, Inspirou, Tô junto e Indico, uma por pessoa; o "Útil" de antes vira Valeu; trocar o tipo não soma outra reação; tipo fora da lista é recusado; ninguém troca a reação de outra pessoa; o botão principal marca Valeu e tocar de novo tira.
-- Feito pelo Próximo: só pedido concluído do próprio prestador, só em Trabalho e um post por pedido; mostra a nota do cliente (sem nome nem comentário); editar o post não muda o pedido ligado; "Mostrar este trabalho no feed" em Pedidos para mim abre o formulário já ligado ao pedido.
+- Feito pelo Ágape: só pedido concluído do próprio prestador, só em Trabalho e um post por pedido; mostra a nota do cliente (sem nome nem comentário); editar o post não muda o pedido ligado; "Mostrar este trabalho no feed" em Pedidos para mim abre o formulário já ligado ao pedido.
 - Seguir: só conta logada segue prestador publicado, ninguém segue a si mesmo; a contagem de seguidores é pública e a lista é privada; a aba "Quem eu sigo" mostra só esses perfis e explica o que fazer quando está vazia.
 - Fim do feed: "Você está em dia. Vai lá viver o seu dia." quando não há mais publicações.
 - Corrigido antes de subir: o feed falhava para visitantes porque faltava a permissão de leitura na tabela de quem segue.
@@ -265,7 +265,7 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 
 - Unidade 26/26, integração 78/78, e2e 148/148 (computador e celular).
 - Conectar: pedido e aceite (aviso "quer se conectar" e "aceitou sua conexão"). Se as duas pessoas pedem, vira conexão na hora. Limite de 50 pedidos por dia. Ninguém mais vê as conexões de outra pessoa, só a contagem.
-- Página pública de cada pessoa (`/pessoa/<id>`): nome público, bairro, desde quando está no Próximo, conexões, Conectar e Mensagem, e as publicações. Nada de telefone ou nome completo. Tocar no nome de quem publicou abre essa página (ou o perfil profissional). O perfil profissional também ganhou Conectar e Mensagem.
+- Página pública de cada pessoa (`/pessoa/<id>`): nome público, bairro, desde quando está no Ágape, conexões, Conectar e Mensagem, e as publicações. Nada de telefone ou nome completo. Tocar no nome de quem publicou abre essa página (ou o perfil profissional). O perfil profissional também ganhou Conectar e Mensagem.
 - Bloquear: desfaz a conexão. Quem foi bloqueado não vê mais o perfil, não manda mensagem nem pede conexão.
 - Mensagens 1:1 no app, com o ícone e o contador de não lidas no topo. A conversa busca as novas mensagens a cada 4 segundos. Só abre conversa com quem já tem ligação: conexão, profissional publicado, pedido de serviço entre os dois ou interesse aceito no Comércio.
 - O filtro de ofensas barra o envio. Mensagem com Pix, sinal, depósito ou dados bancários mostra um alerta para quem recebe. Denúncia em um toque. A equipe não lê conversas: a aba "Mensagens denunciadas" mostra só a denunciada e as 5 anteriores, e pode remover (vira "Mensagem removida pela equipe").
@@ -440,7 +440,7 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 
 - Unidade 42/42, integração 106/106 (3 novos em `interacoes-v5.test.ts`), e2e 214/214 (computador e celular; 3 cenários novos em `v5-interacoes.spec.ts`).
 - Curtir comentário: uma vez por pessoa, só em comentário visível de publicação que a pessoa pode ver; tirar e curtir de novo não repete o aviso; bloqueio impede; limite de 120 por hora; sem pontos. Sem conta, `comment_likes` não abre.
-- Compartilhar no Próximo: só publicações públicas e fora de comunidades, nunca a própria, nunca de quem está bloqueado (nos dois sentidos); uma vez por pessoa; compartilhar um compartilhamento aponta para o original; sai como Dia a dia (Público ou Só conexões), conta no limite de publicações; 20 por hora; o original não pode ser trocado depois.
+- Compartilhar no Ágape: só publicações públicas e fora de comunidades, nunca a própria, nunca de quem está bloqueado (nos dois sentidos); uma vez por pessoa; compartilhar um compartilhamento aponta para o original; sai como Dia a dia (Público ou Só conexões), conta no limite de publicações; 20 por hora; o original não pode ser trocado depois.
 - O original é lido de novo com os direitos de quem vê: se for apagado ou ficar só para conexões, o compartilhamento mostra "Esta publicação não está mais disponível" sem o conteúdo. Publicação só para conexões oferece apenas o link.
 - Contagem de compartilhamentos no card (`share_counts`, só números); aviso "compartilhou sua publicação" e "curtiu seu comentário" no sino.
 - Atualização do banco `2026-12-12-interacoes.sql` aplica sem erro depois de `2026-12-11-feed-v5.sql`, e pode ser aplicada de novo sem erro.
@@ -516,7 +516,7 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Unidade 42/42, integração 116/116 (1 novo em `pagina-empresa.test.ts`), e2e 238/238 (computador e celular; 2 cenários novos em `v5-pagina-empresa.spec.ts`; `rede.spec.ts` ajustado: lojas ativas recebem mensagem).
 - Página da loja (`/comercio/loja/…`): capa, logo, nome, selo, categoria, bairro, horário, seguidores; botões Seguir, Mensagem e WhatsApp; abas Produtos e Sobre (apresentação completa, endereço comercial opcional, horário, como recebe).
 - Minha loja: capa (faixa larga, sem localização), apresentação completa (até 1.500 letras), endereço comercial opcional e "Mostrar botão de WhatsApp" (desligado por padrão).
-- WhatsApp protegido: o número nunca vai na página; só sai do servidor no clique, com conta, se a loja ligou e sem bloqueio. Lojas ativas recebem mensagem pelo Próximo.
+- WhatsApp protegido: o número nunca vai na página; só sai do servidor no clique, com conta, se a loja ligou e sem bloqueio. Lojas ativas recebem mensagem pelo Ágape.
 - Seguir: só a própria pessoa, uma vez; a dona não segue a própria loja; loja pausada não ganha seguidor; bloqueio esconde a página e corta Seguir, Mensagem e WhatsApp. Quem segue é privado. Seguir não dá ponto.
 - Excluir a conta apaga também as fotos de produtos, a logo e a capa da loja. "Meus dados" inclui as lojas que a pessoa segue.
 - Atualização do banco `2026-12-19-pagina-empresa.sql` aplica sem erro depois de `2026-12-18-portfolio.sql`, e pode ser aplicada de novo sem erro.

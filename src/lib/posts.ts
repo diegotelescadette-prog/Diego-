@@ -140,7 +140,7 @@ async function getPostShops(ids: string[]): Promise<Map<string, NonNullable<Post
   return out;
 }
 
-/** Quantas vezes cada publicação foi compartilhada no Próximo. */
+/** Quantas vezes cada publicação foi compartilhada no Ágape. */
 async function getShareCounts(ids: string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (!ids.length) return out;

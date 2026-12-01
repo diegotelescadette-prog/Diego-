@@ -63,10 +63,10 @@ export async function whatsappShop(form: FormData) {
     supabase.rpc('shop_whatsapp', { p_shop: id }),
     supabase.from('shops').select('name').eq('id', id).maybeSingle(),
   ]);
-  if (!phone) back(slug, 'erro', 'A loja não deixou o WhatsApp aberto. Mande uma mensagem pelo Próximo.');
+  if (!phone) back(slug, 'erro', 'A loja não deixou o WhatsApp aberto. Mande uma mensagem pelo Ágape.');
   const { data: owner } = await supabase.from('shops').select('owner_id').eq('id', id).maybeSingle();
   if (owner?.owner_id) await track('contato_loja', { ownerId: owner.owner_id as string });
-  redirect(waLink(String(phone), `Oi! Vi a página ${shop?.name ? `da ${shop.name} ` : ''}no Próximo e queria falar com vocês.`));
+  redirect(waLink(String(phone), `Oi! Vi a página ${shop?.name ? `da ${shop.name} ` : ''}no Ágape e queria falar com vocês.`));
 }
 
 // ------------------------------------------------------------ V5, Fase 4: avaliações da loja

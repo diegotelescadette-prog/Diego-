@@ -20,7 +20,7 @@ const AMBER = rgb(0xef / 255, 0x96 / 255, 0x14 / 255);
 export async function resumePdf(r: ResumePdfInput, footer: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(safe(`Currículo - ${r.full_name}`));
-  doc.setProducer('Próximo');
+  doc.setProducer('Ágape');
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const W = 595.28, H = 841.89, M = 50;

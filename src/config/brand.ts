@@ -1,5 +1,5 @@
 // Nome e cidade do piloto em um único lugar — fácil de trocar.
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Próximo';
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Ágape';
 export const PILOT_CITY_SLUG = 'campo-grande-ms';
 export const PILOT_CITY_LABEL = 'Campo Grande–MS';
 export const PILOT_TAGLINE = 'Gente de confiança, perto de você. Serviços, vagas, comércio e comunidade em Campo Grande.';

@@ -217,7 +217,7 @@ async function main() {
       const pr = sh.products.find((x: { slug: string }) => x.slug === sh.share);
       await must(sb.from('posts').insert({
         author_id: ownerId, kind: 'dia_a_dia', product_id: bySlug.get(sh.share), neighborhood_id: nb(sh.neighborhood),
-        body: `Novidade na loja ${sh.name}: ${pr.title}. Veja no Comércio do Próximo.`,
+        body: `Novidade na loja ${sh.name}: ${pr.title}. Veja no Comércio do Ágape.`,
       }), 'novidade na loja');
     }
     console.log(`✓ loja ${sh.name}`);
