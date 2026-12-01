@@ -53,6 +53,8 @@ export interface PostView {
   shop?: { id: string; name: string; slug: string; logo: string | null } | null;
   /** Enquete de grupo (V5, Fase 4). `votes` vem nulo enquanto quem vê não votou (e a enquete está aberta). */
   poll?: PostPoll | null;
+  /** "Por que estou vendo isto" (só no Para você, V5 Fase 5). */
+  reason?: string | null;
 }
 export interface PostPoll {
   question: string; closesAt: string; closed: boolean; myVote: number | null; total: number; canVote: boolean;

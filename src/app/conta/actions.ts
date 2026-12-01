@@ -65,3 +65,14 @@ export async function savePushSubscription(sub: { endpoint: string; p256dh: stri
   const { error } = await supabase.rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: sub.p256dh, p_auth: sub.auth });
   return { ok: !error };
 }
+
+/** Desfaz o "mostrar menos" de um autor, ou volta a mostrar todas as publicações ocultadas (V5, Fase 5). */
+export async function undoFeedHide(form: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/entrar?next=/conta');
+  const id = Number(form.get('id'));
+  if (form.get('op') === 'publicacoes') await supabase.from('feed_hides').delete().eq('user_id', user.id).not('post_id', 'is', null);
+  else if (Number.isInteger(id) && id > 0) await supabase.from('feed_hides').delete().eq('user_id', user.id).eq('id', id);
+  redirect('/conta?feed=1#feed');
+}
