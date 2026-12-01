@@ -203,7 +203,11 @@ export async function getFeed(q: FeedQuery): Promise<PostView[]> {
   });
   if (error) return [];
   const rows = (data ?? []) as (Row & { audience: Audience })[];
-  return toViews(rows, new Map(rows.map((r) => [r.author_id, photoUrl(r.photo_path)])));
+  const views = await toViews(rows, new Map(rows.map((r) => [r.author_id, photoUrl(r.photo_path)])));
+  if (q.mode !== 'para_voce' || !views.length) return views;
+  const { data: why } = await supabase.rpc('feed_reasons', { p_posts: views.map((v) => v.id) });
+  const reasons = new Map(((why ?? []) as { post_id: string; reason: string | null }[]).map((r) => [r.post_id, r.reason]));
+  return views.map((v) => ({ ...v, reason: reasons.get(v.id) ?? null }));
 }
 
 /** Produtos da loja ligados às publicações ("Novidade na loja"), só os que seguem à venda. */

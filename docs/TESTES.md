@@ -548,3 +548,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Pessoas para conhecer: conexões em comum e mesmo bairro, sem a própria conta, sem conexão ou pedido pendente, sem bloqueio e sem conta suspensa. Só nome público, foto, frase profissional e bairro.
 - Empresas locais: só lojas ativas, das mais seguidas, com nota; bloqueio esconde. Nenhum telefone ou WhatsApp na página.
 - Atualização do banco `2026-12-22-descobrir.sql` aplica sem erro depois de `2026-12-21-comunidades-v5.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 52 (01/12/2026): V5, Fase 5, entrega 14: feed que aprende
+
+- Unidade 42/42, integração 125/125 (2 novos em `feed-que-aprende.test.ts`), e2e 254/254 (computador e celular; 2 cenários novos em `v5-feed-que-aprende.spec.ts`).
+- "Para você" soma interesse pelas categorias em que a pessoa reagiu, comentou ou salvou nos últimos 60 dias (até +2), e cada publicação a mais do mesmo autor perde pontos: no máximo 2 seguidas do mesmo autor no topo. A ordem de Recentes e Seguindo não muda.
+- Menu ⋯ do card: "Não quero ver isso" (some do Para você e do Recentes) e "Mostrar menos de…" (30 dias, não vale no Seguindo, nem para si mesmo), com Desfazer na hora. Minha conta mostra o que foi ocultado e desfaz.
+- Linha "Por que estou vendo isto" no Para você: Da sua rede, Você segue, Porque você se interessa por…, Do seu bairro, Em alta perto de você.
+- Só a própria pessoa vê, cria e desfaz o que ocultou; visitante sem conta não chama as funções. "Meus dados" inclui `ocultos_do_feed`; excluir a conta apaga.
+- Atualização do banco `2026-12-23-feed-que-aprende.sql` aplica sem erro depois de `2026-12-22-descobrir.sql`, e pode ser aplicada de novo sem erro.

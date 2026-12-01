@@ -420,3 +420,31 @@ export async function adminPostAction(form: FormData) {
   revalidatePath('/admin');
   refresh(postId || undefined);
 }
+
+/**
+ * "Não quero ver isso" (V5, Fase 5): ocultar a publicação do feed, ou mostrar menos do autor por 30 dias.
+ * Desfazer apaga a escolha. Só a própria pessoa vê o que ocultou.
+ */
+export async function hideFromFeed(postId: string, scope: 'post' | 'author', undo = false): Promise<Result> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { login: true };
+  const id = z.string().uuid().safeParse(postId);
+  if (!id.success || !['post', 'author'].includes(scope)) return { message: 'Publicação inválida.' };
+  let target = id.data;
+  if (scope === 'author') {
+    const { data: p } = await supabase.from('posts').select('author_id').eq('id', id.data).maybeSingle();
+    if (!p) return { message: 'Publicação não encontrada.' };
+    if (p.author_id === user.id) return { message: 'Essa publicação é sua.' };
+    target = p.author_id as string;
+  }
+  const col = scope === 'post' ? 'post_id' : 'author_id';
+  if (undo) {
+    await supabase.from('feed_hides').delete().eq('user_id', user.id).eq(col, target);
+  } else {
+    if (!(await hitLimit('feed-hide', user.id, 60, 3600))) return { message: 'Muitas escolhas seguidas. Tente de novo mais tarde.' };
+    const { error } = await supabase.from('feed_hides').insert({ user_id: user.id, [col]: target });
+    if (error && error.code !== '23505') return { message: 'Não foi possível ocultar agora.' };
+  }
+  return { ok: true };
+}

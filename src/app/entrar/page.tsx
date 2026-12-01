@@ -17,6 +17,7 @@ const REASONS: Record<string, string> = {
   momento: 'Entre para publicar um momento.',
   publicar: 'Entre para publicar na comunidade.',
   salvar: 'Entre para salvar a publicação.',
+  ocultar: 'Entre para escolher o que aparece no seu feed.',
   agendar: 'Entre ou crie sua conta para agendar. Você volta para o agendamento logo depois.',
 };
 

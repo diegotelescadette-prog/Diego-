@@ -12,7 +12,7 @@ const BOOKMARK = 'M6 3h12v18l-6-4-6 4z';
 const SHARE = 'M7 17L17 7M9 7h8v8';
 import { PostGallery } from './PostGallery';
 import { useWhatsApp } from './useWhatsApp';
-import { deletePost, setReaction, sharePost, toggleFound, toggleSave } from '@/app/comunidade/actions';
+import { deletePost, hideFromFeed, setReaction, sharePost, toggleFound, toggleSave } from '@/app/comunidade/actions';
 import { fullDate, KIND_LABEL, POST_LIMITS, REACTIONS, reactionSummary, timeAgo, type Audience, type PostView, type ReactionKind } from '@/lib/posts-shared';
 import { badgeTexts } from '@/lib/verification';
 import { priceText } from '@/lib/commerce-shared';
@@ -77,6 +77,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
   const [shareAudience, setShareAudience] = useState<Audience>('publico');
   const [shareErr, setShareErr] = useState<string | null>(null);
   const [shares, setShares] = useState(post.shares ?? 0);
+  const [hidden, setHidden] = useState<null | 'post' | 'author'>(null);
   const isShare = !!post.sharedOf;
   // Compartilhar um compartilhamento leva o original.
   const shareTarget = isShare ? post.shared : post;
@@ -140,6 +141,17 @@ export function PostCard({ post, viewerId, message, detail = false }: {
       router.refresh();
     });
   }
+  /** "Não quero ver isso": some na hora, com Desfazer. */
+  function hide(scope: 'post' | 'author', undo = false) {
+    if (!viewerId) return needLogin('ocultar');
+    setMenu(false);
+    start(async () => {
+      const r = await hideFromFeed(post.id, scope, undo);
+      if (r.login) return needLogin('ocultar');
+      if (!r.ok) { setNote(r.message ?? 'Não foi possível agora.'); return; }
+      setHidden(undo ? null : scope);
+    });
+  }
   function remove() {
     start(async () => {
       const r = await deletePost(post.id);
@@ -147,8 +159,21 @@ export function PostCard({ post, viewerId, message, detail = false }: {
     });
   }
 
+  if (hidden) {
+    const first = post.author.name.split(' ')[0];
+    return (
+      <div className="post flex flex-wrap items-center justify-between gap-2 p-4" data-testid="post-hidden" data-post-id={post.id} role="status">
+        <p className="text-stone-700">
+          {hidden === 'post' ? 'Publicação ocultada. Você não verá mais ela no feed.' : `Você verá menos publicações de ${first} pelos próximos 30 dias.`}
+        </p>
+        <button type="button" className="btn-ghost min-h-11 px-3" onClick={() => hide(hidden, true)} disabled={pending} data-testid="post-unhide">Desfazer</button>
+      </div>
+    );
+  }
+
   return (
     <article className="post" data-testid="post" data-post-id={post.id} data-kind={post.kind} aria-labelledby={`pt-${post.id}`}>
+      {post.reason && <p className="-mb-2 px-4 pt-3 text-xs font-semibold text-stone-500" data-testid="post-reason">{post.reason}</p>}
       <header className="flex items-center gap-3 px-4 pt-4">
         {post.shop
           ? <Link href={`/comercio/loja/${post.shop.slug}`} tabIndex={-1} aria-hidden="true"><Avatar src={post.shop.logo} name={post.shop.name} size={44} /></Link>
@@ -187,7 +212,15 @@ export function PostCard({ post, viewerId, message, detail = false }: {
                   <button type="button" className="w-full rounded-lg px-3 py-2 text-left hover:bg-stone-50" onClick={() => setConfirm(true)}>Apagar publicação</button>
                 )
               ) : (
-                <Link href={`${page}#denunciar`} className="block rounded-lg px-3 py-2 hover:bg-stone-50">Denunciar publicação</Link>
+                <>
+                  {!detail && viewerId && (
+                    <>
+                      <button type="button" className="w-full rounded-lg px-3 py-2 text-left hover:bg-stone-50" onClick={() => hide('post')} data-testid="post-hide">Não quero ver isso</button>
+                      <button type="button" className="w-full rounded-lg px-3 py-2 text-left hover:bg-stone-50" onClick={() => hide('author')} data-testid="post-mute">Mostrar menos de {post.shop?.name ?? post.author.name.split(' ')[0]}</button>
+                    </>
+                  )}
+                  <Link href={`${page}#denunciar`} className="block rounded-lg px-3 py-2 hover:bg-stone-50">Denunciar publicação</Link>
+                </>
               )}
               {profile && <Link href={profile} className="block rounded-lg px-3 py-2 hover:bg-stone-50">Ver perfil de {post.author.name}</Link>}
             </div>

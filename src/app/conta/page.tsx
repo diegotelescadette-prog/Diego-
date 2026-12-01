@@ -4,7 +4,7 @@ import { DeleteAccount } from './DeleteAccount';
 import { PushToggle } from './PushToggle';
 import { APP_NAME } from '@/config/brand';
 import { InstallApp } from '@/components/InstallApp';
-import { setVersePref } from './actions';
+import { setVersePref, undoFeedHide } from './actions';
 import { SubmitButton } from '@/components/SubmitButton';
 import { getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
@@ -13,14 +13,17 @@ import { STATUS_LABEL, type ProviderStatus } from '@/lib/types';
 export const metadata: Metadata = { title: 'Minha conta' };
 export const dynamic = 'force-dynamic';
 
-export default async function Conta({ searchParams }: { searchParams: Promise<{ senha?: string; avisos?: string }> }) {
+export default async function Conta({ searchParams }: { searchParams: Promise<{ senha?: string; avisos?: string; feed?: string }> }) {
   const sp = await searchParams;
   const user = (await getUser())!;
   const supabase = await createClient();
-  const [{ data: p }, { data: pref }] = await Promise.all([
+  const [{ data: p }, { data: pref }, { data: mutes }, { count: hiddenPosts }] = await Promise.all([
     supabase.from('provider_profiles').select('status').eq('id', user.id).maybeSingle(),
     supabase.from('notification_prefs').select('verse').eq('user_id', user.id).maybeSingle(),
+    supabase.rpc('my_feed_mutes'),
+    supabase.from('feed_hides').select('id', { count: 'exact', head: true }).eq('user_id', user.id).not('post_id', 'is', null),
   ]);
+  const muted = (mutes ?? []) as { id: number; author_id: string; name: string; until: string }[];
   const verseOn = pref?.verse !== false;
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -62,6 +65,28 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
             <p className="mt-1 text-stone-700">Use esta mesma conta para oferecer seus serviços.</p>
             <Link href="/painel/perfil" className="btn-primary mt-3">Ativar perfil profissional</Link>
           </>
+        )}
+      </section>
+      <section id="feed" className="card space-y-3 p-5" aria-labelledby="feed-t" data-testid="conta-feed">
+        <h2 id="feed-t" className="text-lg font-bold">O que você ocultou do feed</h2>
+        {sp.feed && <p role="status" className="rounded-xl bg-sage p-3 text-stone-900">Pronto, o feed foi atualizado.</p>}
+        {muted.length === 0 && !hiddenPosts ? (
+          <p className="text-stone-700">Nada ocultado. No menu ⋯ de cada publicação você pode escolher "Não quero ver isso" ou "Mostrar menos" de alguém.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {muted.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2" data-testid="conta-feed-mute">
+                <span>Menos de <strong>{m.name}</strong> até {new Date(m.until).toLocaleDateString('pt-BR', { timeZone: 'America/Campo_Grande' })}</span>
+                <form action={undoFeedHide}><input type="hidden" name="id" value={m.id} /><SubmitButton className="btn-ghost min-h-11 px-3">Desfazer</SubmitButton></form>
+              </li>
+            ))}
+            {!!hiddenPosts && (
+              <li className="flex flex-wrap items-center justify-between gap-2 py-2" data-testid="conta-feed-posts">
+                <span>{hiddenPosts === 1 ? '1 publicação ocultada' : `${hiddenPosts} publicações ocultadas`}</span>
+                <form action={undoFeedHide}><input type="hidden" name="op" value="publicacoes" /><SubmitButton className="btn-ghost min-h-11 px-3">Mostrar de novo</SubmitButton></form>
+              </li>
+            )}
+          </ul>
         )}
       </section>
       <section className="card space-y-2 p-5" aria-labelledby="meus-dados-t">
