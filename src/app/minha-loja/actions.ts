@@ -17,26 +17,36 @@ export async function saveShop(_: ShopState, form: FormData): Promise<ShopState>
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/entrar?next=/minha-loja');
-  const values = Object.fromEntries(['nome', 'categoria', 'bairro', 'horario', 'sobre'].map((k) => [k, text(form, k)]));
+  const values = Object.fromEntries(['nome', 'categoria', 'bairro', 'horario', 'sobre', 'sobre_longo', 'endereco'].map((k) => [k, text(form, k)]));
   const name = values.nome;
   const delivery = form.get('entrega') === '1';
   const pickup = form.get('retirada') === '1';
   const logo = text(form, 'logo');
+  const cover = text(form, 'capa');
+  const dropCover = form.get('tirar_capa') === '1';
+  const whatsapp = form.get('whatsapp') === '1';
   if (name.length < 2 || name.length > 60) return { error: 'Informe o nome da loja (2 a 60 letras).', values };
   if (!isCategory(values.categoria)) return { error: 'Escolha a categoria da loja.', values };
   if (!delivery && !pickup) return { error: 'Marque se a loja entrega, se tem retirada, ou os dois.', values };
   if (values.horario.length > 120) return { error: 'O horário pode ter até 120 letras.', values };
   if (values.sobre.length > 400) return { error: 'A descrição pode ter até 400 letras.', values };
+  if (values.sobre_longo.length > 1500) return { error: 'A apresentação completa pode ter até 1.500 letras.', values };
+  if (values.endereco.length > 160) return { error: 'O endereço pode ter até 160 letras.', values };
   if (logo && !logo.startsWith(`${user.id}/product-`)) return { error: 'Envie a logo de novo.', values };
+  if (cover && !cover.startsWith(`${user.id}/shopcover-`)) return { error: 'Envie a capa de novo.', values };
   const hood = Number(values.bairro) || null;
   const row = {
     name, category: values.categoria, neighborhood_id: hood, delivery, pickup,
     hours: values.horario || null, about: values.sobre || null, ...(logo ? { logo_path: logo } : {}),
+    about_long: values.sobre_longo || null, address_public: values.endereco || null, whatsapp_open: whatsapp,
+    ...(cover ? { cover_path: cover } : dropCover ? { cover_path: null } : {}),
   };
-  const { data: mine } = await supabase.from('shops').select('id').eq('owner_id', user.id).maybeSingle();
+  const { data: mine } = await supabase.from('shops').select('id, cover_path').eq('owner_id', user.id).maybeSingle();
   if (mine) {
     const { error } = await supabase.from('shops').update(row).eq('id', mine.id);
     if (error) return { error: commerceError(error.message), values };
+    // capa trocada ou tirada: apaga o arquivo antigo
+    if (mine.cover_path && (cover || dropCover) && mine.cover_path !== cover) await supabase.storage.from('product-media').remove([mine.cover_path]);
   } else {
     const base = slugify(name) || 'loja';
     let error = null;

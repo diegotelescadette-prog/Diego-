@@ -190,7 +190,10 @@ async function main() {
     const shop = await must(sb.from('shops').insert({
       owner_id: ownerId, slug: sh.slug, name: sh.name, category: sh.category, neighborhood_id: nb(sh.neighborhood),
       delivery: sh.delivery, pickup: sh.pickup, hours: sh.hours, about: sh.about,
+      about_long: sh.aboutLong ?? null, whatsapp_open: !!sh.whatsappOpen,
     }).select('id').single(), `loja ${sh.name}`);
+    // Página da empresa (V5, Fase 4): quem já segue a loja.
+    for (const f of sh.followers ?? []) await must(sb.from('shop_follows').insert({ shop_id: shop.id, user_id: userBy.get(f)! }), 'seguidor da loja');
     const bySlug = new Map<string, string>();
     for (const pr of sh.products) {
       const prod = await must(sb.from('products').insert({

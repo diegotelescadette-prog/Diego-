@@ -510,3 +510,13 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - "Quando foi feito (opcional)" no formulário de trabalho: só em trabalho, nunca no futuro (hora de Campo Grande); a data aparece como "Feito em mmm aaaa".
 - Só trabalhos publicados da própria pessoa entram; publicação apagada sai do portfólio; sem conta não abre. Nada muda em pontos.
 - Atualização do banco `2026-12-18-portfolio.sql` aplica sem erro depois de `2026-12-17-recomendacoes-habilidades.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 48 (01/12/2026): V5, Fase 4, entrega 10: página da empresa e seguidores
+
+- Unidade 42/42, integração 116/116 (1 novo em `pagina-empresa.test.ts`), e2e 238/238 (computador e celular; 2 cenários novos em `v5-pagina-empresa.spec.ts`; `rede.spec.ts` ajustado: lojas ativas recebem mensagem).
+- Página da loja (`/comercio/loja/…`): capa, logo, nome, selo, categoria, bairro, horário, seguidores; botões Seguir, Mensagem e WhatsApp; abas Produtos e Sobre (apresentação completa, endereço comercial opcional, horário, como recebe).
+- Minha loja: capa (faixa larga, sem localização), apresentação completa (até 1.500 letras), endereço comercial opcional e "Mostrar botão de WhatsApp" (desligado por padrão).
+- WhatsApp protegido: o número nunca vai na página; só sai do servidor no clique, com conta, se a loja ligou e sem bloqueio. Lojas ativas recebem mensagem pelo Próximo.
+- Seguir: só a própria pessoa, uma vez; a dona não segue a própria loja; loja pausada não ganha seguidor; bloqueio esconde a página e corta Seguir, Mensagem e WhatsApp. Quem segue é privado. Seguir não dá ponto.
+- Excluir a conta apaga também as fotos de produtos, a logo e a capa da loja. "Meus dados" inclui as lojas que a pessoa segue.
+- Atualização do banco `2026-12-19-pagina-empresa.sql` aplica sem erro depois de `2026-12-18-portfolio.sql`, e pode ser aplicada de novo sem erro.

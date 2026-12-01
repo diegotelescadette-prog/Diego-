@@ -9,6 +9,7 @@ export interface ShopView {
   id: string; ownerId: string; slug: string; name: string; category: CommerceCategory; neighborhoodId: number | null; neighborhood: string | null;
   delivery: boolean; pickup: boolean; hours: string | null; about: string | null; logo: string | null; logoPath: string | null;
   status: 'ativa' | 'pausada'; removedNote: string | null; verified: boolean;
+  cover: string | null; coverPath: string | null; aboutLong: string | null; address: string | null; whatsappOpen: boolean;
 }
 export interface ProductCard {
   id: string; title: string; priceCents: number | null; category: CommerceCategory; condition: 'novo' | 'usado'; available: boolean;
@@ -33,21 +34,24 @@ export async function signProductPaths(paths: string[]): Promise<Map<string, str
 type ShopRow = {
   id: string; owner_id: string; slug: string; name: string; category: CommerceCategory; neighborhood_id: number | null; delivery: boolean; pickup: boolean;
   hours: string | null; about: string | null; logo_path: string | null; status: 'ativa' | 'pausada'; removed_note: string | null; neighborhoods: { name: string } | null;
+  cover_path: string | null; about_long: string | null; address_public: string | null; whatsapp_open: boolean;
 };
 async function toShop(r: ShopRow | null): Promise<ShopView | null> {
   if (!r) return null;
   const supabase = await createClient();
   const [{ data: verified }, urls] = await Promise.all([
     supabase.rpc('shop_verified', { p_owner: r.owner_id }),
-    signProductPaths(r.logo_path ? [r.logo_path] : []),
+    signProductPaths([r.logo_path, r.cover_path].filter((x): x is string => !!x)),
   ]);
   return {
     id: r.id, ownerId: r.owner_id, slug: r.slug, name: r.name, category: r.category, neighborhoodId: r.neighborhood_id, neighborhood: r.neighborhoods?.name ?? null,
     delivery: r.delivery, pickup: r.pickup, hours: r.hours, about: r.about, logoPath: r.logo_path, logo: r.logo_path ? urls.get(r.logo_path) ?? null : null,
     status: r.status, removedNote: r.removed_note, verified: !!verified,
+    coverPath: r.cover_path, cover: r.cover_path ? urls.get(r.cover_path) ?? null : null,
+    aboutLong: r.about_long, address: r.address_public, whatsappOpen: r.whatsapp_open,
   };
 }
-const SHOP_COLS = 'id, owner_id, slug, name, category, neighborhood_id, delivery, pickup, hours, about, logo_path, status, removed_note, neighborhoods(name)';
+const SHOP_COLS = 'id, owner_id, slug, name, category, neighborhood_id, delivery, pickup, hours, about, logo_path, status, removed_note, cover_path, about_long, address_public, whatsapp_open, neighborhoods(name)';
 
 export async function getMyShop(userId: string): Promise<ShopView | null> {
   const supabase = await createClient();
@@ -120,3 +124,13 @@ export async function getMyProducts(shopId: string) {
   return ((data ?? []) as unknown as { id: string; title: string; price_cents: number | null; available: boolean; status: 'publicado' | 'removido'; removed_note: string | null; created_at: string; product_interests: { status: string }[] }[])
     .map((p) => ({ ...p, pending: p.product_interests.filter((i) => i.status === 'pendente').length, interests: p.product_interests.length }));
 }
+
+export interface ShopCard { followers: number; following: boolean; whatsapp: boolean; blocked: boolean }
+/** Seguidores da loja, se quem vê segue, se há WhatsApp aberto e se há bloqueio entre os dois. */
+export async function getShopCard(shopId: string): Promise<ShopCard> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc('shop_card', { p_shop: shopId });
+  const d = (data ?? {}) as Partial<ShopCard>;
+  return { followers: Number(d.followers ?? 0), following: !!d.following, whatsapp: !!d.whatsapp, blocked: !!d.blocked };
+}
+
