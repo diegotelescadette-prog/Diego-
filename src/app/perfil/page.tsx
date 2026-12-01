@@ -32,6 +32,10 @@ export default async function Perfil() {
         <h1 className="text-3xl text-stone-900">{name || 'Seu perfil'}</h1>
         <p className="text-stone-600">{user.email}</p>
         {nm && <MemberPhotoUploader initialUrl={photoUrl(nm.photo_path)} name={name} />}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Link href={`/pessoa/${user.id}`} className="btn-primary min-h-11 px-4" data-testid="perfil-ver">Ver meu perfil</Link>
+          <Link href="/perfil/editar" className="btn-outline min-h-11 px-4" data-testid="perfil-editar">Editar perfil profissional</Link>
+        </div>
       </header>
       <nav aria-label="Seu espaço" className="card p-2" data-testid="perfil-links">
         <ul className="divide-y divide-line">

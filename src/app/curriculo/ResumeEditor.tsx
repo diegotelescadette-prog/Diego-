@@ -1,12 +1,13 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { Field } from '@/components/Field';
-import { EDUCATION_STATUS, RESUME_LIMITS, resumeProgress, type Education, type Experience, type Reference, type ResumeData } from '@/lib/resume';
+import { EDUCATION_STATUS, RESUME_LIMITS, resumeProgress, type Certification, type Education, type Experience, type Reference, type ResumeData } from '@/lib/resume';
 import { saveResume, type ResumeState } from './actions';
 
 const NEW_EXP: Experience = { role: '', company: '', start: '', end: '', current: false, description: '' };
 const NEW_EDU: Education = { course: '', school: '', end: '', status: 'completo' };
 const NEW_REF: Reference = { name: '', relation: '', phone: '' };
+const NEW_CERT: Certification = { name: '', issuer: '', year: '' };
 
 export function ProgressBar({ r }: { r: ResumeData }) {
   const p = resumeProgress(r);
@@ -23,12 +24,14 @@ export function ProgressBar({ r }: { r: ResumeData }) {
 /** Editor do currículo: listas que crescem (experiências, formação, habilidades e referências) e barra de progresso ao vivo. */
 export function ResumeEditor({ initial, neighborhoods }: { initial: ResumeData; neighborhoods: { id: number; name: string }[] }) {
   const [state, action, pending] = useActionState<ResumeState, FormData>(saveResume, {});
-  const [r, setR] = useState<ResumeData>(initial);
+  const [r, setR] = useState<ResumeData>({ ...initial, certifications: initial.certifications ?? [] });
+  const certs = r.certifications ?? [];
   const [skill, setSkill] = useState('');
   const set = <K extends keyof ResumeData>(k: K, v: ResumeData[K]) => setR((x) => ({ ...x, [k]: v }));
-  const upd = <T,>(k: 'experiences' | 'education' | 'references_list', i: number, patch: Partial<T>) =>
-    setR((x) => ({ ...x, [k]: (x[k] as T[]).map((it, j) => (j === i ? { ...it, ...patch } : it)) }));
-  const del = (k: 'experiences' | 'education' | 'references_list', i: number) => setR((x) => ({ ...x, [k]: (x[k] as unknown[]).filter((_, j) => j !== i) }));
+  type ListKey = 'experiences' | 'education' | 'references_list' | 'certifications';
+  const upd = <T,>(k: ListKey, i: number, patch: Partial<T>) =>
+    setR((x) => ({ ...x, [k]: ((x[k] ?? []) as T[]).map((it, j) => (j === i ? { ...it, ...patch } : it)) }));
+  const del = (k: ListKey, i: number) => setR((x) => ({ ...x, [k]: ((x[k] ?? []) as unknown[]).filter((_, j) => j !== i) }));
   const addSkill = () => {
     const s = skill.trim();
     if (s && !r.skills.includes(s) && r.skills.length < RESUME_LIMITS.skills) set('skills', [...r.skills, s]);
@@ -45,6 +48,7 @@ export function ResumeEditor({ initial, neighborhoods }: { initial: ResumeData; 
       <input type="hidden" name="education" value={JSON.stringify(r.education)} />
       <input type="hidden" name="skills" value={JSON.stringify(r.skills)} />
       <input type="hidden" name="references_list" value={JSON.stringify(r.references_list)} />
+      <input type="hidden" name="certifications" value={JSON.stringify(certs)} />
 
       <section className="card space-y-4 p-5" aria-labelledby="dados-t">
         <h2 id="dados-t" className="text-xl">Seus dados</h2>
@@ -110,6 +114,22 @@ export function ResumeEditor({ initial, neighborhoods }: { initial: ResumeData; 
           </fieldset>
         ))}
         {r.education.length < RESUME_LIMITS.education && <button type="button" className="btn-outline" onClick={() => set('education', [...r.education, { ...NEW_EDU }])}>Adicionar formação</button>}
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="cert-t">
+        <h2 id="cert-t" className="text-xl">Certificações</h2>
+        <p className="text-sm text-stone-600">Cursos com certificado: NR-10, primeiros socorros, informática, manipulação de alimentos.</p>
+        {err.certifications && <p className="field-error" role="alert">{err.certifications}</p>}
+        {certs.map((c, i) => (
+          <fieldset key={i} className="grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-3" data-testid="cert-row">
+            <legend className="px-1 text-sm font-semibold text-stone-600">Certificação {i + 1}</legend>
+            <div><label className="label" htmlFor={`cert-n-${i}`}>Nome</label><input id={`cert-n-${i}`} className="input" maxLength={100} value={c.name} onChange={(ev) => upd<Certification>('certifications', i, { name: ev.target.value })} /></div>
+            <div><label className="label" htmlFor={`cert-i-${i}`}>Instituição</label><input id={`cert-i-${i}`} className="input" maxLength={80} placeholder="Ex.: SENAI" value={c.issuer} onChange={(ev) => upd<Certification>('certifications', i, { issuer: ev.target.value })} /></div>
+            <div><label className="label" htmlFor={`cert-y-${i}`}>Ano</label><input id={`cert-y-${i}`} className="input" inputMode="numeric" maxLength={4} placeholder="2024" value={c.year} onChange={(ev) => upd<Certification>('certifications', i, { year: ev.target.value.replace(/\D/g, '') })} /></div>
+            <button type="button" className="btn-ghost min-h-11 px-3 text-sm sm:col-span-3 sm:justify-self-start" onClick={() => del('certifications', i)}>Remover certificação</button>
+          </fieldset>
+        ))}
+        {certs.length < RESUME_LIMITS.certifications && <button type="button" className="btn-outline" onClick={() => set('certifications', [...certs, { ...NEW_CERT }])}>Adicionar certificação</button>}
       </section>
 
       <section className="card space-y-3 p-5" aria-labelledby="hab-t">

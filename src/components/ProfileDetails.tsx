@@ -3,14 +3,18 @@ import { levelOf } from '@/lib/points-shared';
 import { Avatar } from './Avatar';
 import type { ProfileView } from '@/lib/profile';
 import { BADGES_DISCLAIMER, badgeTexts } from '@/lib/verification';
+import type { PublicProfile } from '@/lib/public-profile-shared';
+import { ExperienceSection, OpenToWork, SkillsSection, hasExperience, hasSkills } from './profile/ProSections';
 
-export type ProfileTab = 'trabalhos' | 'sobre' | 'publicacoes';
+export type ProfileTab = 'trabalhos' | 'sobre' | 'publicacoes' | 'experiencia' | 'habilidades';
 export interface ProfileStats { posts: number; useful: number; saved: number; followers?: number; clientReviews?: { total: number; media: number }; points?: number }
 
 const TABS: { key: ProfileTab; label: string }[] = [
   { key: 'trabalhos', label: 'Trabalhos' },
   { key: 'sobre', label: 'Sobre' },
   { key: 'publicacoes', label: 'Publicações' },
+  { key: 'experiencia', label: 'Experiência' },
+  { key: 'habilidades', label: 'Habilidades' },
 ];
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -19,14 +23,15 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
  * Perfil no estilo rede profissional: capa, foto, título com os serviços, selos, números, ações e abas.
  * Sem `tabHref` (prévia do painel), mostra todas as seções em sequência.
  */
-export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, highlights }: {
-  p: ProfileView; actions?: React.ReactNode; stats?: ProfileStats; highlights?: React.ReactNode;
+export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, highlights, pro }: {
+  p: ProfileView; actions?: React.ReactNode; stats?: ProfileStats; highlights?: React.ReactNode; pro?: PublicProfile | null;
   tab?: ProfileTab; tabHref?: (t: ProfileTab) => string; publications?: React.ReactNode;
 }) {
   const others = p.services.filter((s) => s.id !== p.main_service?.id);
   const badges = badgeTexts(p.badges);
   const headline = [p.main_service, ...others].filter(Boolean).slice(0, 3).map((s) => s!.name).join(' · ');
-  const tabs = tabHref ? TABS.filter((t) => t.key !== 'publicacoes' || publications) : [];
+  const tabs = tabHref ? TABS.filter((t) => (t.key !== 'publicacoes' || publications)
+    && (t.key !== 'experiencia' || hasExperience(pro ?? null)) && (t.key !== 'habilidades' || hasSkills(pro ?? null))) : [];
   const show = (t: ProfileTab) => !tabHref || tab === t;
 
   const works = (
@@ -46,7 +51,8 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, 
   const about = (
     <section aria-labelledby="pf-sobre" className="space-y-4 p-4 sm:p-5" data-testid="profile-about">
       <h2 id="pf-sobre" className={tabHref ? 'sr-only' : 'font-bold'}>Sobre</h2>
-      {p.bio ? <p className="whitespace-pre-line text-stone-800">{p.bio}</p> : <p className="text-stone-600">Sem apresentação ainda.</p>}
+      {p.bio ? <p className="whitespace-pre-line text-stone-800">{p.bio}</p> : !pro?.about && <p className="text-stone-600">Sem apresentação ainda.</p>}
+      {pro?.about && pro.about !== p.bio && <p className="whitespace-pre-line text-stone-800" data-testid="profile-about-pro">{pro.about}</p>}
       {p.area_label && <p className="text-stone-700"><span className="font-semibold">Atende:</span> {p.area_label}</p>}
       {others.length > 0 && (
         <div>
@@ -59,12 +65,15 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, 
 
   return (
     <article className="card overflow-hidden" data-testid="profile">
-      <div className="pf-cover" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="pf-cover" aria-hidden="true" data-testid="profile-cover">{pro?.cover && <img src={pro.cover} alt="" />}</div>
       <div className="px-4 pb-4 sm:px-6">
         <div className="pf-avatar"><Avatar src={p.photo} name={p.display_name || '?'} size={104} round /></div>
         <h1 className="mt-2 text-2xl font-bold text-stone-900">{p.display_name || 'Seu nome profissional'}</h1>
-        {headline && <p className="text-[17px] text-stone-700">{headline}</p>}
+        {pro?.headline && <p className="text-[17px] text-stone-800" data-testid="profile-headline">{pro.headline}</p>}
+        {headline && <p className={pro?.headline ? 'text-stone-700' : 'text-[17px] text-stone-700'}>{headline}</p>}
         {(p.area_label || p.city) && <p className="mt-0.5 text-sm text-stone-500">{[p.area_label, p.city?.name].filter(Boolean).join(' · ')}</p>}
+        {pro && <OpenToWork pro={pro} />}
 
         {(badges.length > 0 || p.available_today) && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -119,6 +128,8 @@ export function ProfileDetails({ p, actions, stats, tab, tabHref, publications, 
       <div className={tabHref ? '' : 'divide-y divide-line border-t border-line'}>
         {show('trabalhos') && works}
         {show('sobre') && about}
+        {tabHref && tab === 'experiencia' && pro && hasExperience(pro) && <ExperienceSection pro={pro} />}
+        {tabHref && tab === 'habilidades' && pro && hasSkills(pro) && <SkillsSection pro={pro} />}
         {tabHref && tab === 'publicacoes' && publications && <div className="bg-paper p-3 sm:p-4" data-testid="profile-posts">{publications}</div>}
       </div>
     </article>

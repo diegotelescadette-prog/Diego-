@@ -485,3 +485,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Abaixo dos Momentos, uma faixa de atalhos que rola de lado (como os Momentos): Vagas, Meu currículo, Anunciar vaga, Serviços, Para hoje, Sou prestador, Comércio, Comunidade.
 - No feed (sem filtros), depois da 3ª publicação, o cartão "Vagas em Campo Grande" com as 3 vagas mais novas e os botões Ver vagas, Meu currículo e Anunciar vaga. Feed vazio também mostra o cartão.
 - A grade grande das seis áreas e o "Preciso para hoje" continuam no Descobrir.
+
+## Rodada 45 (01/12/2026): V5, Fase 3, entrega 7: perfil profissional
+
+- Unidade 42/42, integração 112/112 (1 novo em `perfil-profissional.test.ts`), e2e 228/228 (computador e celular; 2 cenários novos em `v5-perfil-profissional.spec.ts`).
+- Perfil de qualquer conta (`/pessoa/…`): capa, foto, nome público, frase profissional, selo "Aberto a trabalho" com as funções procuradas, bairro e conexões; abas Publicações · Sobre · Experiência · Habilidades (aba vazia não aparece). O perfil de prestador (`/p/…`) ganha a mesma capa, frase, selo e abas.
+- Editar perfil (`/perfil/editar`): capa (cortada em faixa larga, sem localização), frase, sobre, "Aberto a trabalho" e interruptores do que do currículo aparece (experiência; formação, cursos e certificações; habilidades). Tudo começa desligado; sem currículo, os interruptores ficam travados.
+- Nunca aparecem telefone, e-mail ou referências do currículo; só a dona lê e mexe na tabela; bloqueio esconde o perfil; sem conta não abre. Funções sem repetidas e na ordem escrita, até 3; palavra ofensiva recusada; capa só na pasta da própria pessoa.
+- Currículo ganha Certificações (também no PDF).
+- Atualização do banco `2026-12-16-perfil-profissional.sql` aplica sem erro depois de `2026-12-15-destaques-momentos.sql`, e pode ser aplicada de novo sem erro.

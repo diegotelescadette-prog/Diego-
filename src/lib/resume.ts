@@ -3,17 +3,19 @@
 export interface Experience { role: string; company: string; start: string; end: string; current: boolean; description: string }
 export interface Education { course: string; school: string; end: string; status: 'completo' | 'cursando' | 'incompleto' }
 export interface Reference { name: string; relation: string; phone: string }
+export interface Certification { name: string; issuer: string; year: string }
 export interface ResumeData {
   full_name: string; headline: string; summary: string; email: string; phone: string; neighborhood_id: number | null;
   photo_path: string | null; experiences: Experience[]; education: Education[]; skills: string[]; references_list: Reference[];
+  certifications?: Certification[];
 }
 
 export const EDUCATION_STATUS: Record<Education['status'], string> = { completo: 'Completo', cursando: 'Cursando', incompleto: 'Incompleto' };
-export const RESUME_LIMITS = { experiences: 15, education: 10, skills: 30, references: 5 } as const;
+export const RESUME_LIMITS = { experiences: 15, education: 10, skills: 30, references: 5, certifications: 15 } as const;
 
 export function emptyResume(name = '', email = ''): ResumeData {
   return { full_name: name, headline: '', summary: '', email, phone: '', neighborhood_id: null, photo_path: null,
-    experiences: [], education: [], skills: [], references_list: [] };
+    experiences: [], education: [], skills: [], references_list: [], certifications: [] };
 }
 
 const t = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -38,6 +40,9 @@ export function parseResume(form: Record<string, unknown>): { data?: ResumeData;
     course: t(e?.course, 80), school: t(e?.school, 80), end: ym(e?.end),
     status: (['completo', 'cursando', 'incompleto'].includes(e?.status) ? e.status : 'completo') as Education['status'],
   })).filter((e) => e.course || e.school);
+  const certifications: Certification[] = list('certifications').map((c) => ({
+    name: t(c?.name, 100), issuer: t(c?.issuer, 80), year: String(c?.year ?? '').replace(/\D/g, '').slice(0, 4),
+  })).filter((c) => c.name || c.issuer);
   const skills = [...new Set(list('skills').map((x) => t(x, 40)).filter(Boolean))];
   const references_list: Reference[] = list('references_list').map((r) => ({ name: t(r?.name, 80), relation: t(r?.relation, 80), phone: digits(r?.phone) }))
     .filter((r) => r.name || r.phone);
@@ -51,13 +56,15 @@ export function parseResume(form: Record<string, unknown>): { data?: ResumeData;
   else if (experiences.some((e) => !e.role || !e.company)) errors.experiences = 'Em cada experiência, informe o cargo e o lugar';
   if (education.length > RESUME_LIMITS.education) errors.education = `Até ${RESUME_LIMITS.education} cursos`;
   else if (education.some((e) => !e.course)) errors.education = 'Em cada formação, informe o curso';
+  if (certifications.length > RESUME_LIMITS.certifications) errors.certifications = `Até ${RESUME_LIMITS.certifications} certificações`;
+  else if (certifications.some((c) => !c.name)) errors.certifications = 'Em cada certificação, informe o nome';
   if (skills.length > RESUME_LIMITS.skills) errors.skills = `Até ${RESUME_LIMITS.skills} habilidades`;
   if (references_list.length > RESUME_LIMITS.references) errors.references_list = `Até ${RESUME_LIMITS.references} referências`;
   else if (references_list.some((r) => !r.name || r.phone.length < 10 || r.phone.length > 11)) errors.references_list = 'Em cada referência, informe o nome e o telefone com DDD';
   if (Object.keys(errors).length) return { errors };
   return {
     errors,
-    data: { full_name, headline, summary, email, phone, neighborhood_id: nb ? Number(nb) : null, photo_path: null, experiences, education, skills, references_list },
+    data: { full_name, headline, summary, email, phone, neighborhood_id: nb ? Number(nb) : null, photo_path: null, experiences, education, skills, references_list, certifications },
   };
 }
 
