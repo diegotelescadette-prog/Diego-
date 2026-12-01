@@ -87,11 +87,12 @@ export const POST_REPORT_REASON: Record<string, string> = {
 };
 
 /** As três formas de ver o feed (V5). Para você: relevância; Seguindo: quem você segue e suas conexões; Recentes: ordem de chegada. */
-export type FeedMode = 'para_voce' | 'seguindo' | 'recentes';
+export type FeedMode = 'para_voce' | 'seguindo' | 'recentes' | 'bairro';
 export const FEED_MODES: { key: FeedMode; label: string; param: string | null }[] = [
   { key: 'para_voce', label: 'Para você', param: null },
   { key: 'seguindo', label: 'Seguindo', param: 'seguindo' },
   { key: 'recentes', label: 'Recentes', param: 'recentes' },
+  { key: 'bairro', label: 'Meu bairro', param: 'meu-bairro' },
 ];
 
 /** Filtros do feed lidos da URL (?aba=&tipo=&categoria=&bairro=). Valores inválidos são ignorados. `?seguindo=1` (links antigos) abre Seguindo. */
