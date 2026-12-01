@@ -232,6 +232,14 @@ body { @apply bg-paper text-stone-900 antialiased; }
 .kind-pedido { background: var(--color-sand); color: var(--color-hoje-700); }
 .stories { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
 .stories::-webkit-scrollbar { display: none; }
+.areas-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; }
+.areas-strip::-webkit-scrollbar { display: none; }
+.area-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; min-height: 44px; text-decoration: none; text-align: center; }
+.area-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; border: 1px solid var(--color-line); }
+.area-chip:hover .area-ic { border-color: var(--color-brand-300); }
+.area-chip:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 2px; border-radius: 12px; }
+.area-label { font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--color-stone-800); }
+.mod-hoje { background: var(--color-sage); color: var(--color-brand-800); }
 .story { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; text-decoration: none; }
 .story-ring { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 999px; padding: 3px; background: var(--color-coral); }
 .story-ring > * { border: 3px solid var(--color-paper); box-sizing: content-box; }
