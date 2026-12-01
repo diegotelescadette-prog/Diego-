@@ -9,6 +9,7 @@ import { ShopReviews } from '@/components/commerce/ShopReviews';
 import { getShopBySlug, getShopCard, getShopReviews, searchProducts } from '@/lib/commerce';
 import { getPosts } from '@/lib/posts';
 import { CATEGORY_LABEL, deliveryText } from '@/lib/commerce-shared';
+import { recordVisit } from '@/lib/performance';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,7 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
     searchProducts({ shop: shop.id, limit: 60 }),
     user ? getPosts({ author: shop.ownerId, limit: 40 }) : Promise.resolve([]),
     user ? getShopReviews(shop.id) : Promise.resolve({ items: [], average: null, total: 0 }),
+    user && user.id !== shop.ownerId ? recordVisit(shop.ownerId, 'loja') : null,
   ]);
   const news = authored.filter((p) => p.shop?.id === shop.id);
   const mine = user?.id === shop.ownerId;
@@ -81,6 +83,7 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
             <div className="pf-actions">
               <Link href="/publicar?loja=1" className="btn-primary min-h-11 px-4" data-testid="shop-post">Publicar novidade</Link>
               <Link href="/minha-loja?editar=1" className="btn-outline min-h-11 px-4" data-testid="shop-edit">Editar página</Link>
+              <Link href="/desempenho" className="btn-ghost min-h-11 px-4" data-testid="shop-performance">Desempenho</Link>
             </div>
           ) : user ? (
             <div className="pf-actions">

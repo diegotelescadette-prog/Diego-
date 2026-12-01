@@ -48,6 +48,8 @@ const SOURCES: [string, string, string][] = [
   ['votos_em_enquetes', 'post_poll_votes', 'user_id'],
   ['ocultos_do_feed', 'feed_hides', 'user_id'],
   ['sugestoes_dispensadas', 'suggestion_dismissals', 'user_id'],
+  ['perfis_que_visitei', 'profile_visits', 'visitor_id'],
+  ['dias_de_uso', 'activity_days', 'user_id'],
   ['interesse_em_produtos', 'product_interests', 'buyer_id'],
   ['encontros_que_organizei', 'meetings', 'organizer_id'],
   ['encontros_como_convidado', 'meetings', 'guest_id'],

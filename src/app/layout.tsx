@@ -10,6 +10,7 @@ import './globals.css';
 import { AppShell } from '@/components/AppShell';
 import { AutoTheme } from '@/components/AutoTheme';
 import { getIsAdmin, getUser, photoUrl } from '@/lib/data';
+import { recordActivity } from '@/lib/performance';
 import { createClient } from '@/lib/supabase/server';
 import { APP_NAME, PILOT_TAGLINE } from '@/config/brand';
 
@@ -69,7 +70,7 @@ async function whoAmI(userId: string | undefined) {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  const [isAdmin, me, unread, unreadMsgs, jar] = await Promise.all([getIsAdmin(), whoAmI(user?.id), unreadCount(user?.id), unreadMessages(user?.id), cookies()]);
+  const [isAdmin, me, unread, unreadMsgs, jar] = await Promise.all([getIsAdmin(), whoAmI(user?.id), unreadCount(user?.id), unreadMessages(user?.id), cookies(), user ? recordActivity() : null]);
   const tema = jar.get('tema')?.value === 'escuro' ? 'escuro' : jar.get('tema')?.value === 'claro' ? 'claro' : 'auto';
   const footer = (
     <footer className="border-t border-line bg-paper">
