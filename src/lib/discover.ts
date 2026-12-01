@@ -24,3 +24,13 @@ export async function getDiscoverShops(neighborhood: number | null, limit = 6): 
     followers: Number(r.followers), rating: r.rating == null ? null : Number(r.rating), reviews: Number(r.reviews), verified: !!r.verified,
   }));
 }
+
+/** Sugestão de conexão ("Pessoas que você talvez conheça"). */
+export interface SuggestedPerson { id: string; name: string; photo: string | null; headline: string | null; neighborhood: string | null; reason: string }
+
+/** Pessoas que você talvez conheça: conexões em comum, grupos, serviços fechados, comentários e bairro. */
+export async function getSuggestions(limit = 6): Promise<SuggestedPerson[]> {
+  const { data } = await (await createClient()).rpc('suggest_people', { p_limit: limit });
+  return ((data ?? []) as { user_id: string; name: string; photo: string | null; headline: string | null; neighborhood: string | null; reason: string }[])
+    .map((r) => ({ id: r.user_id, name: r.name, photo: photoUrl(r.photo), headline: r.headline, neighborhood: r.neighborhood, reason: r.reason }));
+}

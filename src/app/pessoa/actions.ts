@@ -10,7 +10,7 @@ const Id = z.string().uuid();
 /** Volta para a página de onde veio (só caminhos internos conhecidos). */
 function back(form: FormData, fallback: string) {
   const b = String(form.get('voltar') ?? '');
-  return /^\/(pessoa|conexoes|mensagens|p)(\/[a-z0-9-]*)?$/.test(b) ? b : fallback;
+  return /^\/(pessoa|conexoes|mensagens|p|rede)(\/[a-z0-9-]*)?$/.test(b) ? b : fallback;
 }
 function go(path: string, key: 'ok' | 'erro', value: string): never {
   revalidatePath('/conexoes');
@@ -124,4 +124,16 @@ export async function togglePortfolio(postId: string, on: boolean): Promise<RecR
   if (error && error.code !== '23505') return { ok: false, message: error.code === '54000' ? 'Limite de 30 trabalhos no portfólio.' : 'Não foi possível agora.' };
   revalidateProfile(user.id);
   return { ok: true };
+}
+
+/** "Agora não" numa sugestão de conexão: a pessoa some das sugestões por 90 dias (V5, Fase 5). */
+export async function dismissSuggestion(form: FormData) {
+  const user = Id.parse(form.get('pessoa'));
+  const sb = await createClient();
+  const { data: { user: me } } = await sb.auth.getUser();
+  if (!me) redirect('/entrar?next=/rede');
+  const to = back(form, '/rede');
+  const { error } = await sb.from('suggestion_dismissals').insert({ user_id: me.id, dismissed_id: user });
+  if (error && error.code !== '23505') go(to, 'erro', 'Não foi possível agora.');
+  go(to, 'ok', 'Pronto, essa pessoa não aparece nas sugestões por 90 dias.');
 }

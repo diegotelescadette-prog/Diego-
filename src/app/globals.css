@@ -232,6 +232,9 @@ body { @apply bg-paper text-stone-900 antialiased; }
 .kind-pedido { background: var(--color-sand); color: var(--color-hoje-700); }
 .stories { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
 .stories::-webkit-scrollbar { display: none; }
+/* Sugestões de conexão no feed (V5, Fase 5): cartões lado a lado que rolam para o lado. */
+.sugg-row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x mandatory; }
+.sugg-card { flex: 0 0 min(220px, 72%); scroll-snap-align: start; }
 .areas-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; }
 .areas-strip::-webkit-scrollbar { display: none; }
 .area-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; min-height: 44px; text-decoration: none; text-align: center; }

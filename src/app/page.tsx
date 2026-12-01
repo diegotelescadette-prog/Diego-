@@ -14,6 +14,8 @@ import { getStories } from '@/lib/stories';
 import { getAgenda } from '@/lib/agenda';
 import { getPilotCity, getUser, photoUrl } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
+import { getSuggestions } from '@/lib/discover';
+import { Suggestions } from '@/components/social/Suggestions';
 import { SKY, hourIn, skyPeriod } from '@/lib/sky';
 import { VERSE_CREDIT, verseDay, verseFor } from '@/lib/verses';
 
@@ -47,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const user = await getUser();
   // Sem conta: a página de entrada, que explica cada área e convida a entrar ou criar a conta.
   if (!user) return <Entrada vaga={(Array.isArray(sp.vaga) ? sp.vaga[0] : sp.vaga) ?? ''} timezone={city.timezone || 'America/Campo_Grande'} />;
-  const [who, upcoming, stories, jobs] = await Promise.all([me(user.id), getAgenda(user.id, 1), getStories(), getLatestJobs(3)]);
+  const [who, upcoming, stories, jobs, people] = await Promise.all([me(user.id), getAgenda(user.id, 1), getStories(), getLatestJobs(3), getSuggestions(6)]);
   const { data: vpref } = await (await createClient()).from('notification_prefs').select('verse').eq('user_id', user.id).maybeSingle();
   const verse = vpref?.verse === false ? null : verseFor(verseDay());
   const next = upcoming[0];
@@ -99,7 +101,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       <section aria-labelledby="feed-t" className="space-y-3" data-testid="home-feed">
         <h2 id="feed-t" className={filtered ? 'text-2xl text-stone-900' : 'sr-only'}>O que está acontecendo em {city.name}</h2>
-        <CommunityFeed sp={sp} city={city} userId={user.id} insert={<JobsInFeed jobs={jobs} city={city.name} />} />
+        <CommunityFeed sp={sp} city={city} userId={user.id} insert={<JobsInFeed jobs={jobs} city={city.name} />}
+          insertLater={people.length > 0 ? (
+            <section aria-labelledby="sug-feed-t" className="post space-y-3 p-4" data-testid="feed-sugestoes">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 id="sug-feed-t" className="font-bold text-stone-900">Pessoas que você talvez conheça</h3>
+                <Link href="/rede#sugestoes" className="text-sm font-semibold text-brand-700 hover:underline">Ver todas</Link>
+              </div>
+              <Suggestions people={people} compact />
+            </section>
+          ) : undefined} />
       </section>
 
       <p className="home-quote pb-2 text-[17px]" data-testid="home-quote">Servir bem é a nossa forma de cuidar do próximo.</p>
