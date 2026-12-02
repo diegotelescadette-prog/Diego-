@@ -7,7 +7,7 @@ import { COMMERCE_CATEGORIES } from '@/lib/commerce-shared';
 
 export interface ShopDefaults {
   nome: string; categoria: string; bairro: string; horario: string; sobre: string; entrega: boolean; retirada: boolean; logo: string | null;
-  sobre_longo: string; endereco: string; whatsapp: boolean; capa: string | null;
+  sobre_longo: string; endereco: string; instagram: string; whatsapp: boolean; capa: string | null;
 }
 
 /** Cadastro e edição da loja. A logo sobe antes (reprocessada no servidor) e o caminho vai junto com o formulário. */
@@ -118,6 +118,11 @@ export function ShopForm({ defaults, bairros, editing }: { defaults: ShopDefault
         <label htmlFor="s-end" className="label">Endereço comercial (opcional)</label>
         <input id="s-end" name="endereco" className="input" maxLength={160} defaultValue={v.endereco} placeholder="Só se tiver ponto aberto ao público" />
         <p className="mt-1 text-sm text-stone-600">Não coloque o endereço da sua casa.</p>
+      </div>
+      <div>
+        <label htmlFor="s-ig" className="label">Instagram da loja (opcional)</label>
+        <input id="s-ig" name="instagram" className="input" maxLength={60} autoCapitalize="none" autoCorrect="off" spellCheck={false} defaultValue={v.instagram} placeholder="@sualoja" data-testid="shop-instagram" />
+        <p className="mt-1 text-sm text-stone-600">Aparece um botão para o Instagram na página da loja.</p>
       </div>
       <label className="flex min-h-11 items-start gap-2">
         <input type="checkbox" name="whatsapp" value="1" defaultChecked={defaults.whatsapp} className="mt-1 h-5 w-5" data-testid="shop-whatsapp-open" />

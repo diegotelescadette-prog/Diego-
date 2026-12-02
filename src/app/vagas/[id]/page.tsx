@@ -7,6 +7,7 @@ import { ApplyResumeForm } from '@/components/jobs/ApplyResumeForm';
 import { VerifiedBadge } from '@/components/jobs/JobCard';
 import { Glyph } from '@/components/CategoryIcon';
 import { ReportJob } from '@/components/jobs/ReportJob';
+import { ShareOut } from '@/components/ShareOut';
 import { createClient } from '@/lib/supabase/server';
 import { getUser } from '@/lib/data';
 import { APPLICATION_STATUS_LABEL, AREA_LABEL, EMPLOYMENT_LABEL, JOB_STATUS_LABEL, jobState, postedAgo, salaryLabel, WORK_MODE_LABEL, type ApplicationStatus, type EmploymentType, type JobArea, type WorkMode } from '@/lib/jobs';
@@ -74,6 +75,9 @@ export default async function Vaga({ params }: { params: Promise<{ id: string }>
           {job.salary_text && salary !== job.salary_text && <p className="mt-2 text-sm text-stone-700">{job.salary_text}</p>}
           <p className="mt-3 text-sm text-stone-600">{placeOf(job)} · publicada {postedAgo(job.created_at)}
             {state === 'aberta' && <> · recebe currículos até {new Date(job.expires_at).toLocaleDateString('pt-BR', { timeZone: 'America/Campo_Grande' })}</>}</p>
+          {state === 'aberta' && (
+            <div className="mt-3"><ShareOut path={`/vagas/${job.id}`} title={`Vaga: ${job.title} em Campo Grande`} label="Compartilhar vaga" /></div>
+          )}
         </header>
         <section className="safety" aria-labelledby="seguro-t" data-testid="job-safety">
           <h2 id="seguro-t" className="flex items-center gap-2 text-lg"><span className="text-oliva-600"><Glyph d={SHIELD} size={20} /></span>Por que é seguro se candidatar</h2>

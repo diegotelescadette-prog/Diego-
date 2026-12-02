@@ -33,7 +33,7 @@ export default async function MinhaLoja({ searchParams }: { searchParams: Promis
         <ShopForm editing={!!shop} bairros={bairros} defaults={{
           nome: shop?.name ?? '', categoria: shop?.category ?? '', bairro: shop?.neighborhoodId ? String(shop.neighborhoodId) : '',
           horario: shop?.hours ?? '', sobre: shop?.about ?? '', entrega: shop?.delivery ?? false, retirada: shop?.pickup ?? true, logo: shop?.logo ?? null,
-          sobre_longo: shop?.aboutLong ?? '', endereco: shop?.address ?? '', whatsapp: shop?.whatsappOpen ?? false, capa: shop?.cover ?? null,
+          sobre_longo: shop?.aboutLong ?? '', endereco: shop?.address ?? '', instagram: shop?.instagram ? `@${shop.instagram}` : '', whatsapp: shop?.whatsappOpen ?? false, capa: shop?.cover ?? null,
         }} />
         {shop && <Link href="/minha-loja" className="font-semibold text-brand-700 underline">Voltar</Link>}
       </div>
