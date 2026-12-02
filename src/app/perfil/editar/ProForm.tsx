@@ -6,7 +6,7 @@ import { PRO_LIMITS } from '@/lib/public-profile-shared';
 import { removeCover, savePublicProfile, type ProState } from './actions';
 
 export interface ProFormInitial {
-  headline: string; about: string; cover: string | null; openToWork: boolean; workRoles: string[];
+  headline: string; about: string; instagram: string; cover: string | null; openToWork: boolean; workRoles: string[];
   showExperience: boolean; showEducation: boolean; showSkills: boolean;
 }
 export interface ResumeSummary { exists: boolean; experiences: number; education: number; skills: number }
@@ -76,6 +76,9 @@ export function ProForm({ initial, resume, profileHref }: { initial: ProFormInit
           </Field>
           <Field id="about" label="Sobre você" error={err.about} hint="O que você faz, como trabalha e o que procura">
             <textarea id="about" name="about" className="input" rows={5} maxLength={PRO_LIMITS.about} defaultValue={initial.about} />
+          </Field>
+          <Field id="instagram" label="Seu Instagram (opcional)" error={err.instagram} hint="Só o @, por exemplo @maria.doces. Aparece no seu perfil para quem tem conta.">
+            <input id="instagram" name="instagram" className="input" maxLength={60} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="@seuinstagram" defaultValue={initial.instagram ? `@${initial.instagram}` : ''} data-testid="pro-instagram" />
           </Field>
         </section>
         <section className="card space-y-4 p-5" aria-labelledby="trab-t">

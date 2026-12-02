@@ -16,6 +16,8 @@ import { loadProfile } from '@/lib/profile';
 import { getNeighborhoods, getUser } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { generalMessage } from '@/lib/whatsapp';
+import { InstagramLink } from '@/components/InstagramLink';
+import { ShareOut } from '@/components/ShareOut';
 import { PostCard } from '@/components/PostCard';
 import { getPosts } from '@/lib/posts';
 import { HighlightsBar } from '@/components/HighlightsBar';
@@ -23,7 +25,7 @@ import { getHighlights } from '@/lib/stories';
 import { STATUS_LABEL } from '@/lib/types';
 import { getRecommendations } from '@/lib/recommendations';
 import { RecommendBlock } from '@/components/recommendations/RecommendBlock';
-import { getPortfolio, getProfileRecommendations, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
+import { getInstagram, getPortfolio, getProfileRecommendations, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
 import { SkillsBoard } from '@/components/profile/SkillsBoard';
 import { Recommendations } from '@/components/profile/Recommendations';
 import { Portfolio } from '@/components/profile/Portfolio';
@@ -71,6 +73,7 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
   }
   const { data: followers } = p.status === 'published' ? await supabase.rpc('follower_count', { p_provider: p.id }) : { data: 0 };
   const isOwner = user?.id === p.id;
+  const instagram = user && p.status === 'published' ? await getInstagram(p.id) : null;
   const card = user && !isOwner ? await getMemberCard(p.id) : null;
   const rec = user && p.status === 'published' ? await getRecommendations(p.id) : null;
   const posts = p.status === 'published' ? await getPosts({ author: p.id, limit: 20 }) : [];
@@ -126,6 +129,8 @@ export default async function PerfilPublico({ params, searchParams }: { params: 
         <input type="hidden" name="fav" value={isFav ? '1' : '0'} />
         <button type="submit" className="btn-outline w-full" aria-pressed={isFav}><Glyph d={'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'} size={18} /> {isFav ? 'Salvo' : 'Salvar'}</button>
       </form>
+      {instagram && <InstagramLink handle={instagram} className="btn-outline w-full" />}
+      <ShareOut path={`/p/${p.slug}`} title={`${p.display_name ?? 'Profissional'} no Ágape`} label="Compartilhar perfil" className="btn-outline w-full" block />
     </>
   ) : null;
 

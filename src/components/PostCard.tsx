@@ -350,7 +350,7 @@ export function PostCard({ post, viewerId, message, detail = false }: {
             <p className="text-sm text-stone-600" data-testid="share-only-link">Esta publicação não é pública, então só dá para enviar o link para quem já pode ver.</p>
           )}
           {shareErr && <p role="alert" className="field-error">{shareErr}</p>}
-          <button type="button" className="btn-outline min-h-11 w-full px-4" onClick={() => { setSharing(false); void share(); }} data-testid="share-link">Copiar ou enviar o link</button>
+          <button type="button" className="btn-outline min-h-11 w-full px-4" onClick={() => { setSharing(false); void share(); }} data-testid="share-link">Enviar pelo Instagram, WhatsApp ou outro app</button>
         </div>
       )}
       {pro && !mine && post.kind !== 'dia_a_dia' && (

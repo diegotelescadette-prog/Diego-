@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/validation';
 import { commerceError, isCategory, parsePrice } from '@/lib/commerce-shared';
+import { normalizeInstagram } from '@/lib/instagram';
 import { hitLimit } from '@/lib/rate-limit';
 
 export type ShopState = { error?: string; values?: Record<string, string> } | null;
@@ -17,7 +18,7 @@ export async function saveShop(_: ShopState, form: FormData): Promise<ShopState>
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/entrar?next=/minha-loja');
-  const values = Object.fromEntries(['nome', 'categoria', 'bairro', 'horario', 'sobre', 'sobre_longo', 'endereco'].map((k) => [k, text(form, k)]));
+  const values = Object.fromEntries(['nome', 'categoria', 'bairro', 'horario', 'sobre', 'sobre_longo', 'endereco', 'instagram'].map((k) => [k, text(form, k)]));
   const name = values.nome;
   const delivery = form.get('entrega') === '1';
   const pickup = form.get('retirada') === '1';
@@ -32,13 +33,15 @@ export async function saveShop(_: ShopState, form: FormData): Promise<ShopState>
   if (values.sobre.length > 400) return { error: 'A descrição pode ter até 400 letras.', values };
   if (values.sobre_longo.length > 1500) return { error: 'A apresentação completa pode ter até 1.500 letras.', values };
   if (values.endereco.length > 160) return { error: 'O endereço pode ter até 160 letras.', values };
+  const ig = normalizeInstagram(values.instagram);
+  if (ig.error) return { error: ig.error, values };
   if (logo && !logo.startsWith(`${user.id}/product-`)) return { error: 'Envie a logo de novo.', values };
   if (cover && !cover.startsWith(`${user.id}/shopcover-`)) return { error: 'Envie a capa de novo.', values };
   const hood = Number(values.bairro) || null;
   const row = {
     name, category: values.categoria, neighborhood_id: hood, delivery, pickup,
     hours: values.horario || null, about: values.sobre || null, ...(logo ? { logo_path: logo } : {}),
-    about_long: values.sobre_longo || null, address_public: values.endereco || null, whatsapp_open: whatsapp,
+    about_long: values.sobre_longo || null, address_public: values.endereco || null, whatsapp_open: whatsapp, instagram: ig.value,
     ...(cover ? { cover_path: cover } : dropCover ? { cover_path: null } : {}),
   };
   const { data: mine } = await supabase.from('shops').select('id, cover_path').eq('owner_id', user.id).maybeSingle();

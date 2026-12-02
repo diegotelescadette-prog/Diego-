@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { InstagramLink } from '@/components/InstagramLink';
+import { ShareOut } from '@/components/ShareOut';
 import { ProductTile } from '@/components/commerce/ProductTile';
 import { VerifiedBadge } from '@/components/jobs/JobCard';
 import { followShop, messageShop, whatsappShop } from '@/app/comercio/actions';
@@ -84,6 +86,8 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
               <Link href="/publicar?loja=1" className="btn-primary min-h-11 px-4" data-testid="shop-post">Publicar novidade</Link>
               <Link href="/minha-loja?editar=1" className="btn-outline min-h-11 px-4" data-testid="shop-edit">Editar página</Link>
               <Link href="/desempenho" className="btn-ghost min-h-11 px-4" data-testid="shop-performance">Desempenho</Link>
+              {shop.instagram && <InstagramLink handle={shop.instagram} />}
+              <ShareOut path={`/comercio/loja/${shop.slug}`} title={`${shop.name} no Ágape`} label="Divulgar a loja" />
             </div>
           ) : user ? (
             <div className="pf-actions">
@@ -99,6 +103,8 @@ export default async function Loja({ params, searchParams }: { params: Promise<{
                   <button className="btn-outline min-h-11 px-4" data-testid="shop-whatsapp">WhatsApp</button>
                 </form>
               )}
+              {shop.instagram && <InstagramLink handle={shop.instagram} />}
+              <ShareOut path={`/comercio/loja/${shop.slug}`} title={`${shop.name} no Ágape`} />
             </div>
           ) : (
             <Link href={`/entrar?next=${encodeURIComponent(`/comercio/loja/${shop.slug}`)}`} className="btn-primary min-h-11 w-full px-4">Entrar para seguir e conversar</Link>

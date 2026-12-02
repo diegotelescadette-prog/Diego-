@@ -10,7 +10,7 @@ export interface ShopView {
   id: string; ownerId: string; slug: string; name: string; category: CommerceCategory; neighborhoodId: number | null; neighborhood: string | null;
   delivery: boolean; pickup: boolean; hours: string | null; about: string | null; logo: string | null; logoPath: string | null;
   status: 'ativa' | 'pausada'; removedNote: string | null; verified: boolean;
-  cover: string | null; coverPath: string | null; aboutLong: string | null; address: string | null; whatsappOpen: boolean;
+  cover: string | null; coverPath: string | null; aboutLong: string | null; address: string | null; whatsappOpen: boolean; instagram: string | null;
 }
 export interface ProductCard {
   id: string; title: string; priceCents: number | null; category: CommerceCategory; condition: 'novo' | 'usado'; available: boolean;
@@ -35,7 +35,7 @@ export async function signProductPaths(paths: string[]): Promise<Map<string, str
 type ShopRow = {
   id: string; owner_id: string; slug: string; name: string; category: CommerceCategory; neighborhood_id: number | null; delivery: boolean; pickup: boolean;
   hours: string | null; about: string | null; logo_path: string | null; status: 'ativa' | 'pausada'; removed_note: string | null; neighborhoods: { name: string } | null;
-  cover_path: string | null; about_long: string | null; address_public: string | null; whatsapp_open: boolean;
+  cover_path: string | null; about_long: string | null; address_public: string | null; whatsapp_open: boolean; instagram: string | null;
 };
 async function toShop(r: ShopRow | null): Promise<ShopView | null> {
   if (!r) return null;
@@ -49,10 +49,10 @@ async function toShop(r: ShopRow | null): Promise<ShopView | null> {
     delivery: r.delivery, pickup: r.pickup, hours: r.hours, about: r.about, logoPath: r.logo_path, logo: r.logo_path ? urls.get(r.logo_path) ?? null : null,
     status: r.status, removedNote: r.removed_note, verified: !!verified,
     coverPath: r.cover_path, cover: r.cover_path ? urls.get(r.cover_path) ?? null : null,
-    aboutLong: r.about_long, address: r.address_public, whatsappOpen: r.whatsapp_open,
+    aboutLong: r.about_long, address: r.address_public, whatsappOpen: r.whatsapp_open, instagram: r.instagram,
   };
 }
-const SHOP_COLS = 'id, owner_id, slug, name, category, neighborhood_id, delivery, pickup, hours, about, logo_path, status, removed_note, cover_path, about_long, address_public, whatsapp_open, neighborhoods(name)';
+const SHOP_COLS = 'id, owner_id, slug, name, category, neighborhood_id, delivery, pickup, hours, about, logo_path, status, removed_note, cover_path, about_long, address_public, whatsapp_open, instagram, neighborhoods(name)';
 
 export async function getMyShop(userId: string): Promise<ShopView | null> {
   const supabase = await createClient();

@@ -60,3 +60,9 @@ export async function getPortfolio(userId: string, owner: boolean): Promise<{ it
   if (!chosen.length) return { items: works.map(item), auto: true };
   return { items: owner ? [...chosen, ...works.filter((w) => !pinned.has(w.id)).map(item)] : chosen, auto: false };
 }
+
+/** @ do Instagram do perfil (só para quem tem conta e não está bloqueado). */
+export async function getInstagram(userId: string): Promise<string | null> {
+  const { data } = await (await createClient()).rpc('instagram_of', { p_user: userId });
+  return typeof data === 'string' && data ? data : null;
+}

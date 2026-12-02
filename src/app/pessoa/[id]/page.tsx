@@ -12,7 +12,9 @@ import { getPilotCity, getUser } from '@/lib/data';
 import { HighlightsBar } from '@/components/HighlightsBar';
 import { getHighlights } from '@/lib/stories';
 import { getPosts } from '@/lib/posts';
-import { getPortfolio, getProfileRecommendations, getPublicPhoto, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
+import { getInstagram, getPortfolio, getProfileRecommendations, getPublicPhoto, getPublicProfile, getRecommendationRelations, getSkillEndorsements } from '@/lib/public-profile';
+import { InstagramLink } from '@/components/InstagramLink';
+import { ShareOut } from '@/components/ShareOut';
 import { PRO_TAB_LABEL, type ProTab } from '@/lib/public-profile-shared';
 import { getMemberCard } from '@/lib/social';
 import { generalMessage } from '@/lib/whatsapp';
@@ -35,12 +37,13 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
   if (!card) notFound();
   const blocked = card.state === 'bloqueado';
   const none = <T,>(v: T) => Promise.resolve(v);
-  const [posts, city, highlights, pro, photo, skills, recs, relations, portfolio] = await Promise.all([
+  const [posts, city, highlights, pro, photo, skills, recs, relations, portfolio, , instagram] = await Promise.all([
     blocked ? none([]) : getPosts({ author: id, limit: 20 }), getPilotCity(),
     blocked ? none([]) : getHighlights(id), blocked ? none(null) : getPublicProfile(id), getPublicPhoto(id),
     blocked ? none([]) : getSkillEndorsements(id), blocked ? none([]) : getProfileRecommendations(id), blocked ? none([]) : getRecommendationRelations(id),
     blocked ? none({ items: [], auto: true }) : getPortfolio(id, card.state === 'eu'),
     blocked || card.state === 'eu' ? null : recordVisit(id, 'perfil'),
+    blocked ? none(null) : getInstagram(id),
   ]);
   const since = new Date(card.since).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Campo_Grande' });
   const mine = card.state === 'eu';
@@ -77,6 +80,12 @@ export default async function Pessoa({ params, searchParams }: { params: Promise
             )}
           </div>
           {card.provider_slug && <Link href={`/p/${card.provider_slug}`} className="btn-outline min-h-11 w-full px-4">Ver perfil de prestador</Link>}
+          {!blocked && (
+            <div className="flex flex-wrap gap-2" data-testid="person-links">
+              {instagram && <InstagramLink handle={instagram} />}
+              <ShareOut path={`/pessoa/${card.id}`} title={`${card.name} no Ágape`} label={mine ? 'Compartilhar meu perfil' : 'Compartilhar perfil'} />
+            </div>
+          )}
           {mine ? (
             <div className="grid gap-2 sm:grid-cols-2">
               <Link href="/perfil/editar" className="btn-primary min-h-11 px-4" data-testid="edit-profile">Editar perfil</Link>

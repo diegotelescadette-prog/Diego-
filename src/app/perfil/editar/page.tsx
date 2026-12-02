@@ -20,7 +20,7 @@ export default async function EditarPerfil() {
   const initial = {
     // Sem perfil ainda: começa com o cargo e o resumo do currículo, para não digitar de novo.
     headline: pp ? pp.headline ?? '' : r?.headline ?? '', about: pp ? pp.about ?? '' : r?.summary ?? '',
-    cover: photoUrl(pp?.cover_path), openToWork: pp?.open_to_work ?? false, workRoles: pp?.work_roles ?? [],
+    cover: photoUrl(pp?.cover_path), instagram: pp?.instagram ?? '', openToWork: pp?.open_to_work ?? false, workRoles: pp?.work_roles ?? [],
     showExperience: pp?.show_experience ?? false, showEducation: pp?.show_education ?? false, showSkills: pp?.show_skills ?? false,
   };
   const resume = {
