@@ -7,7 +7,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   useEffect(() => { sendClientError(error); }, [error]);
   return (
     <html lang="pt-BR">
-      <body style={{ fontFamily: 'system-ui, sans-serif', background: '#faf7f2', color: '#1c1a17', padding: 24 }}>
+      <body style={{ fontFamily: 'system-ui, sans-serif', background: '#faf6ec', color: '#1c1a17', padding: 24 }}>
         <div role="alert" style={{ maxWidth: 420, margin: '40px auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: 22 }}>Algo deu errado</h1>
           <p>Não conseguimos abrir o app agora. A equipe já foi avisada.</p>

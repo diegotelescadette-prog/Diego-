@@ -153,7 +153,7 @@ export default async function Rede({ searchParams }: { searchParams: Promise<{ o
                     <span className="block font-semibold text-stone-900">{c.other_name}</span>
                     <span className="block truncate text-sm text-stone-600">{c.last_mine ? 'Você: ' : ''}{c.last_body}</span>
                   </span>
-                  {c.unread > 0 && <span className="rounded-full bg-[#f47b20] px-2 py-0.5 text-sm font-bold text-[#1c1a17]" aria-label={`${c.unread} novas`}>{c.unread}</span>}
+                  {c.unread > 0 && <span className="rounded-full bg-[#e2a03f] px-2 py-0.5 text-sm font-bold text-[#1c1a17]" aria-label={`${c.unread} novas`}>{c.unread}</span>}
                 </Link>
               </li>
             ))}
