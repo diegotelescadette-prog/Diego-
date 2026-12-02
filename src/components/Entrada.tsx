@@ -67,6 +67,15 @@ export async function Entrada({ vaga, timezone }: { vaga: string; timezone: stri
         <a className="dawn-credit" href={sky.href} target="_blank" rel="noopener noreferrer">Foto: {sky.credit}</a>
       </header>
 
+      <section aria-labelledby="nome-t" className="card p-5" data-testid="significado-nome">
+        <h2 id="nome-t" className="text-2xl text-stone-900">Por que Ágape?</h2>
+        <p className="mt-2 text-stone-700">
+          <strong>Ágape</strong> (do grego <span lang="el">ἀγάπη</span>) quer dizer <strong>amor que se doa</strong>: o cuidado sincero com o outro, sem esperar nada em troca.
+          É o amor de que fala a Bíblia em 1 Coríntios 13, paciente e bondoso, que não procura os próprios interesses.
+        </p>
+        <p className="mt-2 text-stone-700">É esse o espírito daqui: vizinhos que se ajudam, trabalho feito com honestidade e confiança entre as pessoas.</p>
+      </section>
+
       <section aria-labelledby="areas-t">
         <h2 id="areas-t" className="text-2xl text-stone-900">O que você encontra lá dentro</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2" data-testid="entrada-areas">
