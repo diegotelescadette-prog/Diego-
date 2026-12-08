@@ -8,6 +8,8 @@ import { MemberPhotoUploader } from '@/components/PhotoUploader';
 import { createClient } from '@/lib/supabase/server';
 import { NAV_ICONS, profileLinks } from '@/lib/nav';
 import { setTheme } from '@/app/tema/actions';
+import { getMyFollowers, getMyFollowing } from '@/lib/people';
+import { FollowCounts } from '@/components/social/PeopleSearch';
 
 export const metadata: Metadata = { title: 'Perfil' };
 export const dynamic = 'force-dynamic';
@@ -17,11 +19,13 @@ export default async function Perfil() {
   const user = await getUser();
   if (!user) redirect('/entrar?next=/perfil');
   const sb = await createClient();
-  const [isAdmin, { data: prof }, { data: nm }, jar] = await Promise.all([
+  const [isAdmin, { data: prof }, { data: nm }, jar, followers, following] = await Promise.all([
     getIsAdmin(),
     sb.from('provider_profiles').select('id, display_name').eq('id', user.id).maybeSingle(),
     sb.from('member_names').select('name, photo_path').eq('user_id', user.id).maybeSingle(),
     cookies(),
+    getMyFollowers(),
+    getMyFollowing(),
   ]);
   const name = (prof?.display_name ?? nm?.name ?? '').trim();
   const tema = jar.get('tema')?.value === 'escuro' ? 'escuro' : jar.get('tema')?.value === 'claro' ? 'claro' : 'auto';
@@ -36,6 +40,7 @@ export default async function Perfil() {
           <Link href={`/pessoa/${user.id}`} className="btn-primary min-h-11 px-4" data-testid="perfil-ver">Ver meu perfil</Link>
           <Link href="/perfil/editar" className="btn-outline min-h-11 px-4" data-testid="perfil-editar">Editar perfil profissional</Link>
         </div>
+        <FollowCounts followers={followers.length} following={following.length} />
       </header>
       <nav aria-label="Seu espaço" className="card p-2" data-testid="perfil-links">
         <ul className="divide-y divide-line">

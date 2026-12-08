@@ -9,6 +9,8 @@ import { NAV_ICONS } from '@/lib/nav';
 import { getUser, photoUrl } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { getCommunities, getConnections, getInbox, KIND_COMMUNITY } from '@/lib/social';
+import { getMyFollowers, getMyFollowing } from '@/lib/people';
+import { FollowCounts, PeopleSearch } from '@/components/social/PeopleSearch';
 
 export const metadata: Metadata = { title: 'Rede' };
 export const dynamic = 'force-dynamic';
@@ -44,7 +46,9 @@ export default async function Rede({ searchParams }: { searchParams: Promise<{ o
   const sp = await searchParams;
   const user = await getUser();
   if (!user) redirect('/entrar?next=/rede');
-  const [conns, following, communities, inbox, suggestions] = await Promise.all([getConnections(), getFollowing(user.id), getCommunities(), getInbox(), getSuggestions(6)]);
+  const [conns, following, communities, inbox, suggestions, followers, followingAll] = await Promise.all([
+    getConnections(), getFollowing(user.id), getCommunities(), getInbox(), getSuggestions(6), getMyFollowers(), getMyFollowing(),
+  ]);
   const incoming = conns.filter((r) => r.status === 'pendente' && r.incoming);
   const friends = conns.filter((r) => r.status === 'aceita');
   const mine = communities.filter((c) => c.my_status === 'ativo');
@@ -57,6 +61,8 @@ export default async function Rede({ searchParams }: { searchParams: Promise<{ o
         <h1 className="text-3xl text-stone-900">Sua rede</h1>
         <p className="text-stone-600">Quem você conhece, quem você acompanha e os grupos de que participa.</p>
       </header>
+      <PeopleSearch />
+      <FollowCounts followers={followers.length} following={followingAll.length} />
 
       {sp.ok && <p role="status" className="rounded-xl bg-sage p-3 text-stone-900" data-testid="rede-msg">{sp.ok}</p>}
       {sp.erro && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-900" data-testid="rede-msg">{sp.erro}</p>}
