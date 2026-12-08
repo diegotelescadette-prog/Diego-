@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/server';
 import type { ProviderCardData } from '@/lib/types';
 import { getPoints } from '@/lib/points';
 import { track } from '@/lib/usage';
+import { searchPeople, searchShops } from '@/lib/people';
+import { PersonRow } from '@/components/social/PersonRow';
 
 export const metadata: Metadata = { title: 'Buscar profissional' };
 export const dynamic = 'force-dynamic';
@@ -50,7 +52,12 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
   ]);
   const results = (data ?? []) as (ProviderCardData & { total_count: number })[];
   const total = results[0]?.total_count ?? 0;
-  const points = await getPoints(results.map((r) => r.id));
+  // Pessoas e lojas com o mesmo nome (quem procura "Michele" pode estar atrás de uma pessoa, não de um serviço).
+  const [points, people, shops] = await Promise.all([
+    getPoints(results.map((r) => r.id)),
+    user && q.length >= 2 && page === 1 ? searchPeople(q, 5) : Promise.resolve([]),
+    user && q.length >= 2 && page === 1 ? searchShops(q, 3) : Promise.resolve([]),
+  ]);
   if (!error && page === 1 && (q || service || category)) {
     const only = (matched.data ?? []).length === 1 ? (matched.data as { service_id: number }[])[0].service_id : null;
     await track('busca', { serviceId: service?.id ?? only, categoryId: category?.id ?? null, cityId: city?.id ?? null, results: total });
@@ -94,6 +101,27 @@ export default async function BuscarPage({ searchParams }: { searchParams: Promi
         {today && <input type="hidden" name="hoje" value="1" />}
         <button className="btn-primary" type="submit">Buscar</button>
       </form>
+      {q.length >= 2 && (
+        <p className="mt-2 text-sm text-stone-700">
+          Procurando alguém pelo nome? <Link href={`/pessoas?q=${encodeURIComponent(q)}`} className="font-semibold text-brand-700 underline" data-testid="buscar-pessoas-link">Buscar pessoas e lojas com “{q}”</Link>
+        </p>
+      )}
+      {(people.length > 0 || shops.length > 0) && (
+        <section aria-labelledby="pessoas-t" className="mt-4 space-y-2" data-testid="buscar-pessoas">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="pessoas-t" className="text-lg font-bold text-stone-900">Pessoas e lojas</h2>
+            <Link href={`/pessoas?q=${encodeURIComponent(q)}`} className="text-sm font-semibold text-brand-700 underline">Ver todas</Link>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {people.slice(0, 4).map((p) => (
+              <li key={p.id} className="min-w-0"><PersonRow href={`/pessoa/${p.id}`} name={p.name} photo={p.photo} badge={p.providerSlug ? 'Profissional verificado' : null} lines={[p.headline, p.neighborhood]} testid="pessoa-item" /></li>
+            ))}
+            {shops.slice(0, 2).map((s) => (
+              <li key={s.id} className="min-w-0"><PersonRow href={`/comercio/loja/${s.slug}`} name={s.name} photo={s.logo} roundPhoto={false} badge="Loja" lines={[s.neighborhood]} testid="loja-item" /></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="lg:order-2">

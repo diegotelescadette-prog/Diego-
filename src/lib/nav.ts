@@ -77,7 +77,7 @@ export function areaFor(pathname: string): NavArea {
 export function mainItems(v: NavViewer): NavItem[] {
   return [
     { href: '/', label: 'Início', icon: 'home', match: ['/comunidade/', '/publicacoes', '/momentos/'] },
-    { href: '/rede', label: 'Rede', icon: 'users', match: ['/rede', '/conexoes', '/comunidades', '/mensagens', '/pessoa/'] },
+    { href: '/rede', label: 'Rede', icon: 'users', match: ['/rede', '/conexoes', '/comunidades', '/mensagens', '/pessoa/', '/pessoas'] },
     { href: '/criar', label: 'Criar', icon: 'plus', match: ['/criar', '/publicar', '/momentos/novo'] },
     { href: '/descobrir', label: 'Descobrir', icon: 'compass',
       match: ['/descobrir', '/videos', '/servicos', '/agendar/', '/hoje', '/buscar', '/p/', '/vagas', '/sou-prestador', '/comercio', '/eventos'] },
@@ -99,6 +99,7 @@ export function profileLinks(v: NavViewer): (NavItem & { testid: string })[] {
       ? { href: '/painel', label: 'Meu painel de prestador', icon: 'tool', hint: 'Pedidos, perfil e “Atendo hoje”', testid: 'perfil-painel' }
       : { href: '/sou-prestador', label: 'Ofereço meus serviços', icon: 'tool', hint: 'Receba pedidos sem pagar para ver', testid: 'perfil-painel' },
     { href: '/conexoes', label: 'Conexões', icon: 'users', hint: 'Pedidos de conexão e quem você conhece', testid: 'perfil-conexoes' },
+    { href: '/rede/seguidores', label: 'Seguidores e seguindo', icon: 'users', hint: 'Quem segue você e quem você segue', testid: 'perfil-seguidores' },
     { href: '/mensagens', label: 'Mensagens', icon: 'chat', hint: 'Conversas no app, sem expor seu telefone', testid: 'perfil-mensagens' },
     { href: '/comunidades', label: 'Comunidades', icon: 'pin', hint: 'Seu bairro, sua profissão e grupos', testid: 'perfil-comunidades' },
     { href: '/minha-loja', label: 'Minha loja', icon: 'tag', hint: 'Produtos à venda e quem tem interesse', testid: 'perfil-loja' },
