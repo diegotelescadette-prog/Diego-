@@ -27,7 +27,9 @@ test('Rede sugere pessoas com o motivo; Conectar e "Agora não" tiram da lista',
 
 test('o feed mostra as sugestões no meio das publicações, com "Ver todas"', async ({ page }) => {
   await enter(page, '/', 'leitor');
-  const card = page.getByTestId('feed-sugestoes');
+  // no computador largo as sugestões ficam na coluna da direita; no celular, no meio do feed
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  const card = page.getByTestId(wide ? 'side-sugestoes' : 'feed-sugestoes');
   await expect(card).toBeVisible();
   await expect(card.getByTestId('sugestao').first()).toBeVisible();
   await expect(card.getByRole('link', { name: 'Ver todas' })).toHaveAttribute('href', '/rede#sugestoes');

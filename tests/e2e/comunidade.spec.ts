@@ -26,11 +26,12 @@ test('quem entra lê a comunidade, filtra, abre o post e salva', async ({ page }
   await expect(pant).toContainText('Trabalho');
   await expect(posts.filter({ hasText: 'Bia Faxina' })).toContainText('Diária a partir de R$ 180');
   // filtro por tipo e por bairro (cidade inteira entra)
+  await page.getByTestId('feed-filters-btn').click();
   await page.getByTestId('feed-tabs').getByRole('link', { name: 'Pedidos de indicação' }).click();
   await expect(page).toHaveURL(/tipo=pedido/);
   await expect(posts).toHaveCount(1);
   await page.goto('/comunidade');
-  await page.getByText('Filtrar por categoria e bairro').click();
+  await page.getByTestId('feed-filters-btn').click();
   await page.getByLabel('Bairro', { exact: true }).selectOption({ label: 'Tiradentes' });
   await page.getByRole('button', { name: 'Filtrar' }).click();
   await expect(page.getByTestId('active-filters')).toContainText('Tiradentes');

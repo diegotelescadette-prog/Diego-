@@ -25,19 +25,38 @@ test('tela inicial: amanhecer, grade de seis botões, últimas publicações, se
   const feed = page.getByTestId('home-feed');
   await expect(page.getByTestId('home-compose')).toHaveAttribute('href', '/criar');
   await expect(page.getByTestId('home-compose')).toContainText('O que você quer compartilhar hoje?');
-  await expect(page.getByTestId('stories-bar')).toBeVisible();
+  // sem nenhum Momento no ar, a faixa some (o Criar continua na barra de baixo e no topo)
+  await expect(page.getByTestId('stories-bar')).toHaveCount(0);
   expect(await feed.getByTestId('post').count()).toBeGreaterThanOrEqual(2);
+  // tipo, categoria e bairro ficam guardados no botão Filtros
+  await expect(feed.getByTestId('feed-filters-btn')).toBeVisible();
+  await expect(feed.getByTestId('feed-tabs')).toBeHidden();
+  await feed.getByTestId('feed-filters-btn').click();
   await expect(feed.getByTestId('feed-tabs')).toBeVisible();
+  await feed.getByTestId('feed-filters-btn').click();
   await expect(feed.getByTestId('client-review').first()).toContainText('5 de 5');
   await expect(page.getByTestId('home-quote')).toHaveText('Servir bem é a nossa forma de cuidar do próximo.');
-  // rede social com o trabalho em primeiro plano: faixa de atalhos logo abaixo dos Momentos, começando por Vagas e Meu currículo
-  const areas = page.getByTestId('home-areas').getByRole('link');
-  await expect(areas).toHaveText(['Vagas', 'Meu currículo', 'Anunciar vaga', 'Serviços', 'Para hoje', 'Sou prestador', 'Comércio', 'Comunidade']);
-  expect(await areas.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/vagas', '/curriculo', '/vagas/nova', '/servicos', '/hoje', '/sou-prestador', '/comercio', '/comunidade']);
-  const storiesBox = (await page.getByTestId('stories-bar').boundingBox())!;
-  expect((await page.getByTestId('home-areas').boundingBox())!.y).toBeGreaterThan(storiesBox.y);
-  // cartão de vagas no meio do feed, depois da terceira publicação, com Meu currículo e Anunciar vaga
-  const vagas = feed.getByTestId('feed-vagas');
+  // rede social com o trabalho em primeiro plano: Vagas e Meu currículo sempre à mostra.
+  // Celular e tablet: botões Vagas, Meu currículo, Serviços e Mais (com o resto). Computador largo: coluna à esquerda.
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  if (wide) {
+    await expect(page.getByTestId('home-areas')).toBeHidden();
+    const side = page.getByTestId('side-areas').getByRole('link');
+    await expect(side).toHaveText(['Vagas', 'Meu currículo', 'Anunciar vaga', 'Serviços', 'Para hoje', 'Comércio', 'Comunidade', 'Sou prestador']);
+    expect(await side.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/vagas', '/curriculo', '/vagas/nova', '/servicos', '/hoje', '/comercio', '/comunidade', '/sou-prestador']);
+  } else {
+    await expect(page.getByTestId('side-areas')).toBeHidden();
+    const areas = page.getByTestId('home-areas').locator(':scope > a');
+    await expect(areas).toHaveText(['Vagas', 'Meu currículo', 'Serviços']);
+    expect(await areas.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/vagas', '/curriculo', '/servicos']);
+    await page.getByTestId('area-mais').locator('summary').click();
+    await expect(page.getByTestId('area-mais').getByRole('link')).toHaveText(['Anunciar vaga', 'Para hoje', 'Comércio', 'Comunidade', 'Sou prestador']);
+    await page.getByTestId('area-mais').locator('summary').click();
+  }
+  // cartão de vagas: no meio do feed (depois da terceira publicação) no celular, na coluna da direita no computador largo
+  await expect(page.getByTestId(wide ? 'coluna-vagas' : 'feed-vagas')).toBeVisible();
+  await expect(page.getByTestId(wide ? 'feed-vagas' : 'coluna-vagas')).toBeHidden();
+  const vagas = page.getByTestId(wide ? 'coluna-vagas' : 'feed-vagas');
   await expect(vagas.getByTestId('feed-vaga').first()).toBeVisible();
   await expect(vagas.getByTestId('feed-vagas-curriculo')).toHaveAttribute('href', '/curriculo');
   await expect(vagas.getByTestId('feed-vagas-anunciar')).toHaveAttribute('href', '/vagas/nova');

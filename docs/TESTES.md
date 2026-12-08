@@ -582,3 +582,12 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Administração (Visão geral): pessoas ativas no dia, na semana e no mês, quantas voltam na semana seguinte, publicações e interações dos últimos 14 dias, grupos mais ativos e bairros com mais movimento. Só números, só para administradores.
 - `activity_days` guarda só o dia de uso (uma linha por pessoa por dia) e é limpa depois de 13 meses pelo agendador semanal (`purge_activity`, só o servidor). "Meus dados" inclui `perfis_que_visitei` e `dias_de_uso`; excluir a conta apaga.
 - Atualização do banco `2026-12-26-indicadores.sql` aplica sem erro depois de `2026-12-25-meu-bairro.sql`, e pode ser aplicada de novo sem erro.
+
+## Rodada 56 (08/12/2026): Início mais limpa, com o feed em destaque
+
+- e2e 116/116 nos cenários que passam pela Início (computador e celular: `agendamento`, `rede-social`, `v5-feed`, `comunidade`, `v5-sugestoes`, `v5-momentos`, `versiculo`, `banco-curriculos`, `entrada`, `instalar-app`, `rede`, `trabalho`, `v5-feed-que-aprende`, `v5-meu-bairro`, `v5-navegacao`, `vagas`). Sem mudança no banco.
+- Faixa do versículo mais baixa; o crédito da Bíblia Livre e "Desligar o versículo" passam para o fim da página.
+- Momentos só aparecem quando há algum no ar (o Criar continua na barra de baixo, no topo e no campo de publicar).
+- Celular e tablet: botões Vagas (dourado), Meu currículo, Serviços e Mais (Anunciar vaga, Para hoje, Comércio, Comunidade, Sou prestador).
+- Abas Para você · Seguindo · Recentes · Meu bairro sublinhadas, com o botão Filtros (tipo de publicação, categoria e bairro); o número de filtros ligados aparece no botão.
+- Computador largo (a partir de 1024 px): áreas do app na coluna da esquerda (Trabalho primeiro), feed no meio, vagas novas e "Pessoas que você talvez conheça" na direita. No celular, os dois cartões continuam no meio do feed.

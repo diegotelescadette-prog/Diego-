@@ -42,7 +42,7 @@ test('momento só para conexões: a conexão vê, reage e responde; a autora vê
   const ctx2 = await browser.newContext();
   const leitor = await ctx2.newPage();
   await enter(leitor, '/', 'leitor');
-  await expect(leitor.getByTestId('stories-bar')).toBeVisible();
+  // (sem nenhum Momento que ele possa ver, a faixa nem aparece na Início)
   await expect(leitor.getByTestId('story-author').filter({ hasText: 'Ana' })).toHaveCount(0);
   await ctx2.close();
 

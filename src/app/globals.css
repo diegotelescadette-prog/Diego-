@@ -235,13 +235,31 @@ body { @apply bg-paper text-stone-900 antialiased; }
 /* Sugestões de conexão no feed (V5, Fase 5): cartões lado a lado que rolam para o lado. */
 .sugg-row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x mandatory; }
 .sugg-card { flex: 0 0 min(220px, 72%); scroll-snap-align: start; }
-.areas-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 6px; }
-.areas-strip::-webkit-scrollbar { display: none; }
-.area-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; min-height: 44px; text-decoration: none; text-align: center; }
-.area-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; border: 1px solid var(--color-line); }
-.area-chip:hover .area-ic { border-color: var(--color-brand-300); }
-.area-chip:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 2px; border-radius: 12px; }
-.area-label { font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--color-stone-800); }
+/* Início (2026-12-08): atalhos pequenos numa linha (Vagas em dourado, Meu currículo, Serviços e Mais). */
+.quick-areas { position: relative; display: flex; gap: 8px; }
+.quick-area { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-line); background: var(--color-surface); font-size: 14px; font-weight: 700; color: var(--color-stone-800); white-space: nowrap; cursor: pointer; list-style: none; }
+.quick-area::-webkit-details-marker { display: none; }
+.quick-area:hover { border-color: var(--color-brand-300); }
+.quick-area.quick-gold { background: var(--color-brand-500); border-color: var(--color-brand-500); color: #1c1a17; }
+@media (max-width: 440px) { .quick-areas { gap: 6px; } .quick-area { padding: 0 12px; font-size: 14px; } .quick-area:not(.quick-gold) svg { display: none; } }
+.quick-more { margin-left: auto; }
+.quick-more[open] > .quick-area { border-color: var(--color-brand-600); }
+.quick-more-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(16rem, 100%); padding: 6px; border-radius: 18px; border: 1px solid var(--color-line); background: var(--color-surface); box-shadow: 0 12px 32px rgb(20 18 14 / 0.16); }
+.quick-more-item, .side-area { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border-radius: 12px; font-weight: 600; color: var(--color-stone-800); }
+.quick-more-item:hover, .side-area:hover { background: var(--color-brand-50); }
+.quick-more-ic, .side-area-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--color-line); flex: none; }
+/* Computador largo: três colunas na Início (áreas · feed · vagas e sugestões). */
+.inicio-cols { display: block; }
+.inicio-feed { margin-inline: auto; width: 100%; max-width: 42rem; min-width: 0; }
+.inicio-left, .inicio-right { display: none; }
+@media (min-width: 1024px) {
+  .inicio-cols { display: grid; grid-template-columns: 200px minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+  .inicio-feed { max-width: 40rem; }
+  .quick-areas, .inicio-narrow.inicio-narrow { display: none; }
+  .inicio-left, .inicio-right { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; scrollbar-width: none; }
+}
+.side-areas-title { margin: 14px 8px 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--color-stone-500); }
+.side-areas > div:first-child .side-areas-title { margin-top: 0; }
 .mod-hoje { background: var(--color-sage); color: var(--color-brand-800); }
 .story { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; text-decoration: none; }
 .story-ring { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 999px; padding: 3px; background: var(--color-coral); }
@@ -443,8 +461,10 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 .dawn > .dawn-credit { position: absolute; right: 12px; bottom: 8px; font-size: 11px; color: #fff; opacity: 0.85; text-decoration: underline; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 @media (min-width: 640px) { .dawn { min-height: 240px; padding: 32px 32px 80px; } }
 /* V5: na Início a faixa do céu fica mais baixa, para o feed aparecer logo. */
-.dawn.dawn-compact { min-height: 0; padding: 18px 18px 40px; border-radius: 20px; }
-@media (min-width: 640px) { .dawn.dawn-compact { min-height: 0; padding: 22px 24px 42px; } }
+.dawn.dawn-compact { min-height: 0; padding: 14px 16px 26px; border-radius: 18px; }
+.dawn.dawn-compact .dawn-verse { margin-top: 6px; padding: 8px 12px; border-radius: 12px; }
+.dawn.dawn-compact > .dawn-credit { bottom: 5px; right: 10px; font-size: 10px; }
+@media (min-width: 640px) { .dawn.dawn-compact { min-height: 0; padding: 18px 22px 28px; } }
 /* V5: campo "O que você quer compartilhar hoje?" no topo do feed. */
 .compose-box { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; }
 .compose-box:hover { border-color: var(--color-brand-300); }
@@ -452,12 +472,22 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 /* Entre 768 e 1023 px a barra do topo mostra só os ícones (o nome fica para leitores de tela). */
 @media (min-width: 768px) and (max-width: 1023px) { .top-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 /* V5: abas do feed (Para você · Seguindo · Recentes). */
-.feed-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-line); }
-.feed-mode { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--color-stone-700); }
-.feed-mode:hover { background: var(--color-brand-50); }
-@media (max-width: 420px) { .feed-mode { font-size: 13.5px; letter-spacing: -0.01em; } }
-.feed-mode[aria-current="page"] { background: #1c1a17; color: #fff; }
-:root[data-theme="dark"] .feed-mode[aria-current="page"] { background: #f0bd5e; color: #1c1a17; }
+/* Abas do feed (Para você · Seguindo · Recentes · Meu bairro), sublinhadas, com o botão Filtros ao lado (2026-12-08). */
+.feed-bar { position: relative; display: flex; align-items: center; gap: 8px; }
+.feed-modes { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px; border-bottom: 1px solid var(--color-line); }
+.feed-mode { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; font-weight: 600; font-size: 15px; color: var(--color-stone-600); white-space: nowrap; }
+.feed-mode:hover { color: var(--color-stone-900); }
+@media (max-width: 420px) { .feed-mode { font-size: 13.5px; padding: 0 3px; letter-spacing: -0.01em; } }
+.feed-mode[aria-current="page"] { color: var(--color-brand-700); font-weight: 800; box-shadow: inset 0 -3px 0 var(--color-brand-500); }
+:root[data-theme="dark"] .feed-mode[aria-current="page"] { color: #f0bd5e; }
+.feed-filter > summary { list-style: none; }
+.feed-filter > summary::-webkit-details-marker { display: none; }
+.feed-filter-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--color-line); background: var(--color-surface); font-size: 14px; font-weight: 700; color: var(--color-stone-800); cursor: pointer; }
+.feed-filter[open] > .feed-filter-btn { border-color: var(--color-brand-600); }
+.feed-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--color-brand-500); color: #1c1a17; font-size: 12px; }
+.feed-filter-panel { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; padding: 14px; border-radius: 20px; border: 1px solid var(--color-line); background: var(--color-surface); box-shadow: 0 12px 32px rgb(20 18 14 / 0.16); }
+@media (max-width: 440px) { .feed-filter-btn { padding: 0 11px; } .feed-filter-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.feed-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 /* V5: folha com as formas de publicar (abre do campo do feed). No celular sobe de baixo; no computador fica no centro. */
 .sheet { margin: auto auto 0; width: 100%; max-width: 560px; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--color-surface); color: var(--color-stone-900); }
 .sheet::backdrop { background: rgb(20 18 14 / 0.5); }

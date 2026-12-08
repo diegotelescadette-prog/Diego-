@@ -24,6 +24,7 @@ test('abas Para você · Seguindo · Recentes; Recentes em ordem de chegada', as
   await expect(page.getByTestId('post').filter({ hasText: 'Carlos Hidráulica' }).first()).toBeVisible();
   for (const name of await page.getByTestId('post').locator('h3').allInnerTexts()) expect(name).not.toContain('Ana Cliente');
   // o filtro por tipo mantém a aba
+  await page.getByTestId('feed-filters-btn').click();
   await page.getByTestId('feed-tabs').getByRole('link', { name: 'Trabalhos' }).click();
   await expect(page).toHaveURL(/aba=seguindo/);
   await expect(page).toHaveURL(/tipo=trabalho/);
