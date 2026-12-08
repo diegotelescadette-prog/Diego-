@@ -599,3 +599,15 @@ h3 { font-family: var(--font-serif); font-weight: 600; }
 @media (min-width: 768px) { .reels { height: calc(100dvh - 160px); } }
 .highlight-cover { width: 60px; height: 60px; border-radius: 999px; object-fit: cover; }
 .story-keep { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / .08); } .story-keep .input { color: #1c1a17; }
+/* Tour de boas-vindas (2026-12-08): foto de Campo Grande no topo, ícone da área, texto curto e pontinhos de progresso. */
+.tour { overflow: hidden; border-radius: 24px; border: 1px solid var(--color-line); background: var(--color-surface); }
+.tour-photo { position: relative; height: 170px; isolation: isolate; }
+.tour-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 18 14 / 0.25) 0%, rgb(20 18 14 / 0) 40%, rgb(20 18 14 / 0.35) 100%); }
+.tour-ic { position: absolute; left: 20px; bottom: -26px; z-index: 2; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; border: 3px solid var(--color-surface); box-shadow: 0 6px 16px rgb(20 18 14 / 0.18); }
+.tour-skip { position: absolute; right: 12px; top: 12px; z-index: 2; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: rgb(20 18 14 / 0.55); color: #fff; font-weight: 700; font-size: 14px; }
+.tour-skip:hover { background: rgb(20 18 14 / 0.7); }
+.tour-body { padding: 38px 20px 18px; }
+.tour-dots { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+.tour-dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--color-stone-300); transition: width .2s; }
+.tour-dots span.on { width: 22px; background: var(--color-brand-500); }
+@media (min-width: 640px) { .tour-photo { height: 200px; } .tour-body { padding: 40px 28px 22px; } }
