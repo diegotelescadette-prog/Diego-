@@ -591,3 +591,10 @@ admin adiciona sinônimo e desativa serviço mantendo vínculos.
 - Celular e tablet: botões Vagas (dourado), Meu currículo, Serviços e Mais (Anunciar vaga, Para hoje, Comércio, Comunidade, Sou prestador).
 - Abas Para você · Seguindo · Recentes · Meu bairro sublinhadas, com o botão Filtros (tipo de publicação, categoria e bairro); o número de filtros ligados aparece no botão.
 - Computador largo (a partir de 1024 px): áreas do app na coluna da esquerda (Trabalho primeiro), feed no meio, vagas novas e "Pessoas que você talvez conheça" na direita. No celular, os dois cartões continuam no meio do feed.
+
+## Rodada 57 (08/12/2026): tour de boas-vindas no primeiro cadastro
+
+- e2e 24/24 em `cadastro`, `paineis` e `v5-navegacao` (computador e celular; 1 cenário novo e o do cadastro ampliado). Sem mudança no banco.
+- Depois de confirmar o e-mail do primeiro cadastro, `/boas-vindas` abre o tour: 7 passos curtos (boas-vindas, Início, Trabalho, Serviços, Criar, Rede e Descobrir, segurança), cada um com foto de Campo Grande e crédito. Voltar, Próximo e Pular; o foco vai para o título a cada passo.
+- No fim (ou ao pular) vem "O que você quer fazer primeiro?" (`/boas-vindas?tour=ok`), como antes.
+- Rever o tour: "Conhecer o app (tour)" em Minha conta, endereço `/tour`.
