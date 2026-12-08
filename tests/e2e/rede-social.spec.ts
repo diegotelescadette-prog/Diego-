@@ -97,8 +97,9 @@ test('momentos: publica uma foto, aparece na faixa e quem vê tira o anel de nov
   await page.goto('/entrar');
   await login(page, demoEmail('cliente'));
   await expect(page).not.toHaveURL(/entrar/);
-  await page.goto('/');
-  await page.getByTestId('story-mine').click();
+  // sem Momentos no ar a faixa não aparece na Início: cria pelo Criar
+  await page.goto('/criar');
+  await page.getByRole('link', { name: /Momento/ }).first().click();
   await expect(page).toHaveURL(/\/momentos\/novo/);
   await page.getByTestId('story-photo').setInputFiles([{ name: 'momento.png', mimeType: 'image/png', buffer: await photo() }]);
   await page.getByLabel('Legenda (opcional)').fill('Café antes de começar');

@@ -13,7 +13,7 @@ const MAX_PAGES = 8;
 type City = { id: number; slug: string; name: string };
 
 /**
- * O feed da Início (V5): abas Para você · Seguindo · Recentes, tipos de publicação, filtro por categoria e bairro,
+ * O feed da Início (V5): abas Para você · Seguindo · Recentes · Meu bairro e o botão Filtros (tipo, categoria e bairro),
  * as publicações e o carregamento contínuo (mais publicações aparecem ao chegar no fim; o link "Carregar mais"
  * funciona mesmo sem JavaScript, com ?pagina=N). Voltar de uma publicação devolve a lista e a posição.
  */
@@ -47,44 +47,54 @@ export async function CommunityFeed({ sp, city, userId, insert, insertLater }: {
   const catName = catalog.find((c) => c.slug === f.category)?.name;
   const hoodName = hoods.find((n) => n.id === f.neighborhood)?.name;
   const place = hoodName ?? city.name;
+  const activeCount = [f.kind, f.category, f.neighborhood].filter(Boolean).length;
   const publishHref = (tipo: string) => `/publicar?tipo=${tipo}${f.category ? `&categoria=${f.category}` : ''}`;
 
   return (
     <div className="space-y-4" data-testid="home-posts">
-      <nav aria-label="Como ver o feed" className="feed-modes" data-testid="feed-modes">
-        {FEED_MODES.map((m) => (
-          <Link key={m.key} href={feedHref(f, { mode: m.key })} scroll={false} className="feed-mode"
-            aria-current={f.mode === m.key ? 'page' : undefined} data-testid={`modo-${m.key}`}>{m.label}</Link>
-        ))}
-      </nav>
-      <nav aria-label="Tipo de publicação" className="chips-row" data-testid="feed-tabs">
-        <Link href={feedHref(f, { kind: null })} className="qchip" aria-current={!f.kind ? 'page' : undefined} scroll={false}>Todos</Link>
-        {POST_KINDS.map((k) => (
-          <Link key={k.key} href={feedHref(f, { kind: k.key })} className="qchip" aria-current={f.kind === k.key ? 'page' : undefined} scroll={false}>{k.plural}</Link>
-        ))}
-      </nav>
-      <details className="post" open={!!(f.category || f.neighborhood)} data-testid="feed-filters">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Filtrar por categoria e bairro</summary>
-        <form method="get" action="/" className="grid gap-2 border-t border-line p-3 sm:grid-cols-[1fr_1fr_auto]" aria-label="Filtrar publicações">
-          {f.kind && <input type="hidden" name="tipo" value={f.kind} />}
-          {f.mode !== 'para_voce' && <input type="hidden" name="aba" value={FEED_MODES.find((m) => m.key === f.mode)!.param!} />}
-          <div>
-            <label htmlFor="f-cat" className="label text-sm">Categoria</label>
-            <select id="f-cat" name="categoria" className="input" defaultValue={f.category ?? ''}>
-              <option value="">Todas as categorias</option>
-              {catalog.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-            </select>
+      <div className="feed-bar">
+        <nav aria-label="Como ver o feed" className="feed-modes" data-testid="feed-modes">
+          {FEED_MODES.map((m) => (
+            <Link key={m.key} href={feedHref(f, { mode: m.key })} scroll={false} className="feed-mode"
+              aria-current={f.mode === m.key ? 'page' : undefined} data-testid={`modo-${m.key}`}>{m.label}</Link>
+          ))}
+        </nav>
+        {/* Tipo de publicação, categoria e bairro ficam guardados no botão Filtros, para o feed aparecer logo. */}
+        <details className="feed-filter" data-testid="feed-filters">
+          <summary className="feed-filter-btn" data-testid="feed-filters-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            <span className="feed-filter-label">Filtros</span>{activeCount > 0 && <span className="feed-filter-count">{activeCount}<span className="sr-only"> {activeCount === 1 ? 'ligado' : 'ligados'}</span></span>}
+          </summary>
+          <div className="feed-filter-panel">
+            <p className="text-sm font-bold text-stone-900">Tipo de publicação</p>
+            <nav aria-label="Tipo de publicação" className="feed-kinds" data-testid="feed-tabs">
+              <Link href={feedHref(f, { kind: null })} className="qchip" aria-current={!f.kind ? 'page' : undefined} scroll={false}>Todos</Link>
+              {POST_KINDS.map((k) => (
+                <Link key={k.key} href={feedHref(f, { kind: k.key })} className="qchip" aria-current={f.kind === k.key ? 'page' : undefined} scroll={false}>{k.plural}</Link>
+              ))}
+            </nav>
+            <form method="get" action="/" className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-[1fr_1fr_auto]" aria-label="Filtrar publicações">
+              {f.kind && <input type="hidden" name="tipo" value={f.kind} />}
+              {f.mode !== 'para_voce' && <input type="hidden" name="aba" value={FEED_MODES.find((m) => m.key === f.mode)!.param!} />}
+              <div>
+                <label htmlFor="f-cat" className="label text-sm">Categoria</label>
+                <select id="f-cat" name="categoria" className="input" defaultValue={f.category ?? ''}>
+                  <option value="">Todas as categorias</option>
+                  {catalog.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="f-bairro" className="label text-sm">Bairro</label>
+                <select id="f-bairro" name="bairro" className="input" defaultValue={f.neighborhood ?? ''}>
+                  <option value="">Todos os bairros</option>
+                  {hoods.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+                </select>
+              </div>
+              <button type="submit" className="btn-outline min-h-11 self-end px-4">Filtrar</button>
+            </form>
           </div>
-          <div>
-            <label htmlFor="f-bairro" className="label text-sm">Bairro</label>
-            <select id="f-bairro" name="bairro" className="input" defaultValue={f.neighborhood ?? ''}>
-              <option value="">Todos os bairros</option>
-              {hoods.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
-            </select>
-          </div>
-          <button type="submit" className="btn-outline min-h-11 self-end px-4">Filtrar</button>
-        </form>
-      </details>
+        </details>
+      </div>
       {filtered && (
         <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="active-filters">
           <span className="font-semibold text-stone-700">Filtros:</span>
